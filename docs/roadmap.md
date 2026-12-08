@@ -19,7 +19,7 @@ The core of the app, as pure functions with tests. Everything later builds on th
 
 **Done when:** all test cases pass.
 
-## Phase 2: Login and trips (Flow 1)
+## Phase 2: Login and trips (Flow 1) ✅
 - Schema: `trips`, `members` (with `aliases`), `trip_access`, plus RLS.
 - Google login, landing page `/`, empty `/trips`.
 - `/trips/new`: title, member chips (space → `_`, reserved words, duplicates, at least 2), "Which one is you?".
@@ -33,6 +33,7 @@ The core of the app, as pure functions with tests. Everything later builds on th
 - Summary below the editor: totals per person, transfers, the `?` banner, the "Settle up ↓" pill, "What do I owe?".
 - Offline with `y-indexeddb` and the offline badge.
 - Desktop: editor and summary side by side.
+- Not yet: opening a trip with no connection needs a service worker (Phase 9); a trip already open keeps working offline.
 
 **Done when:** one person can log a whole trip on their phone, offline included, and get the transfers.
 
