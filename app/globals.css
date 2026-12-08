@@ -31,3 +31,11 @@ body {
   background: #fff;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.06);
 }
+
+/* Desktop (≥768px and wider than square): content is 60% wide and centered. Phones and square screens use the full width. */
+@utility frame {
+  @media (min-width: 48rem) and (orientation: landscape) {
+    margin-inline: auto;
+    width: 60%;
+  }
+}
