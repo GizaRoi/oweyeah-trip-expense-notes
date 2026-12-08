@@ -54,99 +54,104 @@ export default function Playground() {
   const errors = entries.filter((e) => e.type === "error").length;
 
   return (
-    <main className="flex flex-col gap-6 px-5 pt-6 pb-16">
-      <h1 className="text-2xl font-semibold">Parser playground</h1>
+    // Phone: one column, the page scrolls. Desktop: input on the left, results on the right, each panel scrolls.
+    <main className="flex flex-col gap-6 px-5 pt-6 pb-16 md:grid md:h-dvh md:grid-cols-2 md:gap-8 md:overflow-hidden md:px-8 md:py-6">
+      <div className="flex flex-col gap-6 md:min-h-0">
+        <h1 className="text-2xl font-semibold">Parser playground</h1>
 
-      <label className="flex flex-col gap-1">
-        <span className="text-sm text-muted">Members</span>
-        <input value={names} onChange={(e) => setNames(e.target.value)} className="pill px-4 py-3" />
-      </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-sm text-muted">Members</span>
+          <input value={names} onChange={(e) => setNames(e.target.value)} className="pill px-4 py-3" />
+        </label>
 
-      <label className="flex flex-col gap-1">
-        <span className="text-sm text-muted">Notes</span>
-        {/* shortcut: a plain textarea can't color text, so a copy with grey comments sits behind it; CodeMirror replaces this in Phase 3. */}
-        <div className="relative rounded-2xl bg-white shadow-sm">
-          <pre
-            ref={backdrop}
-            aria-hidden
-            className="pointer-events-none absolute inset-0 overflow-hidden p-4 font-mono text-base break-words whitespace-pre-wrap"
-          >
-            {notes.split("\n").map((l, i) => (
-              <span key={i}>
-                {i > 0 && "\n"}
-                <Line text={l} />
-              </span>
-            ))}
-            {"\n "}
-          </pre>
-          <textarea
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            onScroll={(e) => backdrop.current && (backdrop.current.scrollTop = e.currentTarget.scrollTop)}
-            rows={12}
-            spellCheck={false}
-            autoCapitalize="none"
-            className="relative block w-full resize-none bg-transparent p-4 font-mono text-base break-words whitespace-pre-wrap text-transparent caret-foreground"
-          />
-        </div>
-      </label>
-
-      <section className="flex flex-col gap-4">
-        <h2 className="font-semibold">How each line was read</h2>
-        {entries.map((e) => (
-          <div key={`${e.from}-${e.to}`}>
-            <p className={`whitespace-pre-wrap ${e.type === "note" ? "text-muted" : ""}`}>
-              <span className="mr-2 text-xs text-muted tabular-nums">{e.from + 1}</span>
-              {e.text.split("\n").map((l, i) => (
+        <label className="flex flex-col gap-1 md:min-h-0 md:flex-1">
+          <span className="text-sm text-muted">Notes</span>
+          {/* shortcut: a plain textarea can't color text, so a copy with grey comments sits behind it; CodeMirror replaces this in Phase 3. */}
+          <div className="relative rounded-2xl bg-white shadow-sm md:min-h-0 md:flex-1">
+            <pre
+              ref={backdrop}
+              aria-hidden
+              className="pointer-events-none absolute inset-0 overflow-hidden p-4 font-mono text-base break-words whitespace-pre-wrap"
+            >
+              {notes.split("\n").map((l, i) => (
                 <span key={i}>
                   {i > 0 && "\n"}
                   <Line text={l} />
                 </span>
               ))}
-            </p>
-            {chip(e, members.length) && (
-              <p className={`mt-1 text-sm tabular-nums ${e.type === "error" ? "text-warn" : "text-muted"}`}>{chip(e, members.length)}</p>
-            )}
+              {"\n "}
+            </pre>
+            <textarea
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              onScroll={(e) => backdrop.current && (backdrop.current.scrollTop = e.currentTarget.scrollTop)}
+              rows={12}
+              spellCheck={false}
+              autoCapitalize="none"
+              className="relative block w-full resize-none md:h-full bg-transparent p-4 font-mono text-base break-words whitespace-pre-wrap text-transparent caret-foreground"
+            />
           </div>
-        ))}
-      </section>
+        </label>
+      </div>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="font-semibold">Summary · trip total {peso(sum.total)}</h2>
-        {errors > 0 && <p className="text-sm text-warn">{errors} line(s) not counted</p>}
-        <table className="text-sm tabular-nums">
-          <thead className="text-muted">
-            <tr>
-              <th className="text-left font-normal">Member</th>
-              <th className="text-right font-normal">Paid</th>
-              <th className="text-right font-normal">Share</th>
-              <th className="text-right font-normal">Net</th>
-            </tr>
-          </thead>
-          <tbody>
-            {sum.people.map((p) => (
-              <tr key={p.member}>
-                <td>{p.member}</td>
-                <td className="text-right">{peso(p.paid)}</td>
-                <td className="text-right">{peso(p.share)}</td>
-                <td className="text-right">{peso(p.net)}</td>
+      <div className="flex flex-col gap-6 md:min-h-0">
+        <section className="flex flex-col gap-4 md:min-h-0 md:flex-1 md:overflow-y-auto">
+          <h2 className="font-semibold">How each line was read</h2>
+          {entries.map((e) => (
+            <div key={`${e.from}-${e.to}`}>
+              <p className={`whitespace-pre-wrap ${e.type === "note" ? "text-muted" : ""}`}>
+                <span className="mr-2 text-xs text-muted tabular-nums">{e.from + 1}</span>
+                {e.text.split("\n").map((l, i) => (
+                  <span key={i}>
+                    {i > 0 && "\n"}
+                    <Line text={l} />
+                  </span>
+                ))}
+              </p>
+              {chip(e, members.length) && (
+                <p className={`mt-1 text-sm tabular-nums ${e.type === "error" ? "text-warn" : "text-muted"}`}>{chip(e, members.length)}</p>
+              )}
+            </div>
+          ))}
+        </section>
+
+        <section className="flex flex-col gap-3 md:min-h-0 md:flex-1 md:overflow-y-auto">
+          <h2 className="font-semibold">Summary · trip total {peso(sum.total)}</h2>
+          {errors > 0 && <p className="text-sm text-warn">{errors} line(s) not counted</p>}
+          <table className="text-sm tabular-nums">
+            <thead className="text-muted">
+              <tr>
+                <th className="text-left font-normal">Member</th>
+                <th className="text-right font-normal">Paid</th>
+                <th className="text-right font-normal">Share</th>
+                <th className="text-right font-normal">Net</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-        <h2 className="font-semibold">Transfers</h2>
-        {sum.transfers.length ? (
-          <ul className="flex flex-col gap-1">
-            {sum.transfers.map((t) => (
-              <li key={`${t.from}-${t.to}`} className="tabular-nums">
-                {t.from} → {t.to} <span className="text-accent">{peso(t.amount)}</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-muted">Everyone&apos;s even 🎉</p>
-        )}
-      </section>
+            </thead>
+            <tbody>
+              {sum.people.map((p) => (
+                <tr key={p.member}>
+                  <td>{p.member}</td>
+                  <td className="text-right">{peso(p.paid)}</td>
+                  <td className="text-right">{peso(p.share)}</td>
+                  <td className="text-right">{peso(p.net)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <h2 className="font-semibold">Transfers</h2>
+          {sum.transfers.length ? (
+            <ul className="flex flex-col gap-1">
+              {sum.transfers.map((t) => (
+                <li key={`${t.from}-${t.to}`} className="tabular-nums">
+                  {t.from} → {t.to} <span className="text-accent">{peso(t.amount)}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-muted">Everyone&apos;s even 🎉</p>
+          )}
+        </section>
+      </div>
     </main>
   );
 }
