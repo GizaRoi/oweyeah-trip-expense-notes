@@ -56,6 +56,12 @@ export default function NewTrip() {
       setSaving(false);
       return setError(error.code === "23505" ? "Two people have the same name" : error.message);
     }
+    // Next keeps this page's state after leaving it (Cache Components), so clear the form for the next trip.
+    setSaving(false);
+    setTitle("");
+    setNames([]);
+    setDraft("");
+    setMe(null);
     router.push(`/trips/${data}`);
   }
 
