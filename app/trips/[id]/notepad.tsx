@@ -1,0 +1,136 @@
+"use client";
+// The trip's notes (one Yjs doc) and the summary computed from them.
+// Saving: edits queue up and go to trip_doc_updates every ~1.5 s; the doc also lives in IndexedDB, so it works offline.
+import type { EditorView } from "@codemirror/view";
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { IndexeddbPersistence } from "y-indexeddb";
+import * as Y from "yjs";
+import { fromBytea, toBytea, unsaved } from "@/lib/doc";
+import { parseNotes, type Member } from "@/lib/parse";
+import { createClient } from "@/lib/supabase/client";
+import { Editor } from "./editor";
+import { Summary } from "./summary";
+
+export function Notepad({ tripId, title, members, me }: { tripId: string; title: string; members: Member[]; me: string | null }) {
+  const [doc] = useState(() => new Y.Doc());
+  const ytext = doc.getText("notes");
+  const [text, setText] = useState("");
+  const [problem, setProblem] = useState<"offline" | "error" | null>(null);
+  const view = useRef<EditorView | null>(null);
+
+  useEffect(() => {
+    const show = () => setText(ytext.toString());
+    ytext.observe(show);
+    const supabase = createClient();
+    const idb = new IndexeddbPersistence(`oweyeah-trip-${tripId}`, doc);
+    const queue: Uint8Array[] = [];
+    const queueLocal = (u: Uint8Array, origin: unknown) => origin !== "server" && origin !== idb && queue.push(u);
+    doc.on("update", queueLocal);
+    let loaded = false;
+    let busy = false;
+
+    async function load() {
+      await idb.whenSynced;
+      const snap = await supabase.from("trip_doc_snapshots").select("state, upto_id").eq("trip_id", tripId).maybeSingle();
+      if (snap.error) throw snap;
+      const rows = await supabase
+        .from("trip_doc_updates")
+        .select("id, update")
+        .eq("trip_id", tripId)
+        .gt("id", snap.data?.upto_id ?? 0)
+        .order("id");
+      if (rows.error) throw rows;
+      const parts = [...(snap.data ? [snap.data.state] : []), ...rows.data.map((r) => r.update)].map(fromBytea);
+      const server = Y.mergeUpdates([Y.encodeStateAsUpdate(new Y.Doc()), ...parts]);
+      Y.applyUpdate(doc, server, "server");
+      const diff = unsaved(doc, server); // edits made offline on an earlier visit
+      if (diff) queue.unshift(diff);
+      loaded = true;
+      // shortcut: PostgREST returns at most 1000 rows; the snapshot keeps the tail short, revisit if a write ever fails here.
+      if (rows.data.length > 200)
+        await supabase
+          .from("trip_doc_snapshots")
+          .upsert({ trip_id: tripId, state: toBytea(server), upto_id: rows.data.at(-1)!.id });
+    }
+
+    async function tick() {
+      if (busy) return;
+      busy = true;
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        if (!loaded) await load();
+        if (queue.length) {
+          const n = queue.length;
+          const saved = await supabase
+            .from("trip_doc_updates")
+            .insert({ trip_id: tripId, update: toBytea(Y.mergeUpdates(queue.slice(0, n))) });
+          if (saved.error) throw saved;
+          queue.splice(0, n);
+        }
+        setProblem(null);
+      } catch (e) {
+        // status 0: the request never reached the server. Anything else is the server saying no; the badge stays generic.
+        const offline = !navigator.onLine || (e as { status?: number }).status === 0;
+        if (!offline && process.env.NODE_ENV !== "production") console.error(e);
+        setProblem(offline ? "offline" : "error"); // the edits stay queued and in IndexedDB; the next tick retries
+      } finally {
+        busy = false;
+      }
+    }
+
+    tick();
+    const timer = setInterval(tick, 1500);
+    const onHide = () => document.visibilityState === "hidden" && tick();
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onHide);
+      doc.off("update", queueLocal);
+      ytext.unobserve(show);
+      idb.destroy();
+    };
+  }, [doc, ytext, tripId]);
+
+  const entries = useMemo(() => parseNotes(text, members), [text, members]);
+  const names = useMemo(() => members.map((m) => m.name), [members]);
+
+  // The cursor goes where the fix is most likely: see `at` in lib/parse.ts.
+  function goToLine([n, col]: [number, number]) {
+    const v = view.current;
+    if (!v || n >= v.state.doc.lines) return;
+    const line = v.state.doc.line(n + 1);
+    v.dispatch({ selection: { anchor: line.from + Math.min(col, line.length) }, scrollIntoView: true });
+    v.focus();
+  }
+
+  return (
+    // Phone: editor, then summary, the page scrolls. Desktop: side by side, each column scrolls.
+    // md:flex-none: with flex-1 the screen height is ignored and the page grows with the notes.
+    <div className="group frame flex flex-1 flex-col md:h-dvh md:flex-none md:overflow-hidden">
+      <header className="flex items-center gap-2 px-4 pt-4">
+        <Link href="/trips" aria-label="Back to trips" className="pill grid size-11 shrink-0 place-items-center">
+          ←
+        </Link>
+        <h1 className="min-w-0 flex-1 truncate text-xl font-semibold">{title}</h1>
+        {problem && (
+          <span role="status" className={`pill shrink-0 px-3 py-1 text-xs ${problem === "error" ? "text-warn" : "text-muted"}`}>
+            {problem === "offline" ? "Offline, saved on this phone" : "Couldn't save yet, kept on this phone"}
+          </span>
+        )}
+      </header>
+      <main className="flex flex-col gap-8 px-4 pt-4 pb-24 md:grid md:min-h-0 md:flex-1 md:grid-cols-2 md:grid-rows-[minmax(0,1fr)] md:gap-8 md:pb-6">
+        <div className="overflow-hidden rounded-2xl bg-white shadow-sm md:min-h-0">
+          <Editor text={ytext} members={members} viewRef={view} />
+        </div>
+        <Summary entries={entries} members={names} me={me} onFix={goToLine} />
+      </main>
+      <a
+        href="#summary"
+        className="pill fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 px-5 py-3 font-medium group-has-[.cm-focused]:hidden md:hidden"
+      >
+        Settle up ↓
+      </a>
+    </div>
+  );
+}

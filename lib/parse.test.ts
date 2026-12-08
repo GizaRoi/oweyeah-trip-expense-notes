@@ -1,6 +1,6 @@
 // The "Test cases" section of docs/flows.md, case by case. Amounts in pesos.
 import { describe, expect, test } from "vitest";
-import { checkMemberName, comments, parseNotes } from "./parse";
+import { checkMemberName, comments, paidTypo, parseNotes } from "./parse";
 import { shares } from "./settle";
 
 const members = ["roi", "gwen", "jan", "lee", "shawn"].map((name) => ({ name }));
@@ -261,4 +261,91 @@ describe("member names", () => {
     expect(checkMemberName(n, []).error).toBeTruthy(),
   );
   test("duplicate", () => expect(checkMemberName("Lee", ["lee"]).error).toMatch(/already/));
+});
+
+describe("cursor for a fix: the end of the wrong word, or where the missing piece goes", () => {
+  const at = (text: string) => {
+    const e = parsed(text).find((x) => x.type === "error");
+    return e?.type === "error" ? e.at : null;
+  };
+  test.each([
+    ["roi paid 300", [0, 12]], // no label: after the amount
+    ["roi paid grab", [0, 13]], // no amount: after the label
+    ["roi 300 taxi", [0, 3]], // missing paid: after the payer
+    ["roi paid grab 300 400", [0, 21]], // first problem only: the second amount
+    ["roi paid (x) 300", [0, 16]], // comments don't shift columns
+    ["roi paid grab 300\nsplit all, gwen x0", [1, 18]], // on the line with the problem
+    ["roi paid “grab” 300 roi", [0, 23]], // smart quotes keep columns
+    ["roi paid grab 300 only", [0, 22]], // nobody listed
+    ["  split all", [0, 2]], // stray clause: start of its first word
+    ["roi paid grab 300 4", [0, 19]], // two amounts: after the second one
+    ["roi paid grab 300, gwen 400", [0, 27]], // shares over the total: end of the entry
+  ])("%s → %j", (text, pos) => expect(at(text)).toEqual(pos));
+
+  // The leftmost problem first, so fixing in order leads to `roi paid grab 300`.
+  test.each([
+    ["marco paid grab paid 300", "Add marco as a member?", [0, 5]],
+    ["roi paid grab paid 300", "“paid” is written twice", [0, 18]],
+    ["roi paid grab 300 400 paid", "Two amounts: keep one", [0, 21]],
+    ["roi paid 300 each", "“each” needs two or more payers", [0, 3]],
+    ["lee paid jan 500 paid", "“paid” is written twice", [0, 21]],
+    ["roi paid grab 300 split all refund", "Use either “paid” or “refund”, not both", [0, 34]],
+  ])("%s → %s", (text, error, pos) => {
+    const e = parsed(text)[0];
+    expect(e.type === "error" && [e.error, e.at]).toEqual([error, pos]);
+  });
+});
+
+describe("paid typos (fixed in the editor when the word ends)", () => {
+  test.each([
+    ["roi pays", 4],
+    ["roi pay", 4],
+    ["roi payed", 4],
+    ["Roi piad", 4],
+    ["roi & gwen pd", 11],
+    ["roi, gwen and jan payd", 18],
+  ])("%s → starts at %i", (before, at) => expect(paidTypo(before, members)).toBe(at));
+  test.each([
+    "roi said", // a real word, not on the list
+    "marco pays", // not a member
+    "pays", // no payer
+    "roi paid grab pays", // not right after the payers
+    "# roi pays", // a forced note
+    "roi (pays", // in a comment
+    'roi "pays', // in a quote
+    "roi pa", // still typing
+  ])("%s → left alone", (before) => expect(paidTypo(before, members)).toBeNull());
+});
+
+describe("& and unknown names", () => {
+  test("& is and", () => expect(read("roi & gwen paid grab 300")).toMatchObject({ paid: { roi: 150, gwen: 150 } }));
+  test("& in a label stays", () => expect(read("roi paid rice & beans 300")).toMatchObject({ label: "rice & beans" }));
+  test("unknown name after split all", () => expect(err("roi paid grab 300 split all marco")).toBe("Add marco as a member?"));
+});
+
+describe("lines under an entry: how the line starts decides", () => {
+  const types = (text: string) => parsed(text).map((e) => (e.type === "error" ? e.error : e.type));
+  test("a typo later in a clause line stays with its entry", () =>
+    expect(types("roi paid grab 500\nonly gwen marco")).toEqual(["Add marco as a member?"]));
+  test("same with an adjustment", () => expect(types("roi paid grab 500\nsplit all, marco 2")).toEqual(["Add marco as a member?"]));
+  test("cursor on the clause line", () => {
+    const e = parsed("roi paid grab 500\nonly gwen marco")[0];
+    expect(e.type === "error" && e.at).toEqual([1, 15]);
+  });
+  test.each([
+    ["roi paid grab 500\nDay 2", ["expense", "note"]],
+    ["roi paid grab 500\njan room 204", ["expense", "note"]],
+    ["roi paid grab 500\njan 300 sunscreen", ["expense", "Missing “paid”?"]],
+    ["roi paid grab 500. split all\njan paid grab 300", ["expense", "expense"]],
+  ])("%j", (text, out) => expect(types(text)).toEqual(out));
+});
+describe("name + value under an entry, not a member: a note, with a question", () => {
+  const warn = (text: string) => parsed(text).map((e) => (e.type === "note" ? (e.warn ?? "note") : e.type));
+  test.each([
+    ["roi paid grab 500\nmarco 200", ["expense", "Note, or a split for “marco”?"]],
+    ["roi paid grab 500\nDay 2", ["expense", "Note, or a split for “Day”?"]],
+    ["roi paid grab 500\n\nmarco 200", ["expense", "note"]], // after a blank line: plainly a note
+    ["roi paid grab 500\n# marco 200", ["expense", "note"]], // marked as a note
+    ["roi paid grab 500\nDay two of the trip", ["expense", "note"]], // no value after the word
+  ])("%j", (text, out) => expect(warn(text)).toEqual(out));
 });
