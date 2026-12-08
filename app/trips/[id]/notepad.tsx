@@ -93,10 +93,12 @@ export function Notepad({ tripId, title, members, me }: { tripId: string; title:
   const entries = useMemo(() => parseNotes(text, members), [text, members]);
   const names = useMemo(() => members.map((m) => m.name), [members]);
 
-  function goToLine(n: number) {
+  // The cursor goes where the fix is most likely: see `at` in lib/parse.ts.
+  function goToLine([n, col]: [number, number]) {
     const v = view.current;
-    if (!v) return;
-    v.dispatch({ selection: { anchor: v.state.doc.line(n + 1).from }, scrollIntoView: true });
+    if (!v || n >= v.state.doc.lines) return;
+    const line = v.state.doc.line(n + 1);
+    v.dispatch({ selection: { anchor: line.from + Math.min(col, line.length) }, scrollIntoView: true });
     v.focus();
   }
 

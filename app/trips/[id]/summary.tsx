@@ -13,7 +13,7 @@ export function Summary({
   entries: Entry[];
   members: string[];
   me: string | null;
-  onFix: (line: number) => void;
+  onFix: (at: [line: number, col: number]) => void;
 }) {
   const [who, setWho] = useState(me ?? "");
   const expenses = entries.flatMap((e) => (e.type === "expense" ? [e.expense] : []));
@@ -31,7 +31,7 @@ export function Summary({
       </div>
 
       {errors.length > 0 && (
-        <button onClick={() => onFix(errors[0].from)} className="pill px-4 py-3 text-left text-warn">
+        <button onClick={() => onFix(errors[0].at)} className="pill px-4 py-3 text-left text-warn">
           {errors.length} {errors.length === 1 ? "line" : "lines"} not counted. Fix them
         </button>
       )}

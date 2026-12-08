@@ -262,3 +262,21 @@ describe("member names", () => {
   );
   test("duplicate", () => expect(checkMemberName("Lee", ["lee"]).error).toMatch(/already/));
 });
+
+describe("cursor for a fix: the end of the wrong word, or where the missing piece goes", () => {
+  const at = (text: string) => {
+    const e = parsed(text).find((x) => x.type === "error");
+    return e?.type === "error" ? e.at : null;
+  };
+  test.each([
+    ["roi paid 300", [0, 12]], // no label: after the amount
+    ["roi paid grab", [0, 13]], // no amount: after the label
+    ["roi 300 taxi", [0, 3]], // missing paid: after the payer
+    ["roi paid grab 300 400", [0, 21]], // first problem only: the second amount
+    ["roi paid (x) 300", [0, 16]], // comments don't shift columns
+    ["roi paid grab 300\nsplit all, gwen x0", [1, 18]], // on the line with the problem
+    ["roi paid “grab” 300 roi", [0, 23]], // smart quotes keep columns
+    ["roi paid grab 300 only", [0, 22]], // nobody listed
+    ["  split all", [0, 2]], // stray clause: start of its first word
+  ])("%s → %j", (text, pos) => expect(at(text)).toEqual(pos));
+});
