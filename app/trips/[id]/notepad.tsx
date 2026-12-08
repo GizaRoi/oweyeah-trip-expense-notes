@@ -16,7 +16,7 @@ export function Notepad({ tripId, title, members, me }: { tripId: string; title:
   const [doc] = useState(() => new Y.Doc());
   const ytext = doc.getText("notes");
   const [text, setText] = useState("");
-  const [offline, setOffline] = useState(false);
+  const [problem, setProblem] = useState<"offline" | "error" | null>(null);
   const view = useRef<EditorView | null>(null);
 
   useEffect(() => {
@@ -33,14 +33,14 @@ export function Notepad({ tripId, title, members, me }: { tripId: string; title:
     async function load() {
       await idb.whenSynced;
       const snap = await supabase.from("trip_doc_snapshots").select("state, upto_id").eq("trip_id", tripId).maybeSingle();
-      if (snap.error) throw snap.error;
+      if (snap.error) throw snap;
       const rows = await supabase
         .from("trip_doc_updates")
         .select("id, update")
         .eq("trip_id", tripId)
         .gt("id", snap.data?.upto_id ?? 0)
         .order("id");
-      if (rows.error) throw rows.error;
+      if (rows.error) throw rows;
       const parts = [...(snap.data ? [snap.data.state] : []), ...rows.data.map((r) => r.update)].map(fromBytea);
       const server = Y.mergeUpdates([Y.encodeStateAsUpdate(new Y.Doc()), ...parts]);
       Y.applyUpdate(doc, server, "server");
@@ -62,16 +62,18 @@ export function Notepad({ tripId, title, members, me }: { tripId: string; title:
         if (!loaded) await load();
         if (queue.length) {
           const n = queue.length;
-          const { error } = await supabase
+          const saved = await supabase
             .from("trip_doc_updates")
             .insert({ trip_id: tripId, update: toBytea(Y.mergeUpdates(queue.slice(0, n))) });
-          if (error) throw error;
+          if (saved.error) throw saved;
           queue.splice(0, n);
         }
-        setOffline(false);
+        setProblem(null);
       } catch (e) {
-        if (navigator.onLine) console.error(e);
-        setOffline(true); // the edits stay queued and in IndexedDB; the next tick retries
+        // status 0: the request never reached the server. Anything else is the server saying no; the badge stays generic.
+        const offline = !navigator.onLine || (e as { status?: number }).status === 0;
+        if (!offline && process.env.NODE_ENV !== "production") console.error(e);
+        setProblem(offline ? "offline" : "error"); // the edits stay queued and in IndexedDB; the next tick retries
       } finally {
         busy = false;
       }
@@ -111,7 +113,11 @@ export function Notepad({ tripId, title, members, me }: { tripId: string; title:
           ←
         </Link>
         <h1 className="min-w-0 flex-1 truncate text-xl font-semibold">{title}</h1>
-        {offline && <span className="pill shrink-0 px-3 py-1 text-xs text-muted">Offline, saved on this phone</span>}
+        {problem && (
+          <span role="status" className={`pill shrink-0 px-3 py-1 text-xs ${problem === "error" ? "text-warn" : "text-muted"}`}>
+            {problem === "offline" ? "Offline, saved on this phone" : "Couldn't save yet, kept on this phone"}
+          </span>
+        )}
       </header>
       <main className="flex flex-col gap-8 px-4 pt-4 pb-24 md:grid md:min-h-0 md:flex-1 md:grid-cols-2 md:grid-rows-[minmax(0,1fr)] md:gap-8 md:pb-6">
         <div className="overflow-hidden rounded-2xl bg-white shadow-sm md:min-h-0">

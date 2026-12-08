@@ -14,7 +14,7 @@ Built from [flows.md](flows.md). Each phase ends in something that works and can
 ## Phase 1: Parser and settle (no UI) ✅
 The core of the app, as pure functions with tests. Everything later builds on this.
 - `lib/parse.ts`: text → entries (expense / payment / refund / note / `?`), following "Note grammar" and "Entries across lines".
-- `lib/settle.ts`: split (largest remainder) → balances → round up to the peso → settle (exact matches first, then greedy). Balances under ₱1 count as settled.
+- `lib/settle.ts`: split (largest remainder) → balances → round to whole pesos, still adding up to zero → settle (exact matches first, then greedy). Balances under ₱1 count as settled.
 - Every row of the "Test cases" section is a test.
 
 **Done when:** all test cases pass.
