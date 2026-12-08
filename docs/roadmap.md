@@ -11,7 +11,7 @@ Built from [flows.md](flows.md). Each phase ends in something that works and can
 
 **Done when:** an empty app deploys to Vercel from a push.
 
-## Phase 1: Parser and settle (no UI)
+## Phase 1: Parser and settle (no UI) ✅
 The core of the app, as pure functions with tests. Everything later builds on this.
 - `lib/parse.ts`: text → entries (expense / payment / refund / note / `?`), following "Note grammar" and "Entries across lines".
 - `lib/settle.ts`: split (largest remainder) → balances → round up to the peso → settle (exact matches first, then greedy). Balances under ₱1 count as settled.

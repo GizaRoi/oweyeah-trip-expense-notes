@@ -1,0 +1,114 @@
+"use client";
+// Dev playground for Phase 1: type notes, see how each entry is read and who pays whom. No data is saved.
+// shortcut: reachable by anyone who knows the URL, remove before launch (Phase 9).
+import { useState } from "react";
+import { parseNotes, type Entry } from "@/lib/parse";
+import { peso, shares, summarize } from "@/lib/settle";
+
+const SAMPLE = `Day 1
+roi paid grab 500
+gwen jan paid "bnb deposit" 4000
+lee paid "dinner with gwen" 800 only lee gwen
+shawn 300 sunscreen
+
+Day 2
+jan paid 1200 groceries
+split all
+lee x2
+lee paid jan 1000`;
+
+function chip(e: Entry): string | null {
+  if (e.type === "note") return null;
+  if (e.type === "error") return `? ${e.error}`;
+  const x = e.expense;
+  const who = x.payers.map((p) => p.member).join(" & ");
+  const s = [...shares(x)];
+  if (x.kind === "payment") return x.payers.map((p) => `${p.member} → ${s[0][0]} ${peso(p.amount)}`).join(" · ");
+  const same = s.every(([, v]) => v === s[0][1]);
+  const parts = same ? `${s.length} × ${peso(s[0][1])}` : s.map(([m, v]) => `${m} ${peso(v)}`).join(" · ");
+  return `${who} ${x.kind === "refund" ? "got back" : "paid"} ${peso(x.total)} “${x.label}” · ${parts}`;
+}
+
+export default function Playground() {
+  const [names, setNames] = useState("roi gwen jan lee shawn");
+  const [notes, setNotes] = useState(SAMPLE);
+  const members = [...new Set(names.toLowerCase().split(/[\s,]+/).filter(Boolean))];
+  const entries = parseNotes(notes, members.map((name) => ({ name })));
+  const sum = summarize(entries.flatMap((e) => (e.type === "expense" ? [e.expense] : [])), members);
+  const errors = entries.filter((e) => e.type === "error").length;
+
+  return (
+    <main className="flex flex-col gap-6 px-5 pt-6 pb-16">
+      <h1 className="text-2xl font-semibold">Parser playground</h1>
+
+      <label className="flex flex-col gap-1">
+        <span className="text-sm text-muted">Members</span>
+        <input value={names} onChange={(e) => setNames(e.target.value)} className="pill px-4 py-3" />
+      </label>
+
+      <label className="flex flex-col gap-1">
+        <span className="text-sm text-muted">Notes</span>
+        <textarea
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          rows={12}
+          spellCheck={false}
+          autoCapitalize="none"
+          className="rounded-2xl bg-white p-4 font-mono text-base shadow-sm"
+        />
+      </label>
+
+      <section className="flex flex-col gap-4">
+        <h2 className="font-semibold">How each line was read</h2>
+        {entries.map((e) => (
+          <div key={`${e.from}-${e.to}`}>
+            <p className={`whitespace-pre-wrap ${e.type === "note" ? "text-muted" : ""}`}>
+              <span className="mr-2 text-xs text-muted tabular-nums">{e.from + 1}</span>
+              {e.text}
+            </p>
+            {chip(e) && (
+              <p className={`mt-1 text-sm tabular-nums ${e.type === "error" ? "text-warn" : "text-muted"}`}>{chip(e)}</p>
+            )}
+          </div>
+        ))}
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="font-semibold">Summary · trip total {peso(sum.total)}</h2>
+        {errors > 0 && <p className="text-sm text-warn">{errors} line(s) not counted</p>}
+        <table className="text-sm tabular-nums">
+          <thead className="text-muted">
+            <tr>
+              <th className="text-left font-normal">Member</th>
+              <th className="text-right font-normal">Paid</th>
+              <th className="text-right font-normal">Share</th>
+              <th className="text-right font-normal">Net</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sum.people.map((p) => (
+              <tr key={p.member}>
+                <td>{p.member}</td>
+                <td className="text-right">{peso(p.paid)}</td>
+                <td className="text-right">{peso(p.share)}</td>
+                <td className="text-right">{peso(p.net)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <h2 className="font-semibold">Transfers</h2>
+        {sum.transfers.length ? (
+          <ul className="flex flex-col gap-1">
+            {sum.transfers.map((t) => (
+              <li key={`${t.from}-${t.to}`} className="tabular-nums">
+                {t.from} → {t.to} <span className="text-accent">{peso(t.amount)}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-muted">Everyone&apos;s even 🎉</p>
+        )}
+      </section>
+    </main>
+  );
+}
