@@ -4,9 +4,10 @@ Built from [flows.md](flows.md). Each phase ends in something that works and can
 
 ## Phase 0: Foundation
 - [x] Next.js (App Router, TypeScript, Tailwind), mobile viewport and safe areas
-- [ ] git, private GitHub repo
-- [ ] Supabase project (free tier), `.env.local`, Vercel project with preview deploys
-- [ ] Test runner (Vitest)
+- [x] git, private GitHub repo
+- [x] Supabase project (free tier), `.env.local`, Vercel project with preview deploys
+- [x] Test runner (Vitest)
+- [x] Branch conventions (docs/branches.md)
 
 **Done when:** an empty app deploys to Vercel from a push.
 
