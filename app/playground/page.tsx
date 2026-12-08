@@ -2,9 +2,8 @@
 // Dev playground for Phase 1: type notes, see how each entry is read and who pays whom. No data is saved.
 // shortcut: reachable by anyone who knows the URL, remove before launch (Phase 9).
 import { useRef, useState } from "react";
-import { chip } from "@/lib/chip";
-import { comments, parseNotes } from "@/lib/parse";
-import { peso, summarize } from "@/lib/settle";
+import { comments, parseNotes, type Entry } from "@/lib/parse";
+import { peso, shares, summarize } from "@/lib/settle";
 
 const SAMPLE_MEMBERS = "roi reever ian lee shawn david peter louise";
 const SAMPLE = `(Clubhouse BGC 8man)
@@ -22,6 +21,19 @@ louise paid 700 mcdo, split all, roi 200
 roi paid louise 200
 
 peter paid 1500 grab ng lahat`;
+
+function chip(e: Entry, everyone: number): string | null {
+  if (e.type === "note") return null;
+  if (e.type === "error") return `? ${e.error}`;
+  const x = e.expense;
+  const who = x.payers.map((p) => p.member).join(" & ");
+  const s = [...shares(x)];
+  if (x.kind === "payment") return x.payers.map((p) => `${p.member} → ${s[0][0]} ${peso(p.amount)}`).join(" · ");
+  // "5 × ₱100" only when everyone splits evenly; otherwise name who owes what.
+  const same = s.length === everyone && s.every(([, v]) => v === s[0][1]);
+  const parts = same ? `${s.length} × ${peso(s[0][1])}` : s.map(([m, v]) => `${m} ${peso(v)}`).join(" · ");
+  return `${who} ${x.kind === "refund" ? "got back" : "paid"} ${peso(x.total)} “${x.label}” · ${parts}`;
+}
 
 /** A line with its comments in grey: (…) anywhere, or the whole line when it starts with #. */
 function Line({ text }: { text: string }) {
@@ -47,7 +59,7 @@ export default function Playground() {
 
   return (
     // Phone: one column, the page scrolls. Desktop: input on the left, results on the right, each panel scrolls; 60% wide when the screen is wider than square.
-    <main className="flex flex-col gap-6 px-5 pt-6 pb-16 md:grid md:h-dvh md:grid-cols-2 md:gap-8 md:overflow-hidden md:px-8 md:py-6 frame">
+    <main className="flex flex-col gap-6 px-5 pt-6 pb-16 md:grid md:h-dvh md:grid-cols-2 md:gap-8 md:overflow-hidden md:px-8 md:py-6 md:landscape:mx-auto md:landscape:w-[60%]">
       <div className="flex flex-col gap-6 md:min-h-0">
         <h1 className="text-2xl font-semibold">Parser playground</h1>
 
