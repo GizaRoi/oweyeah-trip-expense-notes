@@ -14,12 +14,12 @@ Built from [flows.md](flows.md). Each phase ends in something that works and can
 ## Phase 1: Parser and settle (no UI) ✅
 The core of the app, as pure functions with tests. Everything later builds on this.
 - `lib/parse.ts`: text → entries (expense / payment / refund / note / `?`), following "Note grammar" and "Entries across lines".
-- `lib/settle.ts`: split (largest remainder) → balances → round up to the peso → settle (exact matches first, then greedy). Balances under ₱1 count as settled.
+- `lib/settle.ts`: split (largest remainder) → balances → round to whole pesos, still adding up to zero → settle (exact matches first, then greedy). Balances under ₱1 count as settled.
 - Every row of the "Test cases" section is a test.
 
 **Done when:** all test cases pass.
 
-## Phase 2: Login and trips (Flow 1)
+## Phase 2: Login and trips (Flow 1) ✅
 - Schema: `trips`, `members` (with `aliases`), `trip_access`, plus RLS.
 - Google login, landing page `/`, empty `/trips`.
 - `/trips/new`: title, member chips (space → `_`, reserved words, duplicates, at least 2), "Which one is you?".
@@ -30,9 +30,10 @@ The core of the app, as pure functions with tests. Everything later builds on th
 ## Phase 3: Notepad and live summary (Flows 2 and 3, one person)
 - `trip_doc_updates` and `trip_doc_snapshots` tables; one Yjs doc per trip.
 - CodeMirror 6 bound to `Y.Text`; a chip under each entry with how it was read.
-- Summary below the editor: totals per person, transfers, the `?` banner, the "Settle up ↓" pill, "What do I owe?".
+- Summary below the editor: totals per person, transfers, the `?` banner, the "Settle up ↓" pill, "Show for" (picker).
 - Offline with `y-indexeddb` and the offline badge.
 - Desktop: editor and summary side by side.
+- Not yet: opening a trip with no connection needs a service worker (Phase 9); a trip already open keeps working offline.
 
 **Done when:** one person can log a whole trip on their phone, offline included, and get the transfers.
 
@@ -77,6 +78,7 @@ The core of the app, as pure functions with tests. Everything later builds on th
 - Every screen at 375px and 360px, and inside Messenger's in-app browser.
 - Link previews (Open Graph) for `/s/` and `/m/` links.
 - Free-tier check: Realtime messages, database size, Storage.
+- Keep-awake: a Vercel Schedule every 3 days that runs one tiny query, so Supabase's free tier doesn't pause the project between trips (it pauses after about a week idle).
 - Make the repo public or not (it starts private).
 
 ## Later (not v1)

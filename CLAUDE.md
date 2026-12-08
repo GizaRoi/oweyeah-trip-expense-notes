@@ -3,7 +3,7 @@
 Trip expense splitter: log expenses like a notes app, get the fewest transfers to settle up.
 
 - Stack: Next.js (App Router, TypeScript), Supabase (Google auth, Postgres + RLS, Realtime), Vercel. Free tiers only.
-- Money is integer centavos. Each person's final total is rounded up to the whole peso.
+- Money is integer centavos. Balances are rounded to whole pesos so they still add up to zero (largest remainder: some round up, some down); under ₱1 counts as settled.
 - The notepad is one Yjs doc per trip (Y.Text, synced over Supabase Realtime, updates stored in `trip_doc_updates`); entries are parsed from the text, never stored. See docs/flows.md. `lib/settle.ts` (split → balances → round → settle) is pure and unit-tested.
 - Branches: see docs/branches.md. Never commit straight to `main` or `dev`.
 - Never commit `.env.local`, the Supabase service role key, or LLM API keys.
