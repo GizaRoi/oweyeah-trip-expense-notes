@@ -1,0 +1,31 @@
+import type { Metadata, Viewport } from "next";
+import { Geist } from "next/font/google";
+import "./globals.css";
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+export const metadata: Metadata = {
+  title: "OweYeah",
+  description: "Log trip expenses like a note, settle up in the fewest transfers.",
+};
+
+// Mobile first: draw under the notch (safe areas handled in CSS), and let the
+// on-screen keyboard shrink the layout so the field being typed in stays visible.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+  themeColor: "#fdf3ea",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="en" className={`${geistSans.variable} h-full antialiased`}>
+      <body className="min-h-dvh flex flex-col">{children}</body>
+    </html>
+  );
+}

@@ -1,0 +1,82 @@
+# OweYeah roadmap (v1)
+
+Built from [flows.md](flows.md). Each phase ends in something that works and can be tried on a phone at 375px. Phases are in dependency order: each needs the ones before it.
+
+## Phase 0: Foundation
+- [x] Next.js (App Router, TypeScript, Tailwind), mobile viewport and safe areas
+- [ ] git, private GitHub repo
+- [ ] Supabase project (free tier), `.env.local`, Vercel project with preview deploys
+- [ ] Test runner (Vitest)
+
+**Done when:** an empty app deploys to Vercel from a push.
+
+## Phase 1: Parser and settle (no UI)
+The core of the app, as pure functions with tests. Everything later builds on this.
+- `lib/parse.ts`: text → entries (expense / payment / refund / note / `?`), following "Note grammar" and "Entries across lines".
+- `lib/settle.ts`: split (largest remainder) → balances → round up to the peso → settle (exact matches first, then greedy). Balances under ₱1 count as settled.
+- Every row of the "Test cases" section is a test.
+
+**Done when:** all test cases pass.
+
+## Phase 2: Login and trips (Flow 1)
+- Schema: `trips`, `members` (with `aliases`), `trip_access`, plus RLS.
+- Google login, landing page `/`, empty `/trips`.
+- `/trips/new`: title, member chips (space → `_`, reserved words, duplicates, at least 2), "Which one is you?".
+- Basic trip list cards (title, member count).
+
+**Done when:** you can log in, create a trip and see it in your list.
+
+## Phase 3: Notepad and live summary (Flows 2 and 3, one person)
+- `trip_doc_updates` and `trip_doc_snapshots` tables; one Yjs doc per trip.
+- CodeMirror 6 bound to `Y.Text`; a chip under each entry with how it was read.
+- Summary below the editor: totals per person, transfers, the `?` banner, the "Settle up ↓" pill, "What do I owe?".
+- Offline with `y-indexeddb` and the offline badge.
+- Desktop: editor and summary side by side.
+
+**Done when:** one person can log a whole trip on their phone, offline included, and get the transfers.
+
+## Phase 4: Real-time collaboration (Flows 2 and 4)
+- Yjs provider over a private Supabase Realtime broadcast channel, batched about every 100ms.
+- Live cursors with names (awareness).
+- Collaborator invites `/invite/[code]` (single use, 7 days), roles, removing a collaborator.
+
+**Done when:** two phones edit the same entry at once without losing text.
+
+## Phase 5: Personal links and settling up (Flows 3 and 4)
+- `members.link_token`, `link_opened_at`, GCash number and QR in a private Storage bucket, signed URLs.
+- `/m/[token]`: your transfers first, set GCash, the full summary; the phone remembers you.
+- Mark paid (with an optional receipt) → the server appends `lee paid jan 2739 gcash 12/8`; Confirm or Not received.
+- Sending links: status list, "Send to Gwen" in the share sheet, Show QR, the "not opened" banner, Reset link.
+
+**Done when:** a member with no login can pay, upload a receipt, and the payee can confirm it.
+
+## Phase 6: Sharing (Flow 4)
+- Public link `/s/[token]`: toggle, regenerate, `get_trip_summary(token)` RPC.
+- Share to GC: Link only (default) or Link + summary (snapshot with "As of…"; long expense lists cut off, transfers never; GCash numbers included).
+
+**Done when:** pasting the link in Messenger opens a working summary with no login.
+
+## Phase 7: Editor helpers and member management (Flows 2 and 4)
+- Auto-quoting labels, the quiet ghost hint (a chip above the keyboard on mobile).
+- Fix sheet for `?` entries → `overrides` map, ✎ mark, warning before an edit replaces the fix.
+- Unknown name: "Add as member? / typo of…".
+- Members: add (with the `split all` exclude question), rename (Yjs text rewrite and alias), merge, remove (blocked while in use).
+- Reorder and delete with Undo.
+
+**Done when:** a messy pasted note can be cleaned up without retyping it.
+
+## Phase 8: Trip lifecycle (Flow 5)
+- Trip list net per person ("You owe ₱1,989"), Active / Archived tabs.
+- Archive (read-only), unarchive, "Everyone's even 🎉" state.
+- Delete trip (type the title; cascades to doc rows and images), Leave trip, Delete account (blocked while admin).
+
+**Done when:** a finished trip can be archived and a test trip deleted cleanly.
+
+## Phase 9: Launch check
+- Every screen at 375px and 360px, and inside Messenger's in-app browser.
+- Link previews (Open Graph) for `/s/` and `/m/` links.
+- Free-tier check: Realtime messages, database size, Storage.
+- Make the repo public or not (it starts private).
+
+## Later (not v1)
+Paste from GC · Taglish keywords · LLM "Ask AI" in the fix sheet · "Edited by X" per entry · a "Plan updated" marker · virtualising very long notes.

@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+/* Look: a quiet notes app (see .claude/skills/ui/SKILL.md). Light only for now. */
+@theme inline {
+  --color-background: #fbfaf8;
+  --color-foreground: #1c1b1a;
+  --color-muted: #9a9692;
+  --color-accent: #16a34a;
+  --color-warn: #d97706;
+  --font-sans: var(--font-geist-sans);
+}
+
+html {
+  /* 16px minimum: smaller inputs make iOS zoom on focus. */
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  /* Faint warm tint fading in from the top. */
+  background: linear-gradient(to bottom, #fdf3ea 0, var(--color-background) 280px) fixed;
+  color: var(--color-foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+@utility pill {
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.06);
+}
