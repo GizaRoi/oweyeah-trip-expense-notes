@@ -35,7 +35,12 @@ body {
 /* Notepad (CodeMirror, app/trips/[id]/editor.tsx). */
 .cm-editor {
   height: 100%;
+  /* Phone: grows with the notes until it fills the screen, then scrolls inside. Desktop: fills its column. */
+  max-height: calc(100dvh - 2rem);
   font-size: 1rem;
+  @media (min-width: 48rem) {
+    max-height: none;
+  }
 }
 .cm-editor.cm-focused {
   outline: none;

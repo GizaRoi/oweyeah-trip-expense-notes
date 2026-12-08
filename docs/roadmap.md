@@ -78,6 +78,7 @@ The core of the app, as pure functions with tests. Everything later builds on th
 - Every screen at 375px and 360px, and inside Messenger's in-app browser.
 - Link previews (Open Graph) for `/s/` and `/m/` links.
 - Free-tier check: Realtime messages, database size, Storage.
+- Keep-awake: a Vercel Schedule every 3 days that runs one tiny query, so Supabase's free tier doesn't pause the project between trips (it pauses after about a week idle).
 - Make the repo public or not (it starts private).
 
 ## Later (not v1)

@@ -102,7 +102,8 @@ export function Notepad({ tripId, title, members, me }: { tripId: string; title:
 
   return (
     // Phone: editor, then summary, the page scrolls. Desktop: side by side, each column scrolls.
-    <div className="group frame flex flex-1 flex-col md:h-dvh md:overflow-hidden">
+    // md:flex-none: with flex-1 the screen height is ignored and the page grows with the notes.
+    <div className="group frame flex flex-1 flex-col md:h-dvh md:flex-none md:overflow-hidden">
       <header className="flex items-center gap-2 px-4 pt-4">
         <Link href="/trips" aria-label="Back to trips" className="pill grid size-11 shrink-0 place-items-center">
           ←
