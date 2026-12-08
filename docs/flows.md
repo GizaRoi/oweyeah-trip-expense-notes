@@ -378,7 +378,7 @@ It lives below the editor on mobile (a sticky "Settle up ↓" pill jumps there) 
 - **Transfers**: `Lee → Jan ₱2,739`. Tap one to expand Jan's GCash number (copy button) and QR, plus "Mark paid".
 - **Mark paid** (the payer's personal link, or anyone logged in): a sheet with the amount (editable for partial payments) and an optional receipt screenshot. It adds `lee paid jan 2739 gcash 12/8` at the end of the notes (the date keeps repeat payments apart). The transfer moves to a "Paid ✓" list right away, marked **"waiting for Jan"**.
 - **Confirm**: Jan's personal link shows "Lee marked ₱2,739 paid to you · receipt" → **Confirm** (shows "confirmed ✓") or **Not received** (removes the line). The admin can also remove it from the notes. Unconfirmed payments still count; this is a check, not a gate.
-- **"What do I owe?"**: a person picker at the top (defaults to your member; on a personal link it's fixed to that member). It filters to your transfers and your share per expense ("you were in 7 of 12 expenses").
+- **"Show for" (picker)**: a person picker at the top (defaults to your member; on a personal link it's fixed to that member). It filters to your transfers and your share per expense ("you were in 7 of 12 expenses").
 - **All settled** state: "Everyone's even 🎉" plus an Archive button (admin).
 - **Any `?` lines**: a banner says "2 lines not counted. Fix them" and links to the first one. The totals still show, but they're marked incomplete.
 

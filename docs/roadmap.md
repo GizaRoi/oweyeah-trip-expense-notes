@@ -30,7 +30,7 @@ The core of the app, as pure functions with tests. Everything later builds on th
 ## Phase 3: Notepad and live summary (Flows 2 and 3, one person)
 - `trip_doc_updates` and `trip_doc_snapshots` tables; one Yjs doc per trip.
 - CodeMirror 6 bound to `Y.Text`; a chip under each entry with how it was read.
-- Summary below the editor: totals per person, transfers, the `?` banner, the "Settle up ↓" pill, "What do I owe?".
+- Summary below the editor: totals per person, transfers, the `?` banner, the "Settle up ↓" pill, "Show for" (picker).
 - Offline with `y-indexeddb` and the offline badge.
 - Desktop: editor and summary side by side.
 - Not yet: opening a trip with no connection needs a service worker (Phase 9); a trip already open keeps working offline.

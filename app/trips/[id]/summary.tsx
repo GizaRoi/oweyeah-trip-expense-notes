@@ -1,5 +1,5 @@
 "use client";
-// Totals, transfers and "What do I owe?", recomputed from the parsed notes on every change.
+// Totals, transfers and "Show for", recomputed from the parsed notes on every change.
 import { useState } from "react";
 import type { Entry } from "@/lib/parse";
 import { peso, shares, summarize } from "@/lib/settle";
@@ -37,7 +37,7 @@ export function Summary({
       )}
 
       <label className="flex items-center justify-between gap-2">
-        <span className="text-muted">What do I owe?</span>
+        <span className="text-muted">Show for</span>
         <select value={who} onChange={(e) => setWho(e.target.value)} className="pill min-h-11 px-4">
           <option value="">Everyone</option>
           {members.map((m) => (
