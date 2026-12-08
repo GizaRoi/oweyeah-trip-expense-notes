@@ -54,8 +54,8 @@ export default function Playground() {
   const errors = entries.filter((e) => e.type === "error").length;
 
   return (
-    // Phone: one column, the page scrolls. Desktop: input on the left, results on the right, each panel scrolls.
-    <main className="flex flex-col gap-6 px-5 pt-6 pb-16 md:grid md:h-dvh md:grid-cols-2 md:gap-8 md:overflow-hidden md:px-8 md:py-6">
+    // Phone: one column, the page scrolls. Desktop: input on the left, results on the right, each panel scrolls; 60% wide when the screen is wider than square.
+    <main className="flex flex-col gap-6 px-5 pt-6 pb-16 md:grid md:h-dvh md:grid-cols-2 md:gap-8 md:overflow-hidden md:px-8 md:py-6 md:landscape:mx-auto md:landscape:w-[60%]">
       <div className="flex flex-col gap-6 md:min-h-0">
         <h1 className="text-2xl font-semibold">Parser playground</h1>
 
