@@ -12,7 +12,7 @@ interface Base {
   text: string;
 }
 export type Entry =
-  | (Base & { type: "note" })
+  | (Base & { type: "note"; warn?: string })
   | (Base & { type: "expense"; expense: Expense })
   | (Base & { type: "error"; error: string; at: [line: number, col: number]; unknown?: string });
 
@@ -417,9 +417,13 @@ export function parseNotes(text: string, members: Member[]): Entry[] {
       cur.toks.push(...t);
       return;
     }
+    const under = cur !== null;
     flush();
     if (lookup.has(t[0].w) && amount(t[1]?.w) !== null) return one({ type: "error", error: "Missing “paid”?", at: [n, t[0].end] });
     if (clauseLine) return one({ type: "error", error: "This line isn't under an expense", at: [n, t[0].start] });
+    // `marco 200` under an entry: a split with a typo'd name, or a note like `Day 2`? Still a note, but ask.
+    if (under && !t[0].quoted && looksLikeName(t[0].w) && readValue(t, 1))
+      return one({ type: "note", warn: `Note, or a split for “${t[0].raw}”?` });
     one({ type: "note" });
   });
   flush();

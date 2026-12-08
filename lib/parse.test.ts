@@ -339,3 +339,13 @@ describe("lines under an entry: how the line starts decides", () => {
     ["roi paid grab 500. split all\njan paid grab 300", ["expense", "expense"]],
   ])("%j", (text, out) => expect(types(text)).toEqual(out));
 });
+describe("name + value under an entry, not a member: a note, with a question", () => {
+  const warn = (text: string) => parsed(text).map((e) => (e.type === "note" ? (e.warn ?? "note") : e.type));
+  test.each([
+    ["roi paid grab 500\nmarco 200", ["expense", "Note, or a split for “marco”?"]],
+    ["roi paid grab 500\nDay 2", ["expense", "Note, or a split for “Day”?"]],
+    ["roi paid grab 500\n\nmarco 200", ["expense", "note"]], // after a blank line: plainly a note
+    ["roi paid grab 500\n# marco 200", ["expense", "note"]], // marked as a note
+    ["roi paid grab 500\nDay two of the trip", ["expense", "note"]], // no value after the word
+  ])("%j", (text, out) => expect(warn(text)).toEqual(out));
+});

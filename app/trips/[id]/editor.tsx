@@ -27,6 +27,32 @@ class Chip extends WidgetType {
   }
 }
 
+/** A question under a line, with a button that turns the line into a note (`# `). */
+class NoteWarn extends WidgetType {
+  constructor(readonly text: string) {
+    super();
+  }
+  eq(o: NoteWarn) {
+    return o.text === this.text;
+  }
+  toDOM(view: EditorView) {
+    const d = document.createElement("div");
+    d.className = "cm-chip cm-chip-warn";
+    d.textContent = this.text + " ";
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "cm-chip-action";
+    b.textContent = "It's a note";
+    b.onmousedown = (e) => e.preventDefault(); // keep the keyboard where it is
+    b.onclick = () => {
+      const line = view.state.doc.lineAt(view.posAtDOM(d));
+      view.dispatch({ changes: { from: line.from, insert: "# " }, userEvent: "input" });
+    };
+    d.append(b);
+    return d;
+  }
+}
+
 const grey = Decoration.mark({ class: "cm-comment" });
 
 function decorate(state: EditorState, members: Member[]): DecorationSet {
@@ -40,6 +66,7 @@ function decorate(state: EditorState, members: Member[]): DecorationSet {
   for (const e of parseNotes(doc.toString(), members)) {
     const text = chip(e, members.length);
     const at = doc.line(e.to + 1).to;
+    if (e.type === "note" && e.warn) out.push(Decoration.widget({ widget: new NoteWarn(e.warn), block: true, side: 1 }).range(at));
     if (text) out.push(Decoration.widget({ widget: new Chip(text, e.type === "error"), block: true, side: 1 }).range(at));
   }
   return Decoration.set(

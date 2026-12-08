@@ -97,7 +97,7 @@ A new line is the only separator that matters: it can end an entry (rules below)
 
 **Entries across lines:** one entry can span several lines.
 - A line containing `paid` starts a new entry.
-- A line right below an entry that starts with a clause keyword (`split` `only` `except` `all`) or is a name and a value (`lee 200`, `lee x2`, `lee half`) continues that entry. Only the start decides: a mistake later in the line (`only gwen marco`) stays with the entry and shows as `?`, so the split is never silently lost.
+- A line right below an entry that starts with a clause keyword (`split` `only` `except` `all`) or is a name and a value (`lee 200`, `lee x2`, `lee half`) continues that entry. Only the start decides: a mistake later in the line (`only gwen marco`) stays with the entry and shows as `?`, so the split is never silently lost. A line right under an entry that starts with a non-member and a value (`marco 200`, `Day 2`) stays a note, with an amber "Note, or a split for “marco”?" and an **It's a note** button that adds `# ` to the line. If it was a split, fix the name instead.
 - Any other line that starts with a member name and an amount (`jan 300 sunscreen` under an entry, or `lee 200` after a blank line or a note) → `?` "Missing `paid`?". It's probably money, so it's flagged rather than dropped as a note. A name followed by a non-amount (`jan room 204`) is still a note.
 - A blank line always ends an entry.
 - A line starting with `#` is always a note, whatever follows (`# lee 2 bags`, `# roi paid 500 grab` to park a draft). `#` later in a line is ordinary text (`room #204`, `room #vip`).
