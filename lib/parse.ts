@@ -54,17 +54,25 @@ function tokenize(line: string): Tok[] {
   return out;
 }
 
-/** Cuts a comment: a `#` with a space (or the line's edge) on both sides, outside quotes. `room #204` keeps its `#`. */
-function stripComment(line: string): string {
+/** Where the comments are: `(…)` outside quotes, nested ones included. An unclosed `(` runs to the end of the line. */
+export function comments(line: string): [start: number, end: number][] {
+  const out: [number, number][] = [];
   let quoted = false;
+  let depth = 0;
+  let from = 0;
   for (let i = 0; i < line.length; i++) {
     const c = line[i];
-    if (c === '"' || c === "“" || c === "”") quoted = !quoted;
-    else if (c === "#" && !quoted && (i === 0 || /\s/.test(line[i - 1])) && (i + 1 === line.length || /\s/.test(line[i + 1])))
-      return line.slice(0, i);
+    if (depth === 0 && (c === '"' || c === "“" || c === "”")) quoted = !quoted;
+    else if (!quoted && c === "(" && depth++ === 0) from = i;
+    else if (!quoted && c === ")" && depth > 0 && --depth === 0) out.push([from, i + 1]);
   }
-  return line;
+  if (depth > 0) out.push([from, line.length]);
+  return out;
 }
+
+/** The line with its comments blanked out (same length, so positions still match). */
+const withoutComments = (line: string) =>
+  comments(line).reduce((s, [a, b]) => s.slice(0, a) + " ".repeat(b - a) + s.slice(b), line);
 
 /** Centavos, negative for "-500", or null if the word isn't an amount. */
 function amount(w: string | undefined): number | null {
@@ -367,8 +375,12 @@ export function parseNotes(text: string, members: Member[]): Entry[] {
       flush();
       return one({ type: "note" });
     }
-    const t = tokenize(stripComment(line));
-    if (!t.length) return flush();
+    const t = tokenize(withoutComments(line));
+    if (!t.length) {
+      flush();
+      if (line.trim()) one({ type: "note" }); // a line that's only a comment
+      return;
+    }
     if (t.some((x) => !x.quoted && VERBS.has(x.w))) {
       flush();
       cur = { from: n, to: n, lines: [line], toks: t };

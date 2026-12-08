@@ -2,14 +2,15 @@
 // Dev playground for Phase 1: type notes, see how each entry is read and who pays whom. No data is saved.
 // shortcut: reachable by anyone who knows the URL, remove before launch (Phase 9).
 import { useState } from "react";
-import { parseNotes, type Entry } from "@/lib/parse";
+import { comments, parseNotes, type Entry } from "@/lib/parse";
 import { peso, shares, summarize } from "@/lib/settle";
 
 const SAMPLE = `Day 1
 roi paid grab 500
 gwen jan paid "bnb deposit" 4000
 lee paid "dinner with gwen" 800 only lee gwen
-shawn 300 sunscreen
+shawn 300 sunscreen (wait, did he pay?)
+jan paid 300 snacks (7-11 run)
 
 Day 2
 jan paid 1200 groceries
@@ -28,6 +29,18 @@ function chip(e: Entry, everyone: number): string | null {
   const same = s.length === everyone && s.every(([, v]) => v === s[0][1]);
   const parts = same ? `${s.length} × ${peso(s[0][1])}` : s.map(([m, v]) => `${m} ${peso(v)}`).join(" · ");
   return `${who} ${x.kind === "refund" ? "got back" : "paid"} ${peso(x.total)} “${x.label}” · ${parts}`;
+}
+
+/** A line with its (comments) in grey. */
+function Line({ text }: { text: string }) {
+  const parts: React.ReactNode[] = [];
+  let at = 0;
+  for (const [a, b] of comments(text)) {
+    parts.push(text.slice(at, a), <span key={a} className="text-muted">{text.slice(a, b)}</span>);
+    at = b;
+  }
+  parts.push(text.slice(at));
+  return <>{parts}</>;
 }
 
 export default function Playground() {
@@ -65,7 +78,12 @@ export default function Playground() {
           <div key={`${e.from}-${e.to}`}>
             <p className={`whitespace-pre-wrap ${e.type === "note" ? "text-muted" : ""}`}>
               <span className="mr-2 text-xs text-muted tabular-nums">{e.from + 1}</span>
-              {e.text}
+              {e.text.split("\n").map((l, i) => (
+                <span key={i}>
+                  {i > 0 && "\n"}
+                  <Line text={l} />
+                </span>
+              ))}
             </p>
             {chip(e, members.length) && (
               <p className={`mt-1 text-sm tabular-nums ${e.type === "error" ? "text-warn" : "text-muted"}`}>{chip(e, members.length)}</p>

@@ -100,7 +100,8 @@ A new line is the only separator that matters: it can end an entry (rules below)
 - A line right below an entry that starts with a clause keyword (`split` `only` `except` `all`) or is a name and a value (`lee 200`, `lee x2`, `lee half`) continues that entry.
 - Any other line that starts with a member name and an amount (`jan 300 sunscreen` under an entry, or `lee 200` after a blank line or a note) → `?` "Missing `paid`?". It's probably money, so it's flagged rather than dropped as a note. A name followed by a non-amount (`jan room 204`) is still a note.
 - A blank line always ends an entry.
-- A line starting with `#` is always a note, whatever follows (`# lee 2 bags`, `# roi paid 500 grab` to park a draft). Later in a line, ` # ` (a `#` with a space on both sides, or at the end) starts a comment: the rest of the line is ignored (`roi paid grab 500 # airport run`). A `#` touching a word is ordinary text (`room #204`), and so is a `#` inside a quoted label.
+- A line starting with `#` is always a note, whatever follows (`# lee 2 bags`, `# roi paid 500 grab` to park a draft). `#` later in a line is ordinary text (`room #204`, `room #vip`).
+- **Comments** go in parentheses, anywhere in a line: `roi paid grab 500 (airport run)`, `lee 1/2 (lakas uminom)`. The parser ignores them; the editor shows them grey. An unclosed `(` runs to the end of the line. A `(` inside a quoted label is text (`"dinner (bday)"`). A line that's only a comment is a note. Parentheses are easy to reach on phone keyboards (first symbols page) and are how people already write side notes.
 - Any other line (e.g. `Day 2`, `jan room 204`) is a plain note on its own.
 
 ```
@@ -310,11 +311,14 @@ Every case from this doc in one place, the source for the parser tests. The tabl
 | `roi paid 500 grab⏎jan 300 sunscreen` | 1 entry + `?` "Missing `paid`?" |
 | `Day 2` · `jan room 204` | note |
 | `# lee 2 bags` · `# roi paid 500 grab` | note (forced) |
-| `roi paid grab 500 # airport run` | Roi paid ₱500 "grab" (comment ignored) |
-| `roi paid room #204 2000` | label "room #204" |
-| `roi paid "dinner # 2" 800` | label "dinner # 2" |
-| `roi paid grab # 500` | `?` no amount (it's in the comment) |
-| `roi paid 500 grab⏎split all # jan wasn't there⏎lee 200` | 1 entry, Lee ₱200 · 4 × ₱75 |
+| `roi paid grab 500 (airport run)` · `roi paid (sorry late) grab 500` · `roi paid grab 500 (airport` | Roi paid ₱500 "grab" (comment ignored) |
+| `shawn paid 4000 extra jaeger, lee 1/2 (lakas uminom)` | comment ignored |
+| `roi paid room #204 2000` · `roi paid room #vip 2000` | label "room #204" / "room #vip" |
+| `roi paid "dinner (bday)" 800` | label "dinner (bday)" |
+| `roi paid grab (500)` | `?` no amount (it's in the comment) |
+| `roi paid 500 (lakas)` | `?` no label (the comment doesn't become one) |
+| `roi paid 500 grab⏎split all (jan wasn't there)⏎lee 200` | 1 entry, Lee ₱200 · 4 × ₱75 |
+| `(rest day)` | note |
 | `roi paid 500 grab⏎# lee 200` | 1 entry (5 × ₱100) + note |
 | `Day 2⏎split all` | note + `?` orphan clause |
 

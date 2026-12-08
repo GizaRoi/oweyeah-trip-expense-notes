@@ -1,6 +1,6 @@
 // The "Test cases" section of docs/flows.md, case by case. Amounts in pesos.
 import { describe, expect, test } from "vitest";
-import { checkMemberName, parseNotes } from "./parse";
+import { checkMemberName, comments, parseNotes } from "./parse";
 import { shares } from "./settle";
 
 const members = ["roi", "gwen", "jan", "lee", "shawn"].map((name) => ({ name }));
@@ -231,17 +231,28 @@ describe("entries across lines", () => {
   });
 });
 
-describe("comments ( # )", () => {
-  test("end of an entry line", () =>
-    expect(read("roi paid grab 500 # airport run, jan was late")).toMatchObject({ label: "grab", total: 500 }));
-  test("#204 stays in the label", () => expect(read("roi paid room #204 2000")).toMatchObject({ label: "room #204", total: 2000 }));
-  test("# inside quotes is text", () => expect(read('roi paid "dinner # 2" 800')).toMatchObject({ label: "dinner # 2" }));
-  test("commenting out the amount", () => expect(err("roi paid grab # 500")).toMatch(/Add the amount/));
+describe("comments ( … )", () => {
+  test("end of a line", () => expect(read("roi paid grab 500 (airport run, jan was late)")).toMatchObject({ label: "grab", total: 500 }));
+  test("touching a word", () => expect(read("shawn paid 4000 extra jaeger, lee 1/2 (lakas uminom)")).toMatchObject({ label: "extra jaeger" }));
+  test("in the middle", () => expect(read("roi paid (sorry late) grab 500")).toMatchObject({ label: "grab", total: 500 }));
+  test("unclosed runs to the end", () => expect(read("roi paid grab 500 (airport")).toMatchObject({ label: "grab", total: 500 }));
+  test("nested", () => expect(read("roi paid grab 500 (a (b) c) split all")).toMatchObject({ shares: all5(100) }));
+  test("# is plain text", () => {
+    expect(read("roi paid room #204 2000")).toMatchObject({ label: "room #204", total: 2000 });
+    expect(read("roi paid room #vip 2000")).toMatchObject({ label: "room #vip" });
+  });
+  test("( inside quotes is text", () => expect(read('roi paid "dinner (bday)" 800')).toMatchObject({ label: "dinner (bday)" }));
+  test("commenting out the amount", () => expect(err("roi paid grab (500)")).toMatch(/Add the amount/));
+  test("never fills a missing label", () => expect(err("roi paid 500 (lakas)")).toMatch(/what this was for/));
   test("on a continuation line", () =>
-    expect(read("roi paid 500 grab\nsplit all # jan wasn't there\nlee 200")).toMatchObject({ shares: except("lee", 75, { lee: 200 }) }));
-  test("on a note", () => expect(read("Day 2 # rest day")).toBe("note"));
+    expect(read("roi paid 500 grab\nsplit all (jan wasn't there)\nlee 200")).toMatchObject({ shares: except("lee", 75, { lee: 200 }) }));
+  test("a line that's only a comment is a note", () => expect(read("(rest day)")).toBe("note"));
   test("entry text keeps the comment", () =>
-    expect(parsed("roi paid grab 500 # airport")[0]).toMatchObject({ text: "roi paid grab 500 # airport" }));
+    expect(parsed("roi paid grab 500 (airport)")[0]).toMatchObject({ text: "roi paid grab 500 (airport)" }));
+  test("positions", () => {
+    expect(comments("a (b) c (d")).toEqual([[2, 5], [8, 10]]);
+    expect(comments('"x (y)" z')).toEqual([]);
+  });
 });
 
 describe("member names", () => {
