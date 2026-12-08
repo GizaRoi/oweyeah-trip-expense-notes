@@ -299,6 +299,7 @@ describe("cursor for a fix: the end of the wrong word, or where the missing piec
 describe("paid typos (fixed in the editor when the word ends)", () => {
   test.each([
     ["roi pays", 4],
+    ["roi pay", 4],
     ["roi payed", 4],
     ["Roi piad", 4],
     ["roi & gwen pd", 11],
@@ -312,7 +313,7 @@ describe("paid typos (fixed in the editor when the word ends)", () => {
     "# roi pays", // a forced note
     "roi (pays", // in a comment
     'roi "pays', // in a quote
-    "roi pay", // still typing
+    "roi pa", // still typing
   ])("%s → left alone", (before) => expect(paidTypo(before, members)).toBeNull());
 });
 
@@ -320,4 +321,21 @@ describe("& and unknown names", () => {
   test("& is and", () => expect(read("roi & gwen paid grab 300")).toMatchObject({ paid: { roi: 150, gwen: 150 } }));
   test("& in a label stays", () => expect(read("roi paid rice & beans 300")).toMatchObject({ label: "rice & beans" }));
   test("unknown name after split all", () => expect(err("roi paid grab 300 split all marco")).toBe("Add marco as a member?"));
+});
+
+describe("lines under an entry: how the line starts decides", () => {
+  const types = (text: string) => parsed(text).map((e) => (e.type === "error" ? e.error : e.type));
+  test("a typo later in a clause line stays with its entry", () =>
+    expect(types("roi paid grab 500\nonly gwen marco")).toEqual(["Add marco as a member?"]));
+  test("same with an adjustment", () => expect(types("roi paid grab 500\nsplit all, marco 2")).toEqual(["Add marco as a member?"]));
+  test("cursor on the clause line", () => {
+    const e = parsed("roi paid grab 500\nonly gwen marco")[0];
+    expect(e.type === "error" && e.at).toEqual([1, 15]);
+  });
+  test.each([
+    ["roi paid grab 500\nDay 2", ["expense", "note"]],
+    ["roi paid grab 500\njan room 204", ["expense", "note"]],
+    ["roi paid grab 500\njan 300 sunscreen", ["expense", "Missing “paid”?"]],
+    ["roi paid grab 500. split all\njan paid grab 300", ["expense", "expense"]],
+  ])("%j", (text, out) => expect(types(text)).toEqual(out));
 });

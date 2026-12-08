@@ -362,12 +362,19 @@ function parseExpense(t: Tok[], lookup: Map<string, string>, order: string[]): E
 
 const cleanLabel = (words: string[]) => words.join(" ").replace(/[,;.\s]+$/, "").trim();
 
-/** Every token could belong to a clause (`split all`, `lee 200`, `only gwen jan`). */
+/**
+ * The line starts like a clause (`split all`, `lee 200`, `only gwen jan`). Only the start decides,
+ * so a typo later in the line (`only gwen marco`) stays with its entry and shows as `?`, instead of silently dropping off.
+ */
 function isClauseLine(t: Tok[], lookup: Map<string, string>): boolean {
-  if (!t.length || t.some((x) => x.quoted)) return false;
+  if (!t.length || t[0].quoted) return false;
   const first = t[0].w;
-  const starts = SPLIT_WORDS.has(first) || (lookup.has(first) && readValue(t, 1) !== null);
-  return starts && t.every((x) => SPLIT_WORDS.has(x.w) || lookup.has(x.w) || x.w === "and" || isValueWord(x.w));
+  if (SPLIT_WORDS.has(first)) return true;
+  if (!lookup.has(first) || readValue(t, 1) === null) return false;
+  // `jan 300 sunscreen` is a missing "paid" (a label follows), not Jan's share.
+  const third = t[2];
+  const clauseWord = (x: Tok) => !x.quoted && (SPLIT_WORDS.has(x.w) || lookup.has(x.w) || x.w === "and" || isValueWord(x.w));
+  return !(amount(t[1].w) !== null && third && !clauseWord(third));
 }
 
 /** Splits the notepad into entries and notes. Members are matched by name or alias, any capitalization. */
@@ -420,7 +427,7 @@ export function parseNotes(text: string, members: Member[]): Entry[] {
 }
 
 // Misspellings of "paid" that the editor fixes as you type. Explicit, so "said" or "raid" are never touched.
-const PAID_TYPOS = new Set("pays payed payd piad apid padi paud oaid psid paidd pd pid".split(" "));
+const PAID_TYPOS = new Set("pay pays payed payd piad apid padi paud oaid psid paidd pd pid".split(" "));
 
 /**
  * The column where a misspelled "paid" starts in `before` (a line up to the cursor), or null.

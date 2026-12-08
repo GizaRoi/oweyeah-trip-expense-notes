@@ -97,7 +97,7 @@ A new line is the only separator that matters: it can end an entry (rules below)
 
 **Entries across lines:** one entry can span several lines.
 - A line containing `paid` starts a new entry.
-- A line right below an entry that starts with a clause keyword (`split` `only` `except` `all`) or is a name and a value (`lee 200`, `lee x2`, `lee half`) continues that entry.
+- A line right below an entry that starts with a clause keyword (`split` `only` `except` `all`) or is a name and a value (`lee 200`, `lee x2`, `lee half`) continues that entry. Only the start decides: a mistake later in the line (`only gwen marco`) stays with the entry and shows as `?`, so the split is never silently lost.
 - Any other line that starts with a member name and an amount (`jan 300 sunscreen` under an entry, or `lee 200` after a blank line or a note) → `?` "Missing `paid`?". It's probably money, so it's flagged rather than dropped as a note. A name followed by a non-amount (`jan room 204`) is still a note.
 - A blank line always ends an entry.
 - A line starting with `#` is always a note, whatever follows (`# lee 2 bags`, `# roi paid 500 grab` to park a draft). `#` later in a line is ordinary text (`room #204`, `room #vip`).
@@ -309,6 +309,7 @@ Every case from this doc in one place, the source for the parser tests. The tabl
 | `roi paid 500 grab⏎jan paid 300 sunscreen` | 2 entries |
 | `roi paid 500 grab⏎lee 200 paid` | 1 entry + `?` (no label) |
 | `roi paid 500 grab⏎jan 300 sunscreen` | 1 entry + `?` "Missing `paid`?" |
+| `roi paid 500 grab⏎only gwen marco` | 1 entry, `?` "Add marco as a member?" |
 | `Day 2` · `jan room 204` | note |
 | `# lee 2 bags` · `# roi paid 500 grab` | note (forced) |
 | `roi paid grab 500 (airport run)` · `roi paid (sorry late) grab 500` · `roi paid grab 500 (airport` | Roi paid ₱500 "grab" (comment ignored) |
@@ -352,7 +353,7 @@ Every case from this doc in one place, the source for the parser tests. The tabl
 - The entry is parsed on every keystroke (rules, in the browser). It saves debounced (~600 ms) and on blur, with status ok/needs_review/note. The chip sits under the entry's last line.
 - The chip shows how the entry was read: `Roi paid ₱500 · 5 × ₱100`. A note gets no chip. Unparsed or ambiguous entries get a `?` chip.
 - Pasting many lines → grouped into entries by the rules above, in one batch insert. Pasted labels stay bare (no quotes added).
-- **Typing help.** `(` adds its `)` with the cursor inside, and typing `)` steps over it. A misspelled `paid` right after the payers (`roi pays`, `roi & gwen payed`, `piad`, `pd`…) becomes `paid` when the word ends (space or punctuation); Undo puts it back. Never inside a comment, a quote or a `#` line, and only from a fixed list, so `said` or `raid` stay.
+- **Typing help.** `(` adds its `)` with the cursor inside, and typing `)` steps over it. A misspelled `paid` right after the payers (`roi pay`, `roi pays`, `roi & gwen payed`, `piad`, `pd`…) becomes `paid` when the word ends (space or punctuation); Undo puts it back. Never inside a comment, a quote or a `#` line, and only from a fixed list, so `said` or `raid` stay.
 - **Auto-quoting the label.** In a new entry, once the payers are typed, the first word that isn't a member name, `paid`, a number or a keyword gets wrapped in quotes, with the cursor before the closing `"`: `roi paid "dinn|"`. Inside, names and keywords are plain text (`"dinner with gwen"`). The label closes when you type `"`, or when you type a word that's `paid` or a plain amount and then a space. That word moves outside: `roi "dinner with gwen" paid 800`. To keep a number in the label, write it as a non-amount (`room #204`, `rm204`).
 - **Suggestions** (quiet): one grey ghost hint at the end of the current line, accepted with Tab or a tap on desktop; on mobile, one small chip above the keyboard. Shown only after a pause (~1 s), never as a popup list. The hint is the next likely piece (`paid`, `split all`) or a member name being typed (`gw` → `gwen`). It disappears once the entry parses OK.
 
