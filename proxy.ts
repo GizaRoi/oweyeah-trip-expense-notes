@@ -22,17 +22,8 @@ export async function proxy(request: NextRequest) {
   );
 
   // Don't put code between creating the client and this call: it's what refreshes the session.
-  const { data } = await supabase.auth.getClaims();
+  await supabase.auth.getClaims();
 
-  // /trips needs a login; logged-in people skip the landing page. Data is protected by RLS either way.
-  const path = request.nextUrl.pathname;
-  const loggedIn = Boolean(data?.claims);
-  const to = !loggedIn && path.startsWith("/trips") ? "/" : loggedIn && path === "/" ? "/trips" : null;
-  if (to) {
-    const redirect = NextResponse.redirect(new URL(to, request.url));
-    response.cookies.getAll().forEach((c) => redirect.cookies.set(c)); // keep a refreshed session
-    return redirect;
-  }
   return response;
 }
 
