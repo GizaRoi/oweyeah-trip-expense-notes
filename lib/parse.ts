@@ -54,6 +54,18 @@ function tokenize(line: string): Tok[] {
   return out;
 }
 
+/** Cuts a comment: a `#` with a space (or the line's edge) on both sides, outside quotes. `room #204` keeps its `#`. */
+function stripComment(line: string): string {
+  let quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"' || c === "“" || c === "”") quoted = !quoted;
+    else if (c === "#" && !quoted && (i === 0 || /\s/.test(line[i - 1])) && (i + 1 === line.length || /\s/.test(line[i + 1])))
+      return line.slice(0, i);
+  }
+  return line;
+}
+
 /** Centavos, negative for "-500", or null if the word isn't an amount. */
 function amount(w: string | undefined): number | null {
   if (!w) return null;
@@ -350,13 +362,13 @@ export function parseNotes(text: string, members: Member[]): Entry[] {
   };
 
   text.split(/\r?\n/).forEach((line, n) => {
-    const t = tokenize(line);
     const one = (e: Partial<Entry> & { type: Entry["type"] }) => out.push({ from: n, to: n, text: line, ...e } as Entry);
-    if (!t.length) return flush();
     if (line.trimStart().startsWith("#")) {
       flush();
       return one({ type: "note" });
     }
+    const t = tokenize(stripComment(line));
+    if (!t.length) return flush();
     if (t.some((x) => !x.quoted && VERBS.has(x.w))) {
       flush();
       cur = { from: n, to: n, lines: [line], toks: t };

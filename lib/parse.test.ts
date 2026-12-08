@@ -231,6 +231,19 @@ describe("entries across lines", () => {
   });
 });
 
+describe("comments ( # )", () => {
+  test("end of an entry line", () =>
+    expect(read("roi paid grab 500 # airport run, jan was late")).toMatchObject({ label: "grab", total: 500 }));
+  test("#204 stays in the label", () => expect(read("roi paid room #204 2000")).toMatchObject({ label: "room #204", total: 2000 }));
+  test("# inside quotes is text", () => expect(read('roi paid "dinner # 2" 800')).toMatchObject({ label: "dinner # 2" }));
+  test("commenting out the amount", () => expect(err("roi paid grab # 500")).toMatch(/Add the amount/));
+  test("on a continuation line", () =>
+    expect(read("roi paid 500 grab\nsplit all # jan wasn't there\nlee 200")).toMatchObject({ shares: except("lee", 75, { lee: 200 }) }));
+  test("on a note", () => expect(read("Day 2 # rest day")).toBe("note"));
+  test("entry text keeps the comment", () =>
+    expect(parsed("roi paid grab 500 # airport")[0]).toMatchObject({ text: "roi paid grab 500 # airport" }));
+});
+
 describe("member names", () => {
   test("space becomes _", () => expect(checkMemberName("jan paolo", [])).toEqual({ name: "jan_paolo" }));
   test.each(["All", "each", "refund", "500", "x2", "1/2", "50%", "₱500", "20k"])("%s is blocked", (n) =>
