@@ -14,7 +14,7 @@ async function TripList() {
     <>
       {error && <p className="text-warn">Couldn&apos;t load your trips. Reload to try again.</p>}
       {trips?.length === 0 && (
-        <div className="flex flex-1 flex-col items-center justify-center gap-1 text-center">
+        <div className="col-span-full flex flex-1 flex-col items-center justify-center gap-1 text-center">
           <p className="text-lg font-medium">No trips yet</p>
           <p className="text-muted">Start one and add who&apos;s going.</p>
         </div>
@@ -35,19 +35,20 @@ async function TripList() {
 // Flow 5, basic version: your trips, newest edit first. Nets, archive tabs and the rest come in Phase 8.
 export default function Trips() {
   return (
-    <>
+    // Desktop: cards in two columns inside the 60% frame.
+    <div className="frame flex flex-1 flex-col">
       <header className="flex items-center justify-between px-4 pt-4">
         <h1 className="text-2xl font-semibold">Trips</h1>
         <SignOutButton />
       </header>
 
-      <main className="flex flex-1 flex-col gap-3 px-4 pt-6 pb-28">
+      <main className="flex flex-1 flex-col gap-3 px-4 pt-6 pb-28 md:landscape:grid md:landscape:grid-cols-2 md:landscape:content-start">
         <Suspense fallback={<p className="text-muted">Loading…</p>}>
           <TripList />
         </Suspense>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="frame fixed inset-x-0 bottom-0 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <Link
           href="/trips/new"
           className="flex h-12 w-full items-center justify-center rounded-full bg-foreground font-medium text-background"
@@ -55,6 +56,6 @@ export default function Trips() {
           New trip
         </Link>
       </div>
-    </>
+    </div>
   );
 }

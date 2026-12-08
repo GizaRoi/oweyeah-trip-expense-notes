@@ -24,7 +24,7 @@ async function TripView({ params }: { params: PageProps<"/trips/[id]">["params"]
   if (!trip) notFound(); // also when it isn't yours: RLS hides it
 
   return (
-    <>
+    <div className="frame flex flex-1 flex-col">
       <header className="flex items-center gap-2 px-4 pt-4">
         <Link href="/trips" aria-label="Back to trips" className="pill grid size-11 place-items-center">
           ←
@@ -42,6 +42,6 @@ async function TripView({ params }: { params: PageProps<"/trips/[id]">["params"]
           ))}
         </ul>
       </main>
-    </>
+    </div>
   );
 }

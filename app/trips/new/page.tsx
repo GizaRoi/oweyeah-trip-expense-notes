@@ -66,7 +66,8 @@ export default function NewTrip() {
   }
 
   return (
-    <>
+    // Desktop: name and members on the left, "Which one is you?" on the right.
+    <div className="frame flex flex-1 flex-col">
       <header className="flex items-center gap-2 px-4 pt-4">
         <Link href="/trips" aria-label="Back to trips" className="pill grid size-11 place-items-center">
           ←
@@ -74,62 +75,64 @@ export default function NewTrip() {
         <h1 className="text-xl font-semibold">New trip</h1>
       </header>
 
-      <main className="flex flex-1 flex-col gap-6 px-4 pt-6 pb-28">
-        <label className="flex flex-col gap-1">
-          <span className="text-sm text-muted">Trip name</span>
-          <input
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="BnB Staycation 12/2026"
-            maxLength={80}
-            className="rounded-2xl bg-white px-4 py-3 shadow-sm"
-          />
-        </label>
-
-        <div className="flex flex-col gap-2">
-          <label htmlFor="member" className="text-sm text-muted">
-            Who&apos;s going? Type a name, then Enter or comma.
-          </label>
-          <div className="flex flex-wrap gap-2 rounded-2xl bg-white p-3 shadow-sm">
-            {names.map((n, i) => (
-              <span key={n} className="flex items-center gap-1 rounded-full bg-black/5 py-1 pr-1 pl-3">
-                {n}
-                <button
-                  type="button"
-                  aria-label={`Remove ${n}`}
-                  onClick={() => remove(i)}
-                  className="grid size-8 place-items-center rounded-full text-muted"
-                >
-                  ×
-                </button>
-              </span>
-            ))}
+      <main className="flex flex-1 flex-col gap-6 px-4 pt-6 pb-28 md:landscape:grid md:landscape:grid-cols-2 md:landscape:content-start md:landscape:gap-x-12">
+        <div className="flex flex-col gap-6">
+          <label className="flex flex-col gap-1">
+            <span className="text-sm text-muted">Trip name</span>
             <input
-              id="member"
-              value={draft}
-              onChange={(e) => {
-                const v = e.target.value.replace(/ /g, "_"); // names are one word
-                if (/[,\n]/.test(v)) add(v.split(/[,\n]/));
-                else setDraft(v);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  add([draft]);
-                } else if (e.key === "Backspace" && !draft && names.length) remove(names.length - 1);
-              }}
-              onPaste={(e) => {
-                e.preventDefault();
-                add(e.clipboardData.getData("text").split(/[,\n]/));
-              }}
-              placeholder={names.length ? "" : "roi, gwen, jan_paolo"}
-              autoCapitalize="none"
-              autoComplete="off"
-              enterKeyHint="next"
-              className="min-w-24 flex-1 bg-transparent px-1 py-1 outline-none"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="BnB Staycation 12/2026"
+              maxLength={80}
+              className="rounded-2xl bg-white px-4 py-3 shadow-sm"
             />
+          </label>
+
+          <div className="flex flex-col gap-2">
+            <label htmlFor="member" className="text-sm text-muted">
+              Who&apos;s going? Type a name, then Enter or comma.
+            </label>
+            <div className="flex flex-wrap gap-2 rounded-2xl bg-white p-3 shadow-sm">
+              {names.map((n, i) => (
+                <span key={n} className="flex items-center gap-1 rounded-full bg-black/5 py-1 pr-1 pl-3">
+                  {n}
+                  <button
+                    type="button"
+                    aria-label={`Remove ${n}`}
+                    onClick={() => remove(i)}
+                    className="grid size-8 place-items-center rounded-full text-muted"
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+              <input
+                id="member"
+                value={draft}
+                onChange={(e) => {
+                  const v = e.target.value.replace(/ /g, "_"); // names are one word
+                  if (/[,\n]/.test(v)) add(v.split(/[,\n]/));
+                  else setDraft(v);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    add([draft]);
+                  } else if (e.key === "Backspace" && !draft && names.length) remove(names.length - 1);
+                }}
+                onPaste={(e) => {
+                  e.preventDefault();
+                  add(e.clipboardData.getData("text").split(/[,\n]/));
+                }}
+                placeholder={names.length ? "" : "roi, gwen, jan_paolo"}
+                autoCapitalize="none"
+                autoComplete="off"
+                enterKeyHint="next"
+                className="min-w-24 flex-1 bg-transparent px-1 py-1 outline-none"
+              />
+            </div>
+            {error && <p className="text-sm text-warn">{error}</p>}
           </div>
-          {error && <p className="text-sm text-warn">{error}</p>}
         </div>
 
         {names.length > 0 && (
@@ -152,7 +155,7 @@ export default function NewTrip() {
         )}
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="frame fixed inset-x-0 bottom-0 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <button
           type="button"
           onClick={create}
@@ -162,6 +165,6 @@ export default function NewTrip() {
           {saving ? "Creating…" : "Create trip"}
         </button>
       </div>
-    </>
+    </div>
   );
 }
