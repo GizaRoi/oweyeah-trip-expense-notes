@@ -278,5 +278,20 @@ describe("cursor for a fix: the end of the wrong word, or where the missing piec
     ["roi paid “grab” 300 roi", [0, 23]], // smart quotes keep columns
     ["roi paid grab 300 only", [0, 22]], // nobody listed
     ["  split all", [0, 2]], // stray clause: start of its first word
+    ["roi paid grab 300 4", [0, 19]], // two amounts: after the second one
+    ["roi paid grab 300, gwen 400", [0, 27]], // shares over the total: end of the entry
   ])("%s → %j", (text, pos) => expect(at(text)).toEqual(pos));
+
+  // The leftmost problem first, so fixing in order leads to `roi paid grab 300`.
+  test.each([
+    ["marco paid grab paid 300", "Add marco as a member?", [0, 5]],
+    ["roi paid grab paid 300", "“paid” is written twice", [0, 18]],
+    ["roi paid grab 300 400 paid", "Two amounts: keep one", [0, 21]],
+    ["roi paid 300 each", "“each” needs two or more payers", [0, 3]],
+    ["lee paid jan 500 paid", "“paid” is written twice", [0, 21]],
+    ["roi paid grab 300 split all refund", "Use either “paid” or “refund”, not both", [0, 34]],
+  ])("%s → %s", (text, error, pos) => {
+    const e = parsed(text)[0];
+    expect(e.type === "error" && [e.error, e.at]).toEqual([error, pos]);
+  });
 });

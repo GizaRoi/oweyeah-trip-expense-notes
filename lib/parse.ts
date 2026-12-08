@@ -147,11 +147,12 @@ function parseExpense(t: Tok[], lookup: Map<string, string>, order: string[]): E
     return [x.line, x.end];
   };
   const last = end(t.length - 1);
-  const nextVerb = end(t.findIndex((_, k) => k > v && isVerb(k)));
   const verbs = t.filter((x) => !x.quoted && VERBS.has(x.w)).map((x) => x.w);
-  if (verbs.filter((w) => w === "paid").length > 1) return fail("“paid” is written twice", nextVerb);
-  if (verbs.includes("paid") && verbs.length > 1) return fail("Use either “paid” or “refund”, not both", nextVerb);
   const kind = verbs[0] === "paid" ? "expense" : "refund";
+  // A second verb is checked where it's read, so an earlier problem (an unknown payer) is reported first.
+  const extraVerb = (k: number) => kind === "expense" || t[k].w === "paid";
+  const twice = (k: number) =>
+    fail(kind === "expense" && t[k].w === "paid" ? "“paid” is written twice" : "Use either “paid” or “refund”, not both", end(k));
 
   // Payers: the member names at the start.
   const payers: string[] = [];
@@ -182,6 +183,7 @@ function parseExpense(t: Tok[], lookup: Map<string, string>, order: string[]): E
     for (let k = v + 2; k < t.length; k++) {
       const x = t[k];
       if (!x.quoted) {
+        if (VERBS.has(x.w)) return twice(k);
         if (mem(k) || SPLIT_WORDS.has(x.w)) return fail("A repayment goes to one person, with no split", end(k));
         if (x.w === "each") {
           each = true;
@@ -199,8 +201,8 @@ function parseExpense(t: Tok[], lookup: Map<string, string>, order: string[]): E
       }
       label.push(x.raw);
     }
-    if (amt === null) return fail("Add the amount", last);
     if (each && payers.length < 2) return fail("“each” needs two or more payers", end(i - 1));
+    if (amt === null) return fail("Add the amount", last);
     const total = each ? amt * payers.length : amt;
     const paid = each ? payers.map(() => amt) : largestRemainder(amt, payers.map(() => 1));
     return {
@@ -227,6 +229,7 @@ function parseExpense(t: Tok[], lookup: Map<string, string>, order: string[]): E
       const m = mem(k);
       if (m && readValue(t, k + 1)) break; // a name with a value starts a clause
       if (VERBS.has(x.w)) {
+        if (verbSeen && extraVerb(k)) return twice(k);
         verbSeen = true;
         k++;
         continue;
@@ -268,12 +271,12 @@ function parseExpense(t: Tok[], lookup: Map<string, string>, order: string[]): E
     k++;
   }
   if (!verbSeen) return fail(`“${verbs[0]}” goes before the split`, end(v));
+  if (each && payers.length < 2 && !cover) return fail("“each” needs two or more payers", end(i - 1));
   const name = cleanLabel(label);
   if (!name) return fail("Add what this was for", end(k - 1));
   if (amt === null) return fail("Add the amount", end(k - 1));
   if (each && payers.length < 2) {
-    if (cover) return fail(`“each” means each payer paid that amount. Write the total (${peso(amt * cover.length)})`, end(eachAt));
-    return fail("“each” needs two or more payers", end(i - 1));
+    return fail(`“each” means each payer paid that amount. Write the total (${peso(amt * cover!.length)})`, end(eachAt));
   }
 
   // Clauses: who splits, and adjustments.
@@ -302,7 +305,7 @@ function parseExpense(t: Tok[], lookup: Map<string, string>, order: string[]): E
       k += w === "all" && next === "except" ? 2 : 1;
       continue;
     }
-    if (VERBS.has(w)) return fail(`“${w}” goes before the split`, end(k));
+    if (VERBS.has(w)) return verbSeen && extraVerb(k) ? twice(k) : fail(`“${w}” goes before the split`, end(k));
     if (w === "each") return fail("“each” goes with the amount, before the split", end(k));
     const m = mem(k);
     const val = readValue(t, k + 1);
