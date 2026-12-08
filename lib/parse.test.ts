@@ -1,6 +1,6 @@
 // The "Test cases" section of docs/flows.md, case by case. Amounts in pesos.
 import { describe, expect, test } from "vitest";
-import { checkMemberName, comments, parseNotes } from "./parse";
+import { checkMemberName, comments, paidTypo, parseNotes } from "./parse";
 import { shares } from "./settle";
 
 const members = ["roi", "gwen", "jan", "lee", "shawn"].map((name) => ({ name }));
@@ -294,4 +294,30 @@ describe("cursor for a fix: the end of the wrong word, or where the missing piec
     const e = parsed(text)[0];
     expect(e.type === "error" && [e.error, e.at]).toEqual([error, pos]);
   });
+});
+
+describe("paid typos (fixed in the editor when the word ends)", () => {
+  test.each([
+    ["roi pays", 4],
+    ["roi payed", 4],
+    ["Roi piad", 4],
+    ["roi & gwen pd", 11],
+    ["roi, gwen and jan payd", 18],
+  ])("%s → starts at %i", (before, at) => expect(paidTypo(before, members)).toBe(at));
+  test.each([
+    "roi said", // a real word, not on the list
+    "marco pays", // not a member
+    "pays", // no payer
+    "roi paid grab pays", // not right after the payers
+    "# roi pays", // a forced note
+    "roi (pays", // in a comment
+    'roi "pays', // in a quote
+    "roi pay", // still typing
+  ])("%s → left alone", (before) => expect(paidTypo(before, members)).toBeNull());
+});
+
+describe("& and unknown names", () => {
+  test("& is and", () => expect(read("roi & gwen paid grab 300")).toMatchObject({ paid: { roi: 150, gwen: 150 } }));
+  test("& in a label stays", () => expect(read("roi paid rice & beans 300")).toMatchObject({ label: "rice & beans" }));
+  test("unknown name after split all", () => expect(err("roi paid grab 300 split all marco")).toBe("Add marco as a member?"));
 });

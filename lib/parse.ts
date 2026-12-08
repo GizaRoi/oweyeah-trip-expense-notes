@@ -51,7 +51,7 @@ function tokenize(line: string, n = 0): Tok[] {
     const at = { line: n, start: m.index, end: m.index + m[0].length };
     if (m[1] !== undefined) out.push({ raw: m[1], w: m[1].toLowerCase(), quoted: true, ...at });
     else {
-      const w = m[2].toLowerCase().replace(/^[,;.]+|[,;.]+$/g, "");
+      const w = m[2] === "&" ? "and" : m[2].toLowerCase().replace(/^[,;.]+|[,;.]+$/g, ""); // "roi & gwen" = "roi and gwen"
       if (w) out.push({ raw: m[2], w, ...at });
     }
   }
@@ -326,7 +326,7 @@ function parseExpense(t: Tok[], lookup: Map<string, string>, order: string[]): E
       else return fail(`“${m}” alone isn't a clause: write “only ${m} …”`, end(k));
       continue;
     }
-    if (looksLikeName(w) && (val || mode === "only" || mode === "except")) return fail(`Add ${w} as a member?`, end(k), w);
+    if (looksLikeName(w) && (val || mode)) return fail(`Add ${w} as a member?`, end(k), w);
     return fail(`Didn't understand “${x.raw}”`, end(k));
   }
 
@@ -417,6 +417,25 @@ export function parseNotes(text: string, members: Member[]): Entry[] {
   });
   flush();
   return out;
+}
+
+// Misspellings of "paid" that the editor fixes as you type. Explicit, so "said" or "raid" are never touched.
+const PAID_TYPOS = new Set("pays payed payd piad apid padi paud oaid psid paidd pd pid".split(" "));
+
+/**
+ * The column where a misspelled "paid" starts in `before` (a line up to the cursor), or null.
+ * Only right after the payers (`roi pays`, `roi & gwen payed`), never in a comment, a quote or a # line.
+ */
+export function paidTypo(before: string, members: Member[]): number | null {
+  if (before.trimStart().startsWith("#")) return null;
+  const names = new Set(members.flatMap((m) => [m.name, ...(m.aliases ?? [])].map((n) => n.toLowerCase())));
+  const t = tokenize(withoutComments(before));
+  const word = t.at(-1);
+  if (!word || word.quoted || word.end !== before.length || !PAID_TYPOS.has(word.w)) return null;
+  const payers = t.slice(0, -1);
+  if (!payers.length || !names.has(payers[0].w) || !payers.every((x) => !x.quoted && (names.has(x.w) || x.w === "and")))
+    return null;
+  return word.start;
 }
 
 /** Member form: a space becomes `_`. Returns the name, or an error. */

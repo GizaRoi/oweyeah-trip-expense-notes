@@ -7,7 +7,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { yCollab, yUndoManagerKeymap } from "y-codemirror.next";
 import type * as Y from "yjs";
 import { chip } from "@/lib/chip";
-import { comments, parseNotes, type Member } from "@/lib/parse";
+import { comments, paidTypo, parseNotes, type Member } from "@/lib/parse";
 
 class Chip extends WidgetType {
   constructor(
@@ -48,6 +48,33 @@ function decorate(state: EditorState, members: Member[]): DecorationSet {
   );
 }
 
+/** `(` adds its `)`, typing `)` steps over it, and a misspelled "paid" after the payers is fixed when the word ends. */
+const typingHelp = (members: Member[]) =>
+  EditorView.inputHandler.of((view, from, to, text) => {
+    const doc = view.state.doc;
+    if (text === "(" && from === to) {
+      view.dispatch({ changes: { from, insert: "()" }, selection: { anchor: from + 1 }, userEvent: "input.type" });
+      return true;
+    }
+    if (text === ")" && from === to && doc.sliceString(from, from + 1) === ")") {
+      view.dispatch({ selection: { anchor: from + 1 } });
+      return true;
+    }
+    if (/^[\s,.;]$/.test(text) && from === to) {
+      const line = doc.lineAt(from);
+      const at = paidTypo(line.text.slice(0, from - line.from), members);
+      if (at === null) return false;
+      const insert = "paid" + text;
+      view.dispatch({
+        changes: { from: line.from + at, to, insert },
+        selection: { anchor: line.from + at + insert.length },
+        userEvent: "input.type",
+      });
+      return true;
+    }
+    return false;
+  });
+
 export function Editor({ text, members, viewRef }: { text: Y.Text; members: Member[]; viewRef: RefObject<EditorView | null> }) {
   const parent = useRef<HTMLDivElement>(null);
 
@@ -68,6 +95,7 @@ export function Editor({ text, members, viewRef }: { text: Y.Text; members: Memb
           EditorView.contentAttributes.of({ "aria-label": "Notes", autocapitalize: "none", autocorrect: "off", spellcheck: "false" }),
           placeholder("roi paid grab 600"),
           field,
+          typingHelp(members),
         ],
       }),
     });
