@@ -36,7 +36,7 @@ An entry is one or more lines (see "Entries across lines"). Each clause marks it
 
 **Member names** are one word, no spaces: `jan_paolo`, not `Jan Paolo` (the member form turns a space into `_` as you type).
 
-**Payers:** the member names at the start of the line. `roi` · `roi and jan` · `roi, jan and gwen` · `roi & jan` · `roi jan` (names next to each other = joint payers, `and` or `&` optional). Several payers split the amount paid equally, unless `each` follows the amount: then every payer paid that amount (`roi gwen paid beer 500 each` → ₱1,000 total, ₱500 each). `each` can go anywhere in the payment part (`roi gwen paid 500 each beer` · `roi gwen each paid beer 500`), never in a later clause. `each` with one payer → `?`. If they paid different amounts, write two lines.
+**Payers:** the member names at the start of the line. `roi` · `roi and jan` · `roi, jan and gwen` · `roi jan` (names next to each other = joint payers, `and` optional). Several payers split the amount paid equally, unless `each` follows the amount: then every payer paid that amount (`roi gwen paid beer 500 each` → ₱1,000 total, ₱500 each). `each` can go anywhere in the payment part (`roi gwen paid 500 each beer` · `roi gwen each paid beer 500`), never in a later clause. `each` with one payer → `?`. If they paid different amounts, write two lines.
 
 **Repayment** (fixed order): `<payer> paid <payee> <amount> [label]`, e.g. `lee paid jan 2739`. The label is optional for repayments; "Mark paid" writes this form. The parser checks for this first: a member name right after `paid` always means a repayment, never an adjustment.
 - Math: stored as `kind: 'payment'`, payer Lee ₱2,739, split Jan fixed ₱2,739. Lee's debt and Jan's credit both drop by ₱2,739. "Roi paid for Gwen's ₱200 ticket" works out the same, so `roi paid gwen 200 ticket` is correct either way.
@@ -97,7 +97,7 @@ A new line is the only separator that matters: it can end an entry (rules below)
 
 **Entries across lines:** one entry can span several lines.
 - A line containing `paid` starts a new entry.
-- A line right below an entry that starts with a clause keyword (`split` `only` `except` `all`) or is a name and a value (`lee 200`, `lee x2`, `lee half`) continues that entry. Only the start decides: a mistake later in the line (`only gwen marco`) stays with the entry and shows as `?`, so the split is never silently lost. A line right under an entry that starts with a non-member and a value (`marco 200`, `Day 2`) stays a note, with an amber "Note, or a split for “marco”?" and an **It's a note** button that adds `# ` to the line. If it was a split, fix the name instead.
+- A line right below an entry that starts with a clause keyword (`split` `only` `except` `all`) or is a name and a value (`lee 200`, `lee x2`, `lee half`) continues that entry.
 - Any other line that starts with a member name and an amount (`jan 300 sunscreen` under an entry, or `lee 200` after a blank line or a note) → `?` "Missing `paid`?". It's probably money, so it's flagged rather than dropped as a note. A name followed by a non-amount (`jan room 204`) is still a note.
 - A blank line always ends an entry.
 - A line starting with `#` is always a note, whatever follows (`# lee 2 bags`, `# roi paid 500 grab` to park a draft). `#` later in a line is ordinary text (`room #204`, `room #vip`).
@@ -309,7 +309,6 @@ Every case from this doc in one place, the source for the parser tests. The tabl
 | `roi paid 500 grab⏎jan paid 300 sunscreen` | 2 entries |
 | `roi paid 500 grab⏎lee 200 paid` | 1 entry + `?` (no label) |
 | `roi paid 500 grab⏎jan 300 sunscreen` | 1 entry + `?` "Missing `paid`?" |
-| `roi paid 500 grab⏎only gwen marco` | 1 entry, `?` "Add marco as a member?" |
 | `Day 2` · `jan room 204` | note |
 | `# lee 2 bags` · `# roi paid 500 grab` | note (forced) |
 | `roi paid grab 500 (airport run)` · `roi paid (sorry late) grab 500` · `roi paid grab 500 (airport` | Roi paid ₱500 "grab" (comment ignored) |
@@ -353,7 +352,6 @@ Every case from this doc in one place, the source for the parser tests. The tabl
 - The entry is parsed on every keystroke (rules, in the browser). It saves debounced (~600 ms) and on blur, with status ok/needs_review/note. The chip sits under the entry's last line.
 - The chip shows how the entry was read: `Roi paid ₱500 · 5 × ₱100`. A note gets no chip. Unparsed or ambiguous entries get a `?` chip.
 - Pasting many lines → grouped into entries by the rules above, in one batch insert. Pasted labels stay bare (no quotes added).
-- **Typing help.** `(` adds its `)` with the cursor inside, and typing `)` steps over it. A misspelled `paid` right after the payers (`roi pay`, `roi pays`, `roi & gwen payed`, `piad`, `pd`…) becomes `paid` when the word ends (space or punctuation); Undo puts it back. Never inside a comment, a quote or a `#` line, and only from a fixed list, so `said` or `raid` stay.
 - **Auto-quoting the label.** In a new entry, once the payers are typed, the first word that isn't a member name, `paid`, a number or a keyword gets wrapped in quotes, with the cursor before the closing `"`: `roi paid "dinn|"`. Inside, names and keywords are plain text (`"dinner with gwen"`). The label closes when you type `"`, or when you type a word that's `paid` or a plain amount and then a space. That word moves outside: `roi "dinner with gwen" paid 800`. To keep a number in the label, write it as a non-amount (`room #204`, `rm204`).
 - **Suggestions** (quiet): one grey ghost hint at the end of the current line, accepted with Tab or a tap on desktop; on mobile, one small chip above the keyboard. Shown only after a pause (~1 s), never as a popup list. The hint is the next likely piece (`paid`, `split all`) or a member name being typed (`gw` → `gwen`). It disappears once the entry parses OK.
 
@@ -380,7 +378,7 @@ It lives below the editor on mobile (a sticky "Settle up ↓" pill jumps there) 
 - **Transfers**: `Lee → Jan ₱2,739`. Tap one to expand Jan's GCash number (copy button) and QR, plus "Mark paid".
 - **Mark paid** (the payer's personal link, or anyone logged in): a sheet with the amount (editable for partial payments) and an optional receipt screenshot. It adds `lee paid jan 2739 gcash 12/8` at the end of the notes (the date keeps repeat payments apart). The transfer moves to a "Paid ✓" list right away, marked **"waiting for Jan"**.
 - **Confirm**: Jan's personal link shows "Lee marked ₱2,739 paid to you · receipt" → **Confirm** (shows "confirmed ✓") or **Not received** (removes the line). The admin can also remove it from the notes. Unconfirmed payments still count; this is a check, not a gate.
-- **"Show for" (picker)**: a person picker at the top (defaults to your member; on a personal link it's fixed to that member). It filters to your transfers and your share per expense ("you were in 7 of 12 expenses").
+- **"What do I owe?"**: a person picker at the top (defaults to your member; on a personal link it's fixed to that member). It filters to your transfers and your share per expense ("you were in 7 of 12 expenses").
 - **All settled** state: "Everyone's even 🎉" plus an Archive button (admin).
 - **Any `?` lines**: a banner says "2 lines not counted. Fix them" and links to the first one. The totals still show, but they're marked incomplete.
 
@@ -469,7 +467,7 @@ Latest numbers: oweyeah.vercel.app/s/abc123
 - **Offline**: `y-indexeddb` keeps the doc on the phone. Edits made offline merge on reconnect, with no conflicts to resolve.
 - **Public link**: `get_trip_summary(token)` returns snapshot + later updates + members. The browser rebuilds the doc and computes the summary, the same code as the editor.
 - **Replaces** the `entries` and `entry_revisions` tables from the original plan. `trips`, `members` and `trip_access` stay as they are.
-- **Free tier**: broadcasts are batched (~100 ms) to stay within Supabase Realtime's free message quota. A free Supabase project pauses after about a week with no activity, and trips come in bursts, so a scheduled ping keeps it awake (roadmap Phase 9).
+- **Free tier**: broadcasts are batched (~100 ms) to stay within Supabase Realtime's free message quota.
 
 ## Later (not v1)
 
