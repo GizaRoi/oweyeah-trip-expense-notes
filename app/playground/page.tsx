@@ -1,7 +1,7 @@
 "use client";
 // Dev playground for Phase 1: type notes, see how each entry is read and who pays whom. No data is saved.
 // shortcut: reachable by anyone who knows the URL, remove before launch (Phase 9).
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { comments, parseNotes, type Entry } from "@/lib/parse";
 import { peso, shares, summarize } from "@/lib/settle";
 
@@ -31,8 +31,9 @@ function chip(e: Entry, everyone: number): string | null {
   return `${who} ${x.kind === "refund" ? "got back" : "paid"} ${peso(x.total)} “${x.label}” · ${parts}`;
 }
 
-/** A line with its (comments) in grey. */
+/** A line with its comments in grey: (…) anywhere, or the whole line when it starts with #. */
 function Line({ text }: { text: string }) {
+  if (text.trimStart().startsWith("#")) return <span className="text-muted">{text}</span>;
   const parts: React.ReactNode[] = [];
   let at = 0;
   for (const [a, b] of comments(text)) {
@@ -46,6 +47,7 @@ function Line({ text }: { text: string }) {
 export default function Playground() {
   const [names, setNames] = useState("roi gwen jan lee shawn");
   const [notes, setNotes] = useState(SAMPLE);
+  const backdrop = useRef<HTMLPreElement>(null);
   const members = [...new Set(names.toLowerCase().split(/[\s,]+/).filter(Boolean))];
   const entries = parseNotes(notes, members.map((name) => ({ name })));
   const sum = summarize(entries.flatMap((e) => (e.type === "expense" ? [e.expense] : [])), members);
@@ -62,14 +64,31 @@ export default function Playground() {
 
       <label className="flex flex-col gap-1">
         <span className="text-sm text-muted">Notes</span>
-        <textarea
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-          rows={12}
-          spellCheck={false}
-          autoCapitalize="none"
-          className="rounded-2xl bg-white p-4 font-mono text-base shadow-sm"
-        />
+        {/* shortcut: a plain textarea can't color text, so a copy with grey comments sits behind it; CodeMirror replaces this in Phase 3. */}
+        <div className="relative rounded-2xl bg-white shadow-sm">
+          <pre
+            ref={backdrop}
+            aria-hidden
+            className="pointer-events-none absolute inset-0 overflow-hidden p-4 font-mono text-base break-words whitespace-pre-wrap"
+          >
+            {notes.split("\n").map((l, i) => (
+              <span key={i}>
+                {i > 0 && "\n"}
+                <Line text={l} />
+              </span>
+            ))}
+            {"\n "}
+          </pre>
+          <textarea
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            onScroll={(e) => backdrop.current && (backdrop.current.scrollTop = e.currentTarget.scrollTop)}
+            rows={12}
+            spellCheck={false}
+            autoCapitalize="none"
+            className="relative block w-full resize-none bg-transparent p-4 font-mono text-base break-words whitespace-pre-wrap text-transparent caret-foreground"
+          />
+        </div>
       </label>
 
       <section className="flex flex-col gap-4">
