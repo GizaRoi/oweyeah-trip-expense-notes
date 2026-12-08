@@ -5,18 +5,22 @@ import { useRef, useState } from "react";
 import { comments, parseNotes, type Entry } from "@/lib/parse";
 import { peso, shares, summarize } from "@/lib/settle";
 
-const SAMPLE = `Day 1
-roi paid grab 500
-gwen jan paid "bnb deposit" 4000
-lee paid "dinner with gwen" 800 only lee gwen
-shawn 300 sunscreen (wait, did he pay?)
-jan paid 300 snacks (7-11 run)
+const SAMPLE_MEMBERS = "roi reever ian lee shawn david peter louise";
+const SAMPLE = `(Clubhouse BGC 8man)
 
-Day 2
-jan paid 1200 groceries
-split all
-lee x2
-lee paid jan 1000`;
+lee david paid 15000 CH table, split all, peter 2500
+
+reever paid 500 grab, only ian roi reever david
+
+shawn paid 4000 extra jaeger, roi 50% (lakas kasi uminom)
+
+reever paid 1500 suka fee, only ian louise (ASDHASDHASHDHASHH)
+
+louise paid 700 mcdo, split all, roi 200
+
+roi paid louise 200
+
+peter paid 1500 grab ng lahat`;
 
 function chip(e: Entry, everyone: number): string | null {
   if (e.type === "note") return null;
@@ -45,7 +49,7 @@ function Line({ text }: { text: string }) {
 }
 
 export default function Playground() {
-  const [names, setNames] = useState("roi gwen jan lee shawn");
+  const [names, setNames] = useState(SAMPLE_MEMBERS);
   const [notes, setNotes] = useState(SAMPLE);
   const backdrop = useRef<HTMLPreElement>(null);
   const members = [...new Set(names.toLowerCase().split(/[\s,]+/).filter(Boolean))];
