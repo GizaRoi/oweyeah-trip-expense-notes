@@ -25,6 +25,7 @@ The notepad is the product, so screens look like a plain notes page, not a finan
 - Note text is dark, regular weight, about 16px. What the app worked out (the chip: `₱500 · 5 × ₱100`) is small and quiet in grey, so the user's own words stand out. Only a `?` gets color (amber), and a confirmed payment gets green.
 - Floating pills instead of bars: a small pill at the top center (the trip name), round icon buttons in the top corners, and one floating pill at the bottom with the one number that matters ("You owe ₱1,989 · Settle up"). Pills are white, fully rounded, with a soft shadow.
 - One accent color, green (money, settled), used sparingly: the bottom pill's number, active states, links. Peso amounts use tabular numbers.
+- Comments are lighter than note text everywhere they show, the editor included: `(…)` anywhere in a line, and whole lines starting with `#`. Use the muted grey.
 - No borders where spacing does the job. No heavy headings inside the notepad.
 
 The look takes cues from simple notes-style trackers; keep OweYeah's own colors, wording and layout, and don't copy another app's screens.
