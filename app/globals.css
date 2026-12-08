@@ -32,6 +32,52 @@ body {
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.06);
 }
 
+/* Notepad (CodeMirror, app/trips/[id]/editor.tsx). */
+.cm-editor {
+  height: 100%;
+  /* Phone: grows with the notes until it fills the screen, then scrolls inside. Desktop: fills its column. */
+  max-height: calc(100dvh - 2rem);
+  font-size: 1rem;
+  @media (min-width: 48rem) {
+    max-height: none;
+  }
+}
+.cm-editor.cm-focused {
+  outline: none;
+}
+.cm-scroller {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  line-height: 1.6;
+}
+.cm-content {
+  min-height: 16rem;
+  padding: 1rem 0;
+}
+.cm-line {
+  padding: 0 1rem;
+}
+.cm-comment,
+.cm-placeholder {
+  color: var(--color-muted);
+}
+.cm-chip {
+  padding: 0 1rem 0.75rem;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+.cm-chip-warn {
+  color: var(--color-warn);
+}
+.cm-chip-action {
+  min-height: 2.75rem; /* thumb-sized */
+  padding: 0 0.25rem;
+  font-weight: 500;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* Desktop (≥768px and wider than square): content is 60% wide and centered. Phones and square screens use the full width. */
 @utility frame {
   @media (min-width: 48rem) and (orientation: landscape) {
