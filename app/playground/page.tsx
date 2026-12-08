@@ -17,14 +17,15 @@ split all
 lee x2
 lee paid jan 1000`;
 
-function chip(e: Entry): string | null {
+function chip(e: Entry, everyone: number): string | null {
   if (e.type === "note") return null;
   if (e.type === "error") return `? ${e.error}`;
   const x = e.expense;
   const who = x.payers.map((p) => p.member).join(" & ");
   const s = [...shares(x)];
   if (x.kind === "payment") return x.payers.map((p) => `${p.member} → ${s[0][0]} ${peso(p.amount)}`).join(" · ");
-  const same = s.every(([, v]) => v === s[0][1]);
+  // "5 × ₱100" only when everyone splits evenly; otherwise name who owes what.
+  const same = s.length === everyone && s.every(([, v]) => v === s[0][1]);
   const parts = same ? `${s.length} × ${peso(s[0][1])}` : s.map(([m, v]) => `${m} ${peso(v)}`).join(" · ");
   return `${who} ${x.kind === "refund" ? "got back" : "paid"} ${peso(x.total)} “${x.label}” · ${parts}`;
 }
@@ -66,8 +67,8 @@ export default function Playground() {
               <span className="mr-2 text-xs text-muted tabular-nums">{e.from + 1}</span>
               {e.text}
             </p>
-            {chip(e) && (
-              <p className={`mt-1 text-sm tabular-nums ${e.type === "error" ? "text-warn" : "text-muted"}`}>{chip(e)}</p>
+            {chip(e, members.length) && (
+              <p className={`mt-1 text-sm tabular-nums ${e.type === "error" ? "text-warn" : "text-muted"}`}>{chip(e, members.length)}</p>
             )}
           </div>
         ))}
