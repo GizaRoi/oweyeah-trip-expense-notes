@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { errorText } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/client";
 import { PickMe } from "../pick-me";
 
@@ -14,11 +15,11 @@ export function InviteLink({ tripId, members }: { tripId: string; members: Open 
 
   async function invite(member: { id: string; name: string } | null) {
     setBusy(true);
-    const { data, error } = await createClient().rpc("create_invite", { p_trip: tripId, p_member: member?.id ?? null });
+    const res = await createClient().rpc("create_invite", { p_trip: tripId, p_member: member?.id ?? null });
     setBusy(false);
     setPicking(false);
-    if (error) return setMsg(error.message);
-    const url = `${location.origin}/invite/${data}`;
+    if (res.error) return setMsg(errorText(res));
+    const url = `${location.origin}/invite/${res.data}`;
     const text = member ? `${member.name}, join our trip notes on OweYeah` : "Join our trip notes on OweYeah";
     try {
       if (navigator.share) await navigator.share({ text, url });
@@ -75,8 +76,8 @@ export function Remove({ tripId, user, name }: { tripId: string; user: string; n
 
   async function remove() {
     if (!confirm(`Remove ${name}? They won't be able to open or edit the trip.`)) return;
-    const { error } = await createClient().rpc("remove_collaborator", { p_trip: tripId, p_user: user });
-    if (error) return setError(error.message);
+    const res = await createClient().rpc("remove_collaborator", { p_trip: tripId, p_user: user });
+    if (res.error) return setError(errorText(res));
     router.refresh();
   }
 

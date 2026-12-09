@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { errorText } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/client";
 
 export function Join({ code }: { code: string }) {
@@ -14,7 +15,7 @@ export function Join({ code }: { code: string }) {
     // Safe to run twice (React dev mode): someone who already has access just gets the trip back.
     createClient()
       .rpc("accept_invite", { p_code: code })
-      .then(({ data, error }) => (error ? setError(error.message) : router.replace(`/trips/${data}`)));
+      .then((res) => (res.error ? setError(errorText(res)) : router.replace(`/trips/${res.data}`)));
   }, [code, router]);
 
   if (!error) return <p className="text-muted">Joining…</p>;

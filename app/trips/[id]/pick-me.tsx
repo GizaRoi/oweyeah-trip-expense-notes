@@ -1,6 +1,7 @@
 "use client";
 // "Which one is you?": link your account to a member nobody has picked yet. Optional.
 import { useState } from "react";
+import { errorText } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/client";
 
 export function PickMe({ tripId, members, onDone }: { tripId: string; members: { id: string; name: string }[]; onDone: () => void }) {
@@ -9,9 +10,9 @@ export function PickMe({ tripId, members, onDone }: { tripId: string; members: {
 
   async function pick(id: string) {
     setBusy(true);
-    const { error } = await createClient().rpc("claim_member", { p_trip: tripId, p_member: id });
+    const res = await createClient().rpc("claim_member", { p_trip: tripId, p_member: id });
     setBusy(false);
-    if (error) return setError(error.message);
+    if (res.error) return setError(errorText(res));
     onDone();
   }
 

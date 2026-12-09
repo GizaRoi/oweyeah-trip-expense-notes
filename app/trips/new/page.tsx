@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { errorText } from "@/lib/errors";
 import { checkMemberName } from "@/lib/parse";
 import { createClient } from "@/lib/supabase/client";
 
@@ -47,15 +48,16 @@ export default function NewTrip() {
     if (draft.trim() && list === names) return; // the typed name had an error
     if (list.length < 2) return setError("Add at least 2 people");
     setSaving(true);
-    const { data, error } = await createClient().rpc("create_trip", {
+    const res = await createClient().rpc("create_trip", {
       p_title: title.trim() || defaultTitle(),
       p_members: list,
       p_me: me,
     });
-    if (error) {
+    if (res.error) {
       setSaving(false);
-      return setError(error.code === "23505" ? "Two people have the same name" : error.message);
+      return setError(errorText(res, { "23505": "Two people have the same name" }));
     }
+    const data = res.data;
     // Next keeps this page's state after leaving it (Cache Components), so clear the form for the next trip.
     setSaving(false);
     setTitle("");
