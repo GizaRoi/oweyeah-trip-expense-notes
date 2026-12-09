@@ -437,7 +437,7 @@ Latest numbers: oweyeah.vercel.app/s/abc123
 - No "copy all links" button: pasting every link in the GC would let anyone act as anyone.
 - A banner on the summary while people haven't opened theirs: "3 people haven't opened their link · Send".
 
-**Collaborators** (logged in, can edit the notes): the admin sends a single-use invite link `/invite/[code]` to that person. They log in with Google, and the code is used up. If they're also a member, they pick which one ("Which one is you?") so the app shows their transfers first. A logger who isn't on the trip just skips that.
+**Collaborators** (logged in, can edit the notes): the admin picks who it's for (a member nobody has linked yet, or "Someone not on the list" for a helper who isn't on the trip) and sends that person a single-use invite link `/invite/[code]`. The invite screen greets them by name ("Hi Gwen! Roi invited you to help track expenses for …"). They log in with Google, the code is used up, and they're linked to that member, so the app shows their transfers first. No "Which one is you?" step; anyone not linked can still pick on the People page.
 
 **Members**: collaborators and the admin can **add**; only the admin can **rename, merge or remove** (they rewrite everyone's entries).
 - **Add**: same input as trip creation. Re-parses every `?` entry. If any `split all` entries exist, ask: "Marco will be included in 12 'split all' entries. Exclude him from those?" Yes adds `except marco` to each one (same text rewrite as rename); No includes him.
@@ -455,7 +455,7 @@ Latest numbers: oweyeah.vercel.app/s/abc123
 
 A logged-in admin or collaborator linked to a member ("Which one is you?") also gets that member's viewer actions on the trip page: their transfers first, Mark paid, and Confirm for payments to them. The settings page lists the logged-in people; the admin can remove a collaborator.
 
-**Edge cases:** invite opened by someone who already has access → just redirect · collaborator invite links expire after 7 days or once used, whichever comes first; an expired or used code → a clear error page · removing a member who has lines → block with "Used in 4 lines"; allow rename instead.
+**Edge cases:** invite opened by someone who already has access → just redirect · collaborator invite links expire after 7 days or once used, whichever comes first, and the admin can cancel one from the People page ("Invited, not joined yet"); an expired or used code → a clear error page · removing a member who has lines → block with "Used in 4 lines"; allow rename instead.
 
 ## 5. Trip list, archive, delete
 
@@ -472,7 +472,7 @@ A logged-in admin or collaborator linked to a member ("Which one is you?") also 
 - **The notepad is one Yjs document per trip**: a `Y.Text` with the whole notepad, plus `Y.Map`s keyed by a hash of the entry's text: `overrides` (manual fixes), `receipts` (image paths) and `confirmations` (payee confirmed).
 - **Server-side writes**: personal-link actions (Mark paid, Confirm, Not received) run in a Next.js route with the service role: load the doc, apply the change, store the update. Yjs merges it with anyone typing at the same time. Entries are derived by parsing the text with the grouping rules above. Nothing parsed is stored.
 - **Editor**: CodeMirror 6 with `y-codemirror.next` (live cursors via Yjs awareness). Chips, auto-quoting and the ghost hint are CodeMirror decorations and input handlers.
-- **Sync**: Yjs updates and awareness go over a Supabase Realtime broadcast channel per trip (a small provider, ~100 lines). The channel is private: only roles that can edit may send.
+- **Sync**: Yjs updates and awareness go over a Supabase Realtime broadcast channel per trip, `trip:<id>` (`app/trips/[id]/live.ts`). The channel is private: RLS on `realtime.messages` lets only people with access join, send or receive. Each device saves only its own typing; what arrives over the channel is already saved by whoever typed it. On (re)connect a device loads what was saved meanwhile, then trades state vectors with the others ("hello" / "sv") so edits nobody has saved yet (made offline) still reach everyone.
 - **Storage**: `trip_doc_updates (id, trip_id, update bytea, user_id, created_at)`. Each client saves its updates every ~1–2 s while typing. RLS: insert and read for admin/collaborator (logged in); viewers have no account, so they read through the personal-link RPC instead. Rows are never deleted: they are the edit history. `trip_doc_snapshots (trip_id, state bytea, upto_id)` makes loading fast: any editor rewrites it when there are more than ~200 updates past it.
 - **Offline**: `y-indexeddb` keeps the doc on the phone. Edits made offline merge on reconnect, with no conflicts to resolve.
 - **Public link**: `get_trip_summary(token)` returns snapshot + later updates + members. The browser rebuilds the doc and computes the summary, the same code as the editor.

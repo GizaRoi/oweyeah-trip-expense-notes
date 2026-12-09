@@ -12,6 +12,7 @@ People use OweYeah on their phones, during the trip. Design every screen for a p
 - Desktop frame: on screens ≥ 768px and wider than square, page content is 60% wide and centered (the `frame` utility in globals.css). Put `frame` on the page wrapper and on any fixed bar. Square or narrower screens use the full width.
 - On desktop, panels that can grow long (lists, results) scroll on their own instead of the whole page.
 - Primary actions sit at the bottom, within thumb reach (sticky bar or bottom sheet), not in the top corners.
+- Full-width buttons (and the cards in a bottom bar) stop at `max-w-md` and are centered (`mx-auto w-full max-w-md`), so they don't stretch across a wide screen.
 - Tap targets at least 44 × 44px with space between them.
 - Use bottom sheets for forms and pickers, not centered modals or hover menus. Nothing may depend on hover.
 - The on-screen keyboard takes half the screen: keep the field being typed in, and its chip, visible above it.

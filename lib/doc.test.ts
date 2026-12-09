@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as Y from "yjs";
-import { fromBytea, toBytea, unsaved } from "./doc";
+import { fromBase64, fromBytea, toBase64, toBytea, unsaved } from "./doc";
 
 const docWith = (text: string) => {
   const d = new Y.Doc();
@@ -13,6 +13,15 @@ describe("bytea", () => {
     const u = new Uint8Array([0, 1, 15, 16, 255]);
     expect(toBytea(u)).toBe("\\x00010f10ff");
     expect(fromBytea(toBytea(u))).toEqual(u);
+  });
+});
+
+describe("base64", () => {
+  it("round-trips, including updates bigger than one chunk", () => {
+    const big = Uint8Array.from({ length: 100_000 }, (_, i) => i % 256);
+    expect(fromBase64(toBase64(big))).toEqual(big);
+    const u = Y.encodeStateAsUpdate(docWith("roi paid grab 600"));
+    expect(fromBase64(toBase64(u))).toEqual(u);
   });
 });
 

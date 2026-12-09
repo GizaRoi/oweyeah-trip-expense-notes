@@ -32,7 +32,7 @@ Where OweYeah stands against other expense splitters, as of December 2026.
 
 1. **There's something to learn.** People have to pick up the note rules. Someone who types `grab 500` with no payer gets a `?`. The chips, fix hints and typo fixes help, but a form or an AI chat needs no learning at all.
 2. **It doesn't understand everything.** Phrasing outside the rules (`roi covered the grab`, Taglish like `nagbayad si roi`) isn't read. AI apps accept almost any wording. Taglish keywords are planned for later.
-3. **Not ready yet.** Live sync between phones (Phase 4), GCash and personal links (Phase 5) and sharing (Phase 6) aren't built. Today it's one person logging.
+3. **Not ready yet.** GCash and personal links (Phase 5) and sharing (Phase 6) aren't built. Today only logged-in collaborators can open a trip.
 4. **No receipt scanning.** Most AI apps read a photo of a receipt. Not planned for v1.
 5. **The notepad is less obvious on a small screen.** Tapping through a form is easier to discover than typing a sentence. The empty notes page needs a good example and hints (Phase 7).
 6. **Unknown brand, and the name is changing.** Splitwise and Tricount are known; Hati and Ambagan PH already target barkadas.
