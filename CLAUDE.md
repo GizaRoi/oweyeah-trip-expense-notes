@@ -1,4 +1,4 @@
-# OweYeah
+# OweNote
 
 Trip expense splitter: log expenses like a notes app, get the fewest transfers to settle up.
 

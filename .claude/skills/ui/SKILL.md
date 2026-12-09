@@ -1,11 +1,11 @@
 ---
 name: ui
-description: OweYeah UI rules. Use before designing, building or reviewing any OweYeah screen, component or layout.
+description: OweNote UI rules. Use before designing, building or reviewing any OweNote screen, component or layout.
 ---
 
-# OweYeah UI: mobile first
+# OweNote UI: mobile first
 
-People use OweYeah on their phones, during the trip. Design every screen for a phone first; desktop is an enhancement.
+People use OweNote on their phones, during the trip. Design every screen for a phone first; desktop is an enhancement.
 
 - Start at 375 × 812 (the browser's mobile preset). The phone layout must be complete before any desktop styles.
 - One column on phones. Desktop (≥ 768px) may add a second column (editor beside summary), never content the phone lacks.
@@ -30,6 +30,6 @@ The notepad is the product, so screens look like a plain notes page, not a finan
 - Comments are lighter than note text everywhere they show, the editor included: `(…)` anywhere in a line, and whole lines starting with `#`. Use the muted grey.
 - No borders where spacing does the job. No heavy headings inside the notepad.
 
-The look takes cues from simple notes-style trackers; keep OweYeah's own colors, wording and layout, and don't copy another app's screens.
+The look takes cues from simple notes-style trackers; keep OweNote's own colors, wording and layout, and don't copy another app's screens.
 
 See docs/flows.md for the screens themselves.
