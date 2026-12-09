@@ -80,7 +80,8 @@ export function Summary({
               const key = `${t.from}-${t.to}`;
               const mine = !!pay?.token && t.from === me;
               return (
-                <li key={key} className="pill flex flex-col">
+                // Opened, it's a tall card: a pill's full rounding would turn it into an oval.
+                <li key={key} className={`pill flex flex-col ${open === key ? "rounded-3xl!" : ""}`}>
                   <button
                     type="button"
                     disabled={!pay}
