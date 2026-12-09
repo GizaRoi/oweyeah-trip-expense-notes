@@ -1,4 +1,4 @@
-# OweNote: user flows (v1)
+# OweYeah: user flows (v1)
 
 Mobile-first: phones during the trip, one column, thumb-reachable actions at the bottom. Desktop shows the editor and the summary side by side.
 
@@ -392,13 +392,13 @@ It lives below the editor on mobile (a sticky "Settle up ↓" pill jumps there) 
 
 **Public link `/s/[token]`**
 - Toggle on/off (off = token is null). Copy link and Regenerate (kills the old one).
-- The page shows the title, the transfers (each with the receiver's GCash number and QR, if added), the per-person totals and an "Updated 2 h ago" time. No notes, no login. A footer says "Made with OweNote, split your next trip" (this is how the app spreads).
+- The page shows the title, the transfers (each with the receiver's GCash number and QR, if added), the per-person totals and an "Updated 2 h ago" time. No notes, no login. A footer says "Made with OweYeah, split your next trip" (this is how the app spreads).
 
 **Share to GC**: one button on the summary (any role). If the public link is off, the admin is asked to turn it on first; others see "Ask the admin to turn on sharing".
 - Two choices:
   - **Link only** (the default). Always current, so it's the safe one while the trip is ongoing:
     ```
-    Check our expense log for BnB Staycation 12/2026: owenote.vercel.app/s/abc123
+    Check our expense log for BnB Staycation 12/2026: oweyeah.vercel.app/s/abc123
     ```
   - **Link + summary**: the text below. It's a snapshot, so the header says when it was made, and while the trip isn't archived it warns that the numbers may change.
 - On a phone it opens the native share sheet (`navigator.share`) straight to Messenger, Viber or Telegram. On desktop it copies to the clipboard and shows a toast "Copied, paste in your GC".
@@ -415,7 +415,7 @@ SETTLE UP
 Lee → Jan ₱2,739
 Gwen → Roi ₱2,179
 
-Latest numbers: owenote.vercel.app/s/abc123
+Latest numbers: oweyeah.vercel.app/s/abc123
 ```
 
 - Long trips: the expenses part is cut after ~10 lines ("+14 more at the link"). Transfers are never cut.
@@ -432,7 +432,7 @@ Latest numbers: owenote.vercel.app/s/abc123
 **Sending links** (admin): one screen, built to be fast.
 - Offered right after creating the trip ("Send everyone their link?"), and from Settings any time.
 - A list of members with a status each: **Not sent · Sent · Opened ✓** ("Sent" is remembered on the admin's phone; "Opened" comes from the server).
-- **Send to Gwen** opens the share sheet with the message ready: "Hi Gwen! Your OweNote link for BnB Staycation 12/2026: see what you owe, mark payments, add your GCash. It's just for you, don't forward: <link>". When the admin comes back to the app, the next unsent member is up ("Next: Jan →"), so it's one tap per person.
+- **Send to Gwen** opens the share sheet with the message ready: "Hi Gwen! Your OweYeah link for BnB Staycation 12/2026: see what you owe, mark payments, add your GCash. It's just for you, don't forward: <link>". When the admin comes back to the app, the next unsent member is up ("Next: Jan →"), so it's one tap per person.
 - **Show QR**: a full-screen QR of Gwen's link to scan in person; swipe for the next member. Fastest when the barkada is together.
 - No "copy all links" button: pasting every link in the GC would let anyone act as anyone.
 - A banner on the summary while people haven't opened theirs: "3 people haven't opened their link · Send".

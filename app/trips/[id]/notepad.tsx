@@ -23,7 +23,6 @@ export function Notepad({ tripId, title, members, me }: { tripId: string; title:
     const show = () => setText(ytext.toString());
     ytext.observe(show);
     const supabase = createClient();
-    // Old app name kept on purpose: renaming the key would orphan edits not yet synced on people's phones.
     const idb = new IndexeddbPersistence(`oweyeah-trip-${tripId}`, doc);
     const queue: Uint8Array[] = [];
     const queueLocal = (u: Uint8Array, origin: unknown) => origin !== "server" && origin !== idb && queue.push(u);

@@ -1,4 +1,4 @@
-# OweNote roadmap (v1)
+# OweYeah roadmap (v1)
 
 Built from [flows.md](flows.md). Each phase ends in something that works and can be tried on a phone at 375px. Phases are in dependency order: each needs the ones before it.
 
