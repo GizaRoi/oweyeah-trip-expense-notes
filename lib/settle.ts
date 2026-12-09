@@ -1,4 +1,4 @@
-// Money math for OweYeah. Pure functions, all amounts in integer centavos.
+// Money math for OweNote. Pure functions, all amounts in integer centavos.
 // Pipeline: shares (split) → balances → round to whole pesos → transfers.
 
 export type Kind = "expense" | "payment" | "refund";

@@ -12,7 +12,7 @@ export default function Home(props: PageProps<"/">) {
     // Phone: pitch, sample, then the button pinned at the bottom. Desktop: pitch and button left, sample right.
     <main className="frame flex flex-1 flex-col gap-8 px-5 pt-12 md:landscape:grid md:landscape:grid-cols-2 md:landscape:content-center md:landscape:gap-x-12 md:landscape:gap-y-6 md:landscape:pb-12">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight">OweYeah</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">OweNote</h1>
         <p className="text-lg text-muted">Log trip expenses like a note. Get the fewest transfers to settle up.</p>
       </div>
 

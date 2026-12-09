@@ -8,7 +8,7 @@ const geistSans = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "OweYeah",
+  title: "OweNote",
   description: "Log trip expenses like a note, settle up in the fewest transfers.",
 };
 
