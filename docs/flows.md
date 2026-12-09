@@ -6,7 +6,7 @@ Mobile-first: phones during the trip, one column, thumb-reachable actions at the
 
 | Topic | v1 |
 |---|---|
-| GCash | Optional per member: number and/or QR image. Set by the member from their personal link (or by the admin). Shown everywhere a transfer is shown: the trip, personal links, the public `/s/` link and the Share to GC text. People in the PH share these openly to get paid. |
+| GCash and bank QR | Optional per member: a GCash number and/or QR image, plus bank (or Maya) QR images, each with a short label ("BPI", "Maya"). Banks are QR only: payers scan them in their bank app, so there are no account numbers to type or show. Set by the member from their personal link (or by the admin). Shown everywhere a transfer is shown: the trip, personal links, the public `/s/` link and the Share to GC text. People in the PH share these openly to get paid. |
 | Currency | PHP only. |
 | Uneven splits | Grammar below: `xN`, `%`, fraction words, `n/d` fractions, exact amounts, `except`. |
 | Access | Three roles, each able to do everything below it: **admin** > **collaborator** (logged in, write the notes) > **viewer** (any member, through their **personal link**, no login: read the notes and summary, mark paid with a receipt, confirm payments to them, set their GCash). See Roles in section 4. |
@@ -377,8 +377,8 @@ Every case from this doc in one place, the source for the parser tests. The tabl
 It lives below the editor on mobile (a sticky "Settle up ↓" pill jumps there) and in the right column on desktop. It recomputes on every change.
 
 - **Totals per person**: paid, share, net (exact centavos). The trip total is at the top.
-- **Transfers**: `Lee → Jan ₱2,739`. Tap one to expand Jan's GCash number (copy button) and QR, plus "Mark paid".
-- **Mark paid** (the payer's personal link, or anyone logged in): a sheet with the amount (editable for partial payments) and an optional receipt screenshot. It adds `lee paid jan 2739 gcash 12/8` at the end of the notes (the date keeps repeat payments apart). The transfer moves to a "Paid ✓" list right away, marked **"waiting for Jan"**.
+- **Transfers**: `Lee → Jan ₱2,739`. Tap one to expand Jan's GCash number (copy button), GCash QR and bank QRs (by label), plus "Mark paid".
+- **Mark paid** (the payer's personal link, or anyone logged in): a sheet with the amount (editable for partial payments) and an optional receipt screenshot. The server adds `lee paid jan 2739 (Dec 8, 3:40 PM)` at the end of the notes (the time is a comment, so the parser ignores it, and it keeps repeat payments apart). The transfer moves to a "Paid ✓" list right away, marked **"waiting for Jan"**.
 - **Confirm** (Jan as a viewer, or logged in and linked to Jan): Jan's personal link, or her transfers on the trip page, shows "Lee marked ₱2,739 paid to you · receipt" → **Confirm** (shows "confirmed ✓") or **Not received** (removes the line). The admin can also remove it from the notes. Unconfirmed payments still count; this is a check, not a gate.
 - **"Show for" (picker)**: a person picker at the top (defaults to your member; on a personal link it's fixed to that member). It filters to your transfers and your share per expense ("you were in 7 of 12 expenses").
 - **All settled** state: "Everyone's even 🎉" plus an Archive button (admin).
@@ -419,13 +419,13 @@ Latest numbers: oweyeah.vercel.app/s/abc123
 ```
 
 - Long trips: the expenses part is cut after ~10 lines ("+14 more at the link"). Transfers are never cut.
-- Each transfer line ends with the receiver's GCash number if added: `Lee → Jan ₱2,739 (GCash 0917…)`. QR images stay on the link.
+- Each transfer line ends with the receiver's GCash number if added: `Lee → Jan ₱2,739 (GCash 0917…)`. QR images (GCash and bank) stay on the link.
 - The text is built from the same data as the summary, at the moment it's copied, so it's a snapshot. The link is always live. Once the trip is archived, the "(trip ongoing…)" part is dropped and the summary is final.
 
 **Personal links `/m/[token]`** (no login)
-- One per member, a long random token. Opening it acts as that member: their transfers first ("You owe Jan ₱1,989"), Mark paid, set GCash (number and/or QR), confirm payments to them, the full summary, and the notes read-only (the viewer role).
-- The phone remembers it after the first open, so the public `/s/` link from the GC also shows "You're Gwen" with her actions.
-- First open records `link_opened_at`, and the page asks "Add your GCash so people can pay you" (skippable).
+- One per member, a long random token. Opening it acts as that member: their transfers first ("You owe Jan ₱1,989"), Mark paid, set GCash (number and/or QR) and bank QRs, confirm payments to them, the full summary, and the notes read-only (the viewer role).
+- The phone remembers it after the first open, so the public `/s/` link from the GC also shows "You're Gwen" with her actions (Phase 6, with the public link).
+- First open records when it was opened (from the browser, so a chat app's link preview doesn't count), and the page asks "Add your GCash so people can pay you" (skippable).
 - **Never asks to log in.** The token in the link is the only key: reading (notes, summary) goes through a token-checked RPC like the public link's `get_trip_summary(token)`, and writes go through server routes that check the token and do only that member's actions. A personal-link page never writes to the Yjs doc directly; the server appends the "paid" line itself.
 - **Reset link** (admin, per member): the old link stops working. Use it when a link leaks.
 
@@ -469,14 +469,15 @@ A logged-in admin or collaborator linked to a member ("Which one is you?") also 
 
 ## Data and sync (Yjs)
 
-- **The notepad is one Yjs document per trip**: a `Y.Text` with the whole notepad, plus `Y.Map`s keyed by a hash of the entry's text: `overrides` (manual fixes), `receipts` (image paths) and `confirmations` (payee confirmed).
-- **Server-side writes**: personal-link actions (Mark paid, Confirm, Not received) run in a Next.js route with the service role: load the doc, apply the change, store the update. Yjs merges it with anyone typing at the same time. Entries are derived by parsing the text with the grouping rules above. Nothing parsed is stored.
+- **The notepad is one Yjs document per trip**: a `Y.Text` with the whole notepad, plus a `Y.Map` keyed by a hash of the entry's text: `overrides` (manual fixes, Phase 7). Marked payments live in the `payments` table instead (the exact line, payer, payee, amount, receipt image, confirmed time), matched to the notes by the line's text; a line edited by hand just loses its status.
+- **Server-side writes**: personal-link actions (Mark paid, Confirm, Not received, payment details) are server actions in `app/pay/actions.ts`, run with the service role (`SUPABASE_SERVICE_ROLE_KEY`) after looking up the link's member: load the doc, apply the change, store the update, and broadcast it on the trip's channel so open editors see it. Yjs merges it with anyone typing at the same time. Entries are derived by parsing the text with the grouping rules above. Nothing parsed is stored.
 - **Editor**: CodeMirror 6 with `y-codemirror.next` (live cursors via Yjs awareness). Chips, auto-quoting and the ghost hint are CodeMirror decorations and input handlers.
 - **Sync**: Yjs updates and awareness go over a Supabase Realtime broadcast channel per trip, `trip:<id>` (`app/trips/[id]/live.ts`). The channel is private: RLS on `realtime.messages` lets only people with access join, send or receive. Each device saves only its own typing; what arrives over the channel is already saved by whoever typed it. On (re)connect a device loads what was saved meanwhile, then trades state vectors with the others ("hello" / "sv") so edits nobody has saved yet (made offline) still reach everyone.
 - **Storage**: `trip_doc_updates (id, trip_id, update bytea, user_id, created_at)`. Each client saves its updates every ~1–2 s while typing. RLS: insert and read for admin/collaborator (logged in); viewers have no account, so they read through the personal-link RPC instead. Rows are never deleted: they are the edit history. `trip_doc_snapshots (trip_id, state bytea, upto_id)` makes loading fast: any editor rewrites it when there are more than ~200 updates past it.
 - **Offline**: `y-indexeddb` keeps the doc on the phone. Edits made offline merge on reconnect, with no conflicts to resolve.
 - **Public link**: `get_trip_summary(token)` returns snapshot + later updates + members. The browser rebuilds the doc and computes the summary, the same code as the editor.
 - **Replaces** the `entries` and `entry_revisions` tables from the original plan. `trips`, `members` and `trip_access` stay as they are.
+- **Uploads** (GCash and bank QRs, receipts): JPEG or PNG only, up to 4 MB, checked by `checkImage()` (`lib/image.ts`). The name's last extension must be `.jpg`, `.jpeg` or `.png` (so `qr.jpeg.blabla` fails), the first bytes must really be that format, and the two must agree. The phone checks first for quick feedback; the server checks again, and only that check counts. The private bucket also allows only `image/jpeg` and `image/png` up to 4 MB. Files are stored under our own name (`<member id>/<random>.jpg`), never the sender's, and shown through short-lived signed URLs. The phone re-encodes photos before upload so location data (EXIF) isn't kept, resizing them to at most 1000 px on the longest side for QR codes and 1600 px for receipts (JPEG at 88% quality; PNG stays PNG).
 - **Free tier**: broadcasts are batched (~100 ms) to stay within Supabase Realtime's free message quota. A free Supabase project pauses after about a week with no activity, and trips come in bursts, so a scheduled ping keeps it awake (roadmap Phase 9).
 
 ## Later (not v1)

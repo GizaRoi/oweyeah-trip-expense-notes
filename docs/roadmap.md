@@ -37,7 +37,7 @@ The core of the app, as pure functions with tests. Everything later builds on th
 
 **Done when:** one person can log a whole trip on their phone, offline included, and get the transfers.
 
-## Phase 4: Real-time collaboration (Flows 2 and 4)
+## Phase 4: Real-time collaboration (Flows 2 and 4) ✅
 - Yjs provider over a private Supabase Realtime broadcast channel, batched about every 100ms.
 - Live cursors with names (awareness).
 - Collaborator invites `/invite/[code]` (single use, 7 days, for one member picked by the admin), roles, removing a collaborator.
@@ -47,9 +47,9 @@ The core of the app, as pure functions with tests. Everything later builds on th
 **Done when:** two phones edit the same entry at once without losing text.
 
 ## Phase 5: Personal links and settling up (Flows 3 and 4)
-- `members.link_token`, `link_opened_at`, GCash number and QR in a private Storage bucket, signed URLs.
-- `/m/[token]` (the viewer role): your transfers first, set GCash, the full summary and the notes read-only; the phone remembers you.
-- Mark paid (with an optional receipt) → the server appends `lee paid jan 2739 gcash 12/8`; Confirm or Not received.
+- `members.link_token`, `link_opened_at`, GCash number and QR, bank QRs with a label (QR only, no account numbers); images in a private Storage bucket, signed URLs. Uploads: .jpg/.jpeg/.png only, content checked on the server (`checkImage()`), 4 MB, our own file names, location data stripped.
+- `/m/[token]` (the viewer role): your transfers first, set GCash, the full summary and the notes read-only. (The phone remembering you moves to Phase 6, where the public link uses it.)
+- Mark paid (with an optional receipt) → the server appends `lee paid jan 2739 (Dec 8, 3:40 PM)`; Confirm or Not received. Also on the trip page for logged-in members linked to a member.
 - Sending links: status list, "Send to Gwen" in the share sheet, Show QR, the "not opened" banner, Reset link.
 
 **Done when:** a member with no login can pay, upload a receipt, and the payee can confirm it.
