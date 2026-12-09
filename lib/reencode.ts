@@ -4,16 +4,17 @@ import { IMAGE_ACCEPT, MAX_IMAGE_BYTES } from "./image";
 
 export { IMAGE_ACCEPT };
 
-const MAX_SIDE = 2000; // plenty to scan a QR or read a receipt
+// Longest side, in pixels. A QR scans fine at 1000; a receipt stays readable at 1600. Fewer pixels, smaller file.
+export const MAX_SIDE = { qr: 1000, receipt: 1600 } as const;
 
-export async function reencode(file: File): Promise<File | { error: string }> {
+export async function reencode(file: File, maxSide: number): Promise<File | { error: string }> {
   let bitmap: ImageBitmap;
   try {
     bitmap = await createImageBitmap(file);
   } catch {
     return { error: "This photo format isn't supported. Take a screenshot of it and upload that." };
   }
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);

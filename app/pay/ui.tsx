@@ -4,7 +4,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { peso } from "@/lib/settle";
-import { IMAGE_ACCEPT, reencode } from "@/lib/reencode";
+import { IMAGE_ACCEPT, MAX_SIDE, reencode } from "@/lib/reencode";
 import { addQr, confirmPayment, markPaid, notReceived, removeQr, setGcash } from "./actions";
 import type { PayDetails } from "./server";
 
@@ -57,12 +57,12 @@ export function PayTo({ name, details }: { name: string; details: PayDetails[str
 }
 
 /** Picks a photo, redraws it (no location data), and puts it in the form under `field`. */
-async function withImage(form: FormData, field: string, file: File | null | undefined): Promise<string | null> {
+async function withImage(form: FormData, field: string, file: File | null | undefined, maxSide: number): Promise<string | null> {
   if (!file || !file.size) {
     form.delete(field);
     return null;
   }
-  const img = await reencode(file);
+  const img = await reencode(file, maxSide);
   if ("error" in img) return img.error;
   form.set(field, img);
   return null;
@@ -72,7 +72,7 @@ export function MarkPaid({ token, to, amount, onDone }: { token: string; to: str
   const { error, busy, run } = useAction();
   const [local, setLocal] = useState("");
   async function submit(form: FormData) {
-    const bad = await withImage(form, "receipt", form.get("receipt") as File | null);
+    const bad = await withImage(form, "receipt", form.get("receipt") as File | null, MAX_SIDE.receipt);
     if (bad) return setLocal(bad);
     setLocal("");
     form.set("to", to);
@@ -141,7 +141,7 @@ export function MyDetails({ token, details }: { token: string; details: PayDetai
   const qrs = details?.qrs ?? [];
 
   async function add(form: FormData) {
-    const bad = await withImage(form, "file", form.get("file") as File | null);
+    const bad = await withImage(form, "file", form.get("file") as File | null, MAX_SIDE.qr);
     if (bad || !form.get("file")) return setLocal(bad ?? "Pick an image");
     setLocal("");
     run(() => addQr(token, form), () => setAdding(false));
