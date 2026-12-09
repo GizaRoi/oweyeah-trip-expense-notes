@@ -26,8 +26,7 @@ async function InviteView({ params }: { params: PageProps<"/invite/[code]">["par
   const { data: info } = await supabase
     .rpc("invite_info", { p_code: code })
     .maybeSingle<{ trip_title: string; admin_name: string | null }>();
-  const info2 = code === "demo" ? { trip_title: "Boracay Summer 2027", admin_name: "roi" } : info; // TEMP
-  if (!info2)
+  if (!info)
     return (
       <>
         <h1 className="text-xl font-semibold">This invite link expired or was already used</h1>
@@ -41,9 +40,9 @@ async function InviteView({ params }: { params: PageProps<"/invite/[code]">["par
     <>
       <div className="flex flex-col gap-2">
         <p className="text-muted">
-          {info2.admin_name ? `${cap(info2.admin_name)} invited you to help track expenses for` : "You're invited to help track expenses for"}
+          {info.admin_name ? `${cap(info.admin_name)} invited you to help track expenses for` : "You're invited to help track expenses for"}
         </p>
-        <h1 className="text-2xl font-semibold break-words">{info2.trip_title}</h1>
+        <h1 className="text-2xl font-semibold break-words">{info.trip_title}</h1>
       </div>
       <p className="text-muted">Log in so the others know the edits are yours.</p>
       <div className="mx-auto w-full max-w-sm">
