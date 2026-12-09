@@ -12,11 +12,12 @@ const TOKEN = /^[0-9a-f]{64}$/;
 /** The member a personal link acts as, or null for a malformed or unknown (or reset) token. */
 export async function memberByToken(admin: Admin, token: string) {
   if (!TOKEN.test(token)) return null;
-  const { data } = await admin
+  const { data, error } = await admin
     .from("member_links")
     .select("trip_id, opened_at, member:members(id, name, aliases, gcash, qrs, position)")
     .eq("token", token)
     .maybeSingle<{ trip_id: string; opened_at: string | null; member: PayMember }>();
+  if (error) throw error; // a database failure is not "this link doesn't work": callers show a generic error
   return data;
 }
 
