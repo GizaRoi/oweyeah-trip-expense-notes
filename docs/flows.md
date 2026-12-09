@@ -6,7 +6,7 @@ Mobile-first: phones during the trip, one column, thumb-reachable actions at the
 
 | Topic | v1 |
 |---|---|
-| GCash | Optional per member: number and/or QR image. Set by the member from their personal link (or by the admin). Shown everywhere a transfer is shown: the trip, personal links, the public `/s/` link and the Share to GC text. People in the PH share these openly to get paid. |
+| GCash and bank QR | Optional per member: a GCash number and/or QR image, plus bank (or Maya) QR images, each with a short label ("BPI", "Maya"). Banks are QR only: payers scan them in their bank app, so there are no account numbers to type or show. Set by the member from their personal link (or by the admin). Shown everywhere a transfer is shown: the trip, personal links, the public `/s/` link and the Share to GC text. People in the PH share these openly to get paid. |
 | Currency | PHP only. |
 | Uneven splits | Grammar below: `xN`, `%`, fraction words, `n/d` fractions, exact amounts, `except`. |
 | Access | Three roles, each able to do everything below it: **admin** > **collaborator** (logged in, write the notes) > **viewer** (any member, through their **personal link**, no login: read the notes and summary, mark paid with a receipt, confirm payments to them, set their GCash). See Roles in section 4. |
@@ -377,7 +377,7 @@ Every case from this doc in one place, the source for the parser tests. The tabl
 It lives below the editor on mobile (a sticky "Settle up ↓" pill jumps there) and in the right column on desktop. It recomputes on every change.
 
 - **Totals per person**: paid, share, net (exact centavos). The trip total is at the top.
-- **Transfers**: `Lee → Jan ₱2,739`. Tap one to expand Jan's GCash number (copy button) and QR, plus "Mark paid".
+- **Transfers**: `Lee → Jan ₱2,739`. Tap one to expand Jan's GCash number (copy button), GCash QR and bank QRs (by label), plus "Mark paid".
 - **Mark paid** (the payer's personal link, or anyone logged in): a sheet with the amount (editable for partial payments) and an optional receipt screenshot. It adds `lee paid jan 2739 gcash 12/8` at the end of the notes (the date keeps repeat payments apart). The transfer moves to a "Paid ✓" list right away, marked **"waiting for Jan"**.
 - **Confirm** (Jan as a viewer, or logged in and linked to Jan): Jan's personal link, or her transfers on the trip page, shows "Lee marked ₱2,739 paid to you · receipt" → **Confirm** (shows "confirmed ✓") or **Not received** (removes the line). The admin can also remove it from the notes. Unconfirmed payments still count; this is a check, not a gate.
 - **"Show for" (picker)**: a person picker at the top (defaults to your member; on a personal link it's fixed to that member). It filters to your transfers and your share per expense ("you were in 7 of 12 expenses").
@@ -419,11 +419,11 @@ Latest numbers: oweyeah.vercel.app/s/abc123
 ```
 
 - Long trips: the expenses part is cut after ~10 lines ("+14 more at the link"). Transfers are never cut.
-- Each transfer line ends with the receiver's GCash number if added: `Lee → Jan ₱2,739 (GCash 0917…)`. QR images stay on the link.
+- Each transfer line ends with the receiver's GCash number if added: `Lee → Jan ₱2,739 (GCash 0917…)`. QR images (GCash and bank) stay on the link.
 - The text is built from the same data as the summary, at the moment it's copied, so it's a snapshot. The link is always live. Once the trip is archived, the "(trip ongoing…)" part is dropped and the summary is final.
 
 **Personal links `/m/[token]`** (no login)
-- One per member, a long random token. Opening it acts as that member: their transfers first ("You owe Jan ₱1,989"), Mark paid, set GCash (number and/or QR), confirm payments to them, the full summary, and the notes read-only (the viewer role).
+- One per member, a long random token. Opening it acts as that member: their transfers first ("You owe Jan ₱1,989"), Mark paid, set GCash (number and/or QR) and bank QRs, confirm payments to them, the full summary, and the notes read-only (the viewer role).
 - The phone remembers it after the first open, so the public `/s/` link from the GC also shows "You're Gwen" with her actions.
 - First open records `link_opened_at`, and the page asks "Add your GCash so people can pay you" (skippable).
 - **Never asks to log in.** The token in the link is the only key: reading (notes, summary) goes through a token-checked RPC like the public link's `get_trip_summary(token)`, and writes go through server routes that check the token and do only that member's actions. A personal-link page never writes to the Yjs doc directly; the server appends the "paid" line itself.
