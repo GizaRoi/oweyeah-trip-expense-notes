@@ -27,6 +27,10 @@ function useAction() {
   return { error, busy, run };
 }
 
+// File pickers: the browser's grey "Choose File" box restyled as one of our pill buttons.
+const FILE =
+  "text-sm text-muted file:mr-3 file:h-11 file:cursor-pointer file:rounded-full file:border-0 file:bg-black/5 file:px-4 file:text-base file:text-foreground";
+
 const Err = ({ error }: { error: string }) => (error ? <p className="text-sm text-warn">{error}</p> : null);
 
 /** The receiver's GCash number (copy) and QR codes. */
@@ -92,7 +96,7 @@ export function MarkPaid({ token, to, amount, onDone }: { token: string; to: str
       </label>
       <label className="flex flex-col gap-1">
         <span className="text-sm text-muted">Receipt screenshot (optional)</span>
-        <input name="receipt" type="file" accept={IMAGE_ACCEPT} className="text-sm" />
+        <input name="receipt" type="file" accept={IMAGE_ACCEPT} className={FILE} />
       </label>
       <Err error={local || error} />
       <button disabled={busy} className="h-11 rounded-full bg-accent font-medium text-white disabled:opacity-50">
@@ -179,7 +183,7 @@ export function MyDetails({ token, details }: { token: string; details: PayDetai
       {adding ? (
         <form action={add} className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm">
           <input name="label" placeholder="GCash, Maya, BPI…" maxLength={20} required aria-label="QR name" className="rounded-xl bg-black/5 px-3 py-2" />
-          <input name="file" type="file" accept={IMAGE_ACCEPT} required aria-label="QR image" className="text-sm" />
+          <input name="file" type="file" accept={IMAGE_ACCEPT} required aria-label="QR image" className={FILE} />
           <div className="flex gap-2">
             <button disabled={busy} className="h-11 flex-1 rounded-full bg-accent font-medium text-white disabled:opacity-50">
               {busy ? "Uploading…" : "Add QR"}
