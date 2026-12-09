@@ -50,6 +50,19 @@ begin
 end;
 $$;
 
+-- What the invite screen shows before login: the trip name and the admin's member name (null if not picked).
+-- Only for a code that still works; the code itself is the secret (122 random bits).
+create function public.invite_info(p_code text) returns table (trip_title text, admin_name text)
+language sql stable security definer set search_path = ''
+as $$
+  select t.title, m.name
+  from public.trip_invites i
+  join public.trips t on t.id = i.trip_id
+  left join public.trip_access a on a.trip_id = i.trip_id and a.role = 'admin'
+  left join public.members m on m.trip_id = i.trip_id and m.user_id = a.user_id
+  where i.code = p_code and i.used_at is null and i.expires_at > now();
+$$;
+
 -- Uses up the code and makes you a collaborator. Returns the trip. Someone who already has access just gets the trip back.
 create function public.accept_invite(p_code text) returns uuid
 language plpgsql security definer set search_path = ''
@@ -101,3 +114,5 @@ revoke execute on function public.can_use_trip_channel(text), public.is_trip_adm
   public.accept_invite(text), public.claim_member(uuid, uuid), public.remove_collaborator(uuid, uuid) from public, anon;
 grant execute on function public.can_use_trip_channel(text), public.is_trip_admin(uuid), public.create_invite(uuid),
   public.accept_invite(text), public.claim_member(uuid, uuid), public.remove_collaborator(uuid, uuid) to authenticated;
+revoke execute on function public.invite_info(text) from public;
+grant execute on function public.invite_info(text) to anon, authenticated; -- shown before login
