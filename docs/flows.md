@@ -426,7 +426,7 @@ Latest numbers: oweyeah.vercel.app/s/abc123
 - One per member, a long random token. Opening it acts as that member: their transfers first ("You owe Jan ₱1,989"), Mark paid, set GCash (number and/or QR), confirm payments to them, the full summary, and the notes read-only (the viewer role).
 - The phone remembers it after the first open, so the public `/s/` link from the GC also shows "You're Gwen" with her actions.
 - First open records `link_opened_at`, and the page asks "Add your GCash so people can pay you" (skippable).
-- Writes go through server routes that check the token and do only that member's actions. A personal-link page never writes to the Yjs doc directly; the server appends the "paid" line itself.
+- **Never asks to log in.** The token in the link is the only key: reading (notes, summary) goes through a token-checked RPC like the public link's `get_trip_summary(token)`, and writes go through server routes that check the token and do only that member's actions. A personal-link page never writes to the Yjs doc directly; the server appends the "paid" line itself.
 - **Reset link** (admin, per member): the old link stops working. Use it when a link leaks.
 
 **Sending links** (admin): one screen, built to be fast.
@@ -473,7 +473,7 @@ A logged-in admin or collaborator linked to a member ("Which one is you?") also 
 - **Server-side writes**: personal-link actions (Mark paid, Confirm, Not received) run in a Next.js route with the service role: load the doc, apply the change, store the update. Yjs merges it with anyone typing at the same time. Entries are derived by parsing the text with the grouping rules above. Nothing parsed is stored.
 - **Editor**: CodeMirror 6 with `y-codemirror.next` (live cursors via Yjs awareness). Chips, auto-quoting and the ghost hint are CodeMirror decorations and input handlers.
 - **Sync**: Yjs updates and awareness go over a Supabase Realtime broadcast channel per trip (a small provider, ~100 lines). The channel is private: only roles that can edit may send.
-- **Storage**: `trip_doc_updates (id, trip_id, update bytea, user_id, created_at)`. Each client saves its updates every ~1–2 s while typing. RLS: insert for admin/collaborator, read for any role. Rows are never deleted: they are the edit history. `trip_doc_snapshots (trip_id, state bytea, upto_id)` makes loading fast: any editor rewrites it when there are more than ~200 updates past it.
+- **Storage**: `trip_doc_updates (id, trip_id, update bytea, user_id, created_at)`. Each client saves its updates every ~1–2 s while typing. RLS: insert and read for admin/collaborator (logged in); viewers have no account, so they read through the personal-link RPC instead. Rows are never deleted: they are the edit history. `trip_doc_snapshots (trip_id, state bytea, upto_id)` makes loading fast: any editor rewrites it when there are more than ~200 updates past it.
 - **Offline**: `y-indexeddb` keeps the doc on the phone. Edits made offline merge on reconnect, with no conflicts to resolve.
 - **Public link**: `get_trip_summary(token)` returns snapshot + later updates + members. The browser rebuilds the doc and computes the summary, the same code as the editor.
 - **Replaces** the `entries` and `entry_revisions` tables from the original plan. `trips`, `members` and `trip_access` stay as they are.
