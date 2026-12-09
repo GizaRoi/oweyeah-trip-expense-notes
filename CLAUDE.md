@@ -6,8 +6,9 @@ Trip expense splitter: log expenses like a notes app, get the fewest transfers t
 - Money is integer centavos. Balances are rounded to whole pesos so they still add up to zero (largest remainder: some round up, some down); under ₱1 counts as settled.
 - The notepad is one Yjs doc per trip (Y.Text, synced over Supabase Realtime, updates stored in `trip_doc_updates`); entries are parsed from the text, never stored. See docs/flows.md. `lib/settle.ts` (split → balances → round → settle) is pure and unit-tested.
 - Branches: see docs/branches.md. Never commit straight to `main` or `dev`.
-- Never commit `.env.local`, the Supabase service role key, or LLM API keys.
+- Never commit `.env.local`, the Supabase service role key, or LLM API keys. The service role key (`SUPABASE_SERVICE_ROLE_KEY`, server only, `lib/supabase/admin.ts`) bypasses RLS: use it only after checking who may act (personal-link token, or RLS access to the trip).
 - Never show raw error messages in the app: they name tables, functions and columns. Pass Supabase errors through `errorText()` (`lib/errors.ts`): only messages our SQL raises on purpose (`raise exception`, code P0001) are shown; everything else is a generic line ("No connection" vs "Something went wrong"). Write `raise exception` messages for people.
+- Uploads are JPEG or PNG only: every file goes through `checkImage()` (`lib/image.ts`) on the server (last extension `.jpg`/`.jpeg`/`.png`, real file content matching it, 4 MB), is stored under our own name and served by signed URL. Never trust the file name or the browser's MIME type.
 
 ---
 

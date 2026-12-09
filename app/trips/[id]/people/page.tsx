@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { CancelInvite, InviteLink, Remove, PickMeHere } from "./actions";
+import { Links } from "./links";
 
 // Who can open the trip. The admin invites and removes collaborators; anyone not linked yet can pick who they are.
 export default function People(props: PageProps<"/trips/[id]/people">) {
@@ -35,6 +36,8 @@ async function PeopleView({ params }: { params: PageProps<"/trips/[id]/people">[
   const people = [...trip.trip_access].sort((a, b) => (a.role === "admin" ? -1 : b.role === "admin" ? 1 : 0));
   type Pending = { code: string; member_name: string | null; expires_at: string };
   const pending: Pending[] = admin ? ((await supabase.rpc("pending_invites", { p_trip: id })).data ?? []) : [];
+  type MemberLink = { member_id: string; name: string; token: string; opened_at: string | null };
+  const links: MemberLink[] = admin ? ((await supabase.rpc("member_links_admin", { p_trip: id })).data ?? []) : [];
   // Manila time: the server runs in UTC, which can be a day off for people in the PH.
   const until = (at: string) => new Date(at).toLocaleDateString("en-PH", { month: "short", day: "numeric", timeZone: "Asia/Manila" });
 
@@ -50,6 +53,8 @@ async function PeopleView({ params }: { params: PageProps<"/trips/[id]/people">[
       <main className="flex flex-col gap-8 px-4 pt-6 pb-28">
         {!nameOf(uid ?? "") && open.length > 0 && <PickMeHere tripId={id} members={open} />}
 
+        {links.length > 0 && <Links title={trip.title} links={links} />}
+
         <section className="flex flex-col gap-2">
           <h2 className="text-sm text-muted">Can edit the notes</h2>
           <ul className="flex flex-col">
@@ -64,7 +69,7 @@ async function PeopleView({ params }: { params: PageProps<"/trips/[id]/people">[
               </li>
             ))}
           </ul>
-          <p className="text-sm text-muted">Everyone else sees the trip through their personal link (coming soon).</p>
+          <p className="text-sm text-muted">Everyone else sees the trip through their personal link.</p>
         </section>
 
         {pending.length > 0 && (
