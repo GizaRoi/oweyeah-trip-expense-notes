@@ -47,7 +47,7 @@ The core of the app, as pure functions with tests. Everything later builds on th
 **Done when:** two phones edit the same entry at once without losing text.
 
 ## Phase 5: Personal links and settling up (Flows 3 and 4)
-- `members.link_token`, `link_opened_at`, GCash number and QR, bank QRs with a label (QR only, no account numbers); images in a private Storage bucket, signed URLs.
+- `members.link_token`, `link_opened_at`, GCash number and QR, bank QRs with a label (QR only, no account numbers); images in a private Storage bucket, signed URLs. Uploads: .jpg/.jpeg/.png only, content checked on the server (`checkImage()`), 5 MB, our own file names, location data stripped.
 - `/m/[token]` (the viewer role): your transfers first, set GCash, the full summary and the notes read-only; the phone remembers you.
 - Mark paid (with an optional receipt) → the server appends `lee paid jan 2739 gcash 12/8`; Confirm or Not received.
 - Sending links: status list, "Send to Gwen" in the share sheet, Show QR, the "not opened" banner, Reset link.

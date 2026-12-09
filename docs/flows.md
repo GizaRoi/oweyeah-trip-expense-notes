@@ -477,6 +477,7 @@ A logged-in admin or collaborator linked to a member ("Which one is you?") also 
 - **Offline**: `y-indexeddb` keeps the doc on the phone. Edits made offline merge on reconnect, with no conflicts to resolve.
 - **Public link**: `get_trip_summary(token)` returns snapshot + later updates + members. The browser rebuilds the doc and computes the summary, the same code as the editor.
 - **Replaces** the `entries` and `entry_revisions` tables from the original plan. `trips`, `members` and `trip_access` stay as they are.
+- **Uploads** (GCash and bank QRs, receipts): JPEG or PNG only, up to 5 MB, checked by `checkImage()` (`lib/image.ts`). The name's last extension must be `.jpg`, `.jpeg` or `.png` (so `qr.jpeg.blabla` fails), the first bytes must really be that format, and the two must agree. The phone checks first for quick feedback; the server checks again, and only that check counts. The private bucket also allows only `image/jpeg` and `image/png` up to 5 MB. Files are stored under our own name (`<member id>/<random>.jpg`), never the sender's, and shown through short-lived signed URLs. The phone re-encodes photos before upload so location data (EXIF) isn't kept.
 - **Free tier**: broadcasts are batched (~100 ms) to stay within Supabase Realtime's free message quota. A free Supabase project pauses after about a week with no activity, and trips come in bursts, so a scheduled ping keeps it awake (roadmap Phase 9).
 
 ## Later (not v1)
