@@ -162,7 +162,7 @@ export default function NewTrip() {
           type="button"
           onClick={create}
           disabled={saving}
-          className="h-12 w-full rounded-full bg-foreground font-medium text-background disabled:opacity-50"
+          className="mx-auto block h-12 w-full max-w-md rounded-full bg-foreground font-medium text-background disabled:opacity-50"
         >
           {saving ? "Creating…" : "Create trip"}
         </button>

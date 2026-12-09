@@ -45,7 +45,7 @@ export function InviteLink({ tripId, members }: { tripId: string; members: Open 
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="mx-auto flex w-full max-w-md flex-col gap-2">
       {made && (
         <div className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm">
           <p className="text-sm text-muted">Send this link. It works once, for 7 days.</p>

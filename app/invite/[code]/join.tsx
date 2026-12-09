@@ -22,7 +22,7 @@ export function Join({ code }: { code: string }) {
   return (
     <>
       <h1 className="text-xl font-semibold">{error}</h1>
-      <Link href="/trips" className="pill mx-auto grid h-12 w-full max-w-sm place-items-center">
+      <Link href="/trips" className="pill mx-auto grid h-12 w-full max-w-md place-items-center">
         Go to my trips
       </Link>
     </>

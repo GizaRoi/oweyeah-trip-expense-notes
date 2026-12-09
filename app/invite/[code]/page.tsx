@@ -31,7 +31,7 @@ async function InviteView({ params }: { params: PageProps<"/invite/[code]">["par
       <>
         <h1 className="text-xl font-semibold">This invite link expired or was already used</h1>
         <p className="text-muted">Ask whoever sent it for a new one.</p>
-        <Link href="/" className="pill mx-auto grid h-12 w-full max-w-sm place-items-center">
+        <Link href="/" className="pill mx-auto grid h-12 w-full max-w-md place-items-center">
           Go to OweYeah
         </Link>
       </>
@@ -46,7 +46,7 @@ async function InviteView({ params }: { params: PageProps<"/invite/[code]">["par
         <h1 className="text-2xl font-semibold break-words">{info.trip_title}</h1>
       </div>
       <p className="text-muted">Log in so the others know the edits are yours.</p>
-      <div className="mx-auto w-full max-w-sm">
+      <div className="mx-auto w-full max-w-md">
         <SignInButton next={`/invite/${code}`} />
       </div>
     </>
