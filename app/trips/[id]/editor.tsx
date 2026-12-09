@@ -5,6 +5,7 @@ import { EditorState, StateField } from "@codemirror/state";
 import { Decoration, EditorView, WidgetType, keymap, placeholder, type DecorationSet } from "@codemirror/view";
 import { useEffect, useRef, type RefObject } from "react";
 import { yCollab, yUndoManagerKeymap } from "y-codemirror.next";
+import type { Awareness } from "y-protocols/awareness";
 import type * as Y from "yjs";
 import { chip } from "@/lib/chip";
 import { comments, paidTypo, parseNotes, type Member } from "@/lib/parse";
@@ -102,7 +103,9 @@ const typingHelp = (members: Member[]) =>
     return false;
   });
 
-export function Editor({ text, members, viewRef }: { text: Y.Text; members: Member[]; viewRef: RefObject<EditorView | null> }) {
+type Props = { text: Y.Text; awareness: Awareness; members: Member[]; viewRef: RefObject<EditorView | null> };
+
+export function Editor({ text, awareness, members, viewRef }: Props) {
   const parent = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -117,7 +120,7 @@ export function Editor({ text, members, viewRef }: { text: Y.Text; members: Memb
         doc: text.toString(),
         extensions: [
           keymap.of([...yUndoManagerKeymap, ...defaultKeymap]),
-          yCollab(text, null),
+          yCollab(text, awareness), // also draws the others' cursors with their names
           EditorView.lineWrapping,
           EditorView.contentAttributes.of({ "aria-label": "Notes", autocapitalize: "none", autocorrect: "off", spellcheck: "false" }),
           placeholder("roi paid grab 600"),
@@ -131,7 +134,7 @@ export function Editor({ text, members, viewRef }: { text: Y.Text; members: Memb
       viewRef.current = null;
       v.destroy();
     };
-  }, [text, members, viewRef]);
+  }, [text, awareness, members, viewRef]);
 
   return <div ref={parent} className="h-full" />;
 }

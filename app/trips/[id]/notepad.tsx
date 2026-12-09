@@ -1,19 +1,27 @@
 "use client";
 // The trip's notes (one Yjs doc) and the summary computed from them.
 // Saving: edits queue up and go to trip_doc_updates every ~1.5 s; the doc also lives in IndexedDB, so it works offline.
+// Live: edits and cursors also go to everyone else on the trip right away (live.ts); each device saves only its own.
 import type { EditorView } from "@codemirror/view";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { IndexeddbPersistence } from "y-indexeddb";
+import { Awareness } from "y-protocols/awareness";
 import * as Y from "yjs";
 import { fromBytea, toBytea, unsaved } from "@/lib/doc";
 import { parseNotes, type Member } from "@/lib/parse";
 import { createClient } from "@/lib/supabase/client";
 import { Editor } from "./editor";
+import { goLive } from "./live";
 import { Summary } from "./summary";
 
-export function Notepad({ tripId, title, members, me }: { tripId: string; title: string; members: Member[]; me: string | null }) {
+const COLORS = ["#16a34a", "#2563eb", "#db2777", "#d97706", "#7c3aed", "#0891b2"];
+
+type Props = { tripId: string; title: string; members: Member[]; me: string | null };
+
+export function Notepad({ tripId, title, members, me }: Props) {
   const [doc] = useState(() => new Y.Doc());
+  const [awareness] = useState(() => new Awareness(doc));
   const ytext = doc.getText("notes");
   const [text, setText] = useState("");
   const [problem, setProblem] = useState<"offline" | "error" | null>(null);
@@ -25,10 +33,12 @@ export function Notepad({ tripId, title, members, me }: { tripId: string; title:
     const supabase = createClient();
     const idb = new IndexeddbPersistence(`oweyeah-trip-${tripId}`, doc);
     const queue: Uint8Array[] = [];
-    const queueLocal = (u: Uint8Array, origin: unknown) => origin !== "server" && origin !== idb && queue.push(u);
+    // Not "remote": whoever typed it saves it. Not "server" or idb: already saved, or covered by the unsaved() diff below.
+    const queueLocal = (u: Uint8Array, origin: unknown) => !["server", "remote", idb].includes(origin as never) && queue.push(u);
     doc.on("update", queueLocal);
     let loaded = false;
     let busy = false;
+    let lastId = 0;
 
     async function load() {
       await idb.whenSynced;
@@ -44,6 +54,7 @@ export function Notepad({ tripId, title, members, me }: { tripId: string; title:
       const parts = [...(snap.data ? [snap.data.state] : []), ...rows.data.map((r) => r.update)].map(fromBytea);
       const server = Y.mergeUpdates([Y.encodeStateAsUpdate(new Y.Doc()), ...parts]);
       Y.applyUpdate(doc, server, "server");
+      lastId = rows.data.at(-1)?.id ?? snap.data?.upto_id ?? 0;
       const diff = unsaved(doc, server); // edits made offline on an earlier visit
       if (diff) queue.unshift(diff);
       loaded = true;
@@ -53,6 +64,19 @@ export function Notepad({ tripId, title, members, me }: { tripId: string; title:
           .from("trip_doc_snapshots")
           .upsert({ trip_id: tripId, state: toBytea(server), upto_id: rows.data.at(-1)!.id });
     }
+
+    // After a reconnect: what others saved while this device wasn't listening.
+    async function catchUp() {
+      if (!loaded) return;
+      const rows = await supabase.from("trip_doc_updates").select("id, update").eq("trip_id", tripId).gt("id", lastId).order("id");
+      if (rows.error) throw rows;
+      if (!rows.data.length) return;
+      Y.applyUpdate(doc, Y.mergeUpdates(rows.data.map((r) => fromBytea(r.update))), "server");
+      lastId = rows.data.at(-1)!.id;
+    }
+
+    awareness.setLocalStateField("user", { name: me ?? "Someone", color: COLORS[doc.clientID % COLORS.length] });
+    const leave = goLive(supabase, tripId, doc, awareness, catchUp, ["server", idb]);
 
     async function tick() {
       if (busy) return;
@@ -86,11 +110,12 @@ export function Notepad({ tripId, title, members, me }: { tripId: string; title:
     return () => {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", onHide);
+      leave();
       doc.off("update", queueLocal);
       ytext.unobserve(show);
       idb.destroy();
     };
-  }, [doc, ytext, tripId]);
+  }, [doc, ytext, awareness, tripId, me]);
 
   const entries = useMemo(() => parseNotes(text, members), [text, members]);
   const names = useMemo(() => members.map((m) => m.name), [members]);
@@ -118,10 +143,13 @@ export function Notepad({ tripId, title, members, me }: { tripId: string; title:
             {problem === "offline" ? "Offline, saved on this phone" : "Couldn't save yet, kept on this phone"}
           </span>
         )}
+        <Link href={`/trips/${tripId}/people`} className="pill grid h-11 shrink-0 place-items-center px-4 text-sm">
+          People
+        </Link>
       </header>
       <main className="flex flex-col gap-8 px-4 pt-4 pb-24 md:grid md:min-h-0 md:flex-1 md:grid-cols-2 md:grid-rows-[minmax(0,1fr)] md:gap-8 md:pb-6">
         <div className="overflow-hidden rounded-2xl bg-white shadow-sm md:min-h-0">
-          <Editor text={ytext} members={members} viewRef={view} />
+          <Editor text={ytext} awareness={awareness} members={members} viewRef={view} />
         </div>
         <Summary entries={entries} members={names} me={me} onFix={goToLine} />
       </main>
