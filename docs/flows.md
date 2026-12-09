@@ -9,7 +9,7 @@ Mobile-first: phones during the trip, one column, thumb-reachable actions at the
 | GCash | Optional per member: number and/or QR image. Set by the member from their personal link (or by the admin). Shown everywhere a transfer is shown: the trip, personal links, the public `/s/` link and the Share to GC text. People in the PH share these openly to get paid. |
 | Currency | PHP only. |
 | Uneven splits | Grammar below: `xN`, `%`, fraction words, `n/d` fractions, exact amounts, `except`. |
-| Access | Logged in (Google): admin and collaborators, who write the notes. Everyone else uses a **personal link** per member, no login: see their transfers, mark paid with a receipt, set their GCash, confirm payments to them. No viewer role. |
+| Access | Three roles, each able to do everything below it: **admin** > **collaborator** (logged in, write the notes) > **viewer** (any member, through their **personal link**, no login: read the notes and summary, mark paid with a receipt, confirm payments to them, set their GCash). See Roles in section 4. |
 | Edit history | Stored only: every `trip_doc_updates` row keeps who and when. No "edited by X" per entry in v1 (see Still open). |
 
 Schema additions: `members.link_token text unique` (personal link, regenerable), `members.link_opened_at timestamptz`, `members.gcash_number text`, `members.gcash_qr_path text`, `members.gcash_updated_at timestamptz` (private Supabase Storage bucket). Trip roles get signed URLs; the public link's `get_trip_summary(token)` returns short-lived signed URLs too, since it has no login.
@@ -379,7 +379,7 @@ It lives below the editor on mobile (a sticky "Settle up ↓" pill jumps there) 
 - **Totals per person**: paid, share, net (exact centavos). The trip total is at the top.
 - **Transfers**: `Lee → Jan ₱2,739`. Tap one to expand Jan's GCash number (copy button) and QR, plus "Mark paid".
 - **Mark paid** (the payer's personal link, or anyone logged in): a sheet with the amount (editable for partial payments) and an optional receipt screenshot. It adds `lee paid jan 2739 gcash 12/8` at the end of the notes (the date keeps repeat payments apart). The transfer moves to a "Paid ✓" list right away, marked **"waiting for Jan"**.
-- **Confirm**: Jan's personal link shows "Lee marked ₱2,739 paid to you · receipt" → **Confirm** (shows "confirmed ✓") or **Not received** (removes the line). The admin can also remove it from the notes. Unconfirmed payments still count; this is a check, not a gate.
+- **Confirm** (Jan as a viewer, or logged in and linked to Jan): Jan's personal link, or her transfers on the trip page, shows "Lee marked ₱2,739 paid to you · receipt" → **Confirm** (shows "confirmed ✓") or **Not received** (removes the line). The admin can also remove it from the notes. Unconfirmed payments still count; this is a check, not a gate.
 - **"Show for" (picker)**: a person picker at the top (defaults to your member; on a personal link it's fixed to that member). It filters to your transfers and your share per expense ("you were in 7 of 12 expenses").
 - **All settled** state: "Everyone's even 🎉" plus an Archive button (admin).
 - **Any `?` lines**: a banner says "2 lines not counted. Fix them" and links to the first one. The totals still show, but they're marked incomplete.
@@ -423,7 +423,7 @@ Latest numbers: oweyeah.vercel.app/s/abc123
 - The text is built from the same data as the summary, at the moment it's copied, so it's a snapshot. The link is always live. Once the trip is archived, the "(trip ongoing…)" part is dropped and the summary is final.
 
 **Personal links `/m/[token]`** (no login)
-- One per member, a long random token. Opening it acts as that member: their transfers first ("You owe Jan ₱1,989"), Mark paid, set GCash (number and/or QR), confirm payments to them, and the full summary. No notepad editing.
+- One per member, a long random token. Opening it acts as that member: their transfers first ("You owe Jan ₱1,989"), Mark paid, set GCash (number and/or QR), confirm payments to them, the full summary, and the notes read-only (the viewer role).
 - The phone remembers it after the first open, so the public `/s/` link from the GC also shows "You're Gwen" with her actions.
 - First open records `link_opened_at`, and the page asks "Add your GCash so people can pay you" (skippable).
 - Writes go through server routes that check the token and do only that member's actions. A personal-link page never writes to the Yjs doc directly; the server appends the "paid" line itself.
@@ -445,7 +445,15 @@ Latest numbers: oweyeah.vercel.app/s/abc123
 - **Merge**: renaming `leeann` to an existing `lee` asks "Merge Leeann into Lee? Their entries become Lee's." Then the same text rewrite, `leeann` (and its aliases) become aliases of `lee`, and `leeann` is deleted, along with its personal link (Lee's link keeps working). Blocked if both are linked to different collaborator accounts.
 - **Remove**: blocked while entries include them, counting `split all` entries too, not just ones that name them ("Shawn is in 15 expenses").
 
-**Roles**: admin and collaborator only. A list of logged-in people; the admin can remove a collaborator. Exactly one admin in v1; "Transfer ownership" is an explicit action.
+**Roles**: a hierarchy. Each role can do everything the roles below it can.
+
+| Role | Who | Adds |
+|---|---|---|
+| Viewer | Any member, through their personal link (no login) | Read the notes (read-only) and the whole summary · Mark paid · Confirm or Not received for payments to them · set their GCash · Share to GC |
+| Collaborator | Logged in, invited by the admin | Edit the notes · add members |
+| Admin | Whoever created the trip; one per trip | Rename, merge or remove members · invite and remove collaborators · reset personal links · public link · archive, delete, Transfer ownership |
+
+A logged-in admin or collaborator linked to a member ("Which one is you?") also gets that member's viewer actions on the trip page: their transfers first, Mark paid, and Confirm for payments to them. The settings page lists the logged-in people; the admin can remove a collaborator.
 
 **Edge cases:** invite opened by someone who already has access → just redirect · collaborator invite links expire after 7 days or once used, whichever comes first; an expired or used code → a clear error page · removing a member who has lines → block with "Used in 4 lines"; allow rename instead.
 
