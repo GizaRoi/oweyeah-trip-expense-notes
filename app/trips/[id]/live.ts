@@ -84,7 +84,20 @@ export function goLive(
     .on("broadcast", { event: "sv" }, (m: Msg) => {
       const sv = read(m);
       if (sv) sendMissing(sv); // e.g. edits I made offline on an earlier visit
+    })
+    .on("broadcast", { event: "bye" }, (m: { payload?: { id?: unknown } }) => {
+      const id = m.payload?.id;
+      if (Number.isInteger(id) && id !== doc.clientID) removeAwarenessStates(awareness, [id as number], "remote");
     });
+
+  const sendMyCursor = () => ready && send("cursor", encodeAwarenessUpdate(awareness, [doc.clientID]));
+  // Phones don't say goodbye on reload or when the app goes to the background, so others would keep a stale cursor
+  // for ~30 s (and a new one after a reload): hide it when the page is hidden, show it again when it's back.
+  const onVisibility = () =>
+    document.visibilityState === "hidden"
+      ? ready && channel.send({ type: "broadcast", event: "bye", payload: { id: doc.clientID } })
+      : sendMyCursor();
+  document.addEventListener("visibilitychange", onVisibility);
 
   supabase.realtime.setAuth().then(() =>
     channel.subscribe(async (status) => {
@@ -92,11 +105,13 @@ export function goLive(
       if (!ready) return;
       await catchUp().catch(() => {}); // offline or not loaded yet: the save loop loads everything anyway
       send("hello", Y.encodeStateVector(doc));
+      sendMyCursor(); // others may have dropped it while this phone was away
       flush(); // edits made while disconnected
     }),
   );
 
   return () => {
+    document.removeEventListener("visibilitychange", onVisibility);
     removeAwarenessStates(awareness, [doc.clientID], "local");
     flush();
     if (timer) clearTimeout(timer);
