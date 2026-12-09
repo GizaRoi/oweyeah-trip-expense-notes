@@ -2,7 +2,7 @@
 // The notepad: CodeMirror bound to the trip's Y.Text. Comments are grey; each entry gets a chip with how it was read.
 import { defaultKeymap } from "@codemirror/commands";
 import { EditorState, StateField } from "@codemirror/state";
-import { Decoration, EditorView, WidgetType, keymap, placeholder, type DecorationSet } from "@codemirror/view";
+import { Decoration, EditorView, ViewPlugin, WidgetType, keymap, placeholder, type DecorationSet } from "@codemirror/view";
 import { useEffect, useRef, type RefObject } from "react";
 import { yCollab, yUndoManagerKeymap } from "y-codemirror.next";
 import type { Awareness } from "y-protocols/awareness";
@@ -103,6 +103,41 @@ const typingHelp = (members: Member[]) =>
     return false;
   });
 
+// Other people's name tags sit above their cursor, inside the scrolling box, so near an edge they'd be cut off.
+// After every change or scroll: slide each tag sideways to fit, and put it under the cursor if there's no room above.
+const keepTagsInside = ViewPlugin.fromClass(
+  class {
+    constructor(readonly view: EditorView) {
+      this.fit();
+    }
+    update() {
+      this.fit();
+    }
+    fit() {
+      const view = this.view;
+      view.requestMeasure({
+        read: () => {
+          const box = view.scrollDOM.getBoundingClientRect();
+          return [...view.contentDOM.querySelectorAll<HTMLElement>(".cm-ySelectionInfo")].map((tag) => {
+            const caret = tag.parentElement!.getBoundingClientRect();
+            const left = caret.left - 2; // the tag starts at the caret line
+            const pad = 4;
+            const dx = Math.max(box.left + pad - left, Math.min(0, box.right - pad - (left + tag.offsetWidth)));
+            return { tag, dx, below: caret.top - tag.offsetHeight < box.top };
+          });
+        },
+        write: (tags) => {
+          for (const { tag, dx, below } of tags) {
+            tag.style.transform = dx ? `translateX(${dx}px)` : "";
+            tag.classList.toggle("cm-ySelectionInfo-below", below);
+          }
+        },
+      });
+    }
+  },
+  { eventHandlers: { scroll() { this.fit(); } } },
+);
+
 type Props = { text: Y.Text; awareness: Awareness; members: Member[]; viewRef: RefObject<EditorView | null> };
 
 export function Editor({ text, awareness, members, viewRef }: Props) {
@@ -126,6 +161,7 @@ export function Editor({ text, awareness, members, viewRef }: Props) {
           placeholder("roi paid grab 600"),
           field,
           typingHelp(members),
+          keepTagsInside,
         ],
       }),
     });

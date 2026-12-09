@@ -37,7 +37,7 @@ The core of the app, as pure functions with tests. Everything later builds on th
 
 **Done when:** one person can log a whole trip on their phone, offline included, and get the transfers.
 
-## Phase 4: Real-time collaboration (Flows 2 and 4)
+## Phase 4: Real-time collaboration (Flows 2 and 4) ✅
 - Yjs provider over a private Supabase Realtime broadcast channel, batched about every 100ms.
 - Live cursors with names (awareness).
 - Collaborator invites `/invite/[code]` (single use, 7 days, for one member picked by the admin), roles, removing a collaborator.
