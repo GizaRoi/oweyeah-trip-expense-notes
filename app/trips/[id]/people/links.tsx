@@ -12,7 +12,8 @@ type Link = { member_id: string; name: string; token: string; opened_at: string 
 const sentKey = (l: Link) => `oweyeah-sent-${l.member_id}`;
 const url = (l: Link) => `${location.origin}/m/${l.token}`;
 
-export function Links({ title, links }: { title: string; links: Link[] }) {
+/** loggedIn: member ids linked to an account (you, collaborators). They use the app itself, so no link to send. */
+export function Links({ title, links, loggedIn }: { title: string; links: Link[]; loggedIn: string[] }) {
   const router = useRouter();
   const [sent, setSent] = useState<Record<string, boolean>>({});
   const [qr, setQr] = useState<number | null>(null);
@@ -41,7 +42,7 @@ export function Links({ title, links }: { title: string; links: Link[] }) {
     router.refresh();
   }
 
-  const next = links.find((l) => !l.opened_at && !sent[l.member_id]);
+  const next = links.find((l) => !l.opened_at && !sent[l.member_id] && !loggedIn.includes(l.member_id));
   return (
     <section id="links" className="flex flex-col gap-2">
       <h2 className="text-sm text-muted">Personal links (no login needed)</h2>
@@ -52,7 +53,7 @@ export function Links({ title, links }: { title: string; links: Link[] }) {
               {l.name}
               <span className={l.opened_at ? "text-accent" : "text-muted"}>
                 {" · "}
-                {l.opened_at ? "Opened ✓" : sent[l.member_id] ? "Sent" : "Not sent"}
+                {l.opened_at ? "Opened ✓" : loggedIn.includes(l.member_id) ? "Uses the app" : sent[l.member_id] ? "Sent" : "Not sent"}
               </span>
             </span>
             <button

@@ -35,7 +35,9 @@ async function TripView({ params }: { params: PageProps<"/trips/[id]">["params"]
   const service = createAdminClient();
   const pay = service ? await settleData(service, id, trip.members as PayMember[]) : null;
   const unopened = admin
-    ? ((await supabase.rpc("member_links_admin", { p_trip: id })).data as { opened_at: string | null }[] | null)?.filter((l) => !l.opened_at).length ?? 0
+    ? ((await supabase.rpc("member_links_admin", { p_trip: id })).data as { member_id: string; opened_at: string | null }[] | null)?.filter(
+        (l) => !l.opened_at && !trip.members.some((m) => m.id === l.member_id && m.user_id), // logged-in members need no link
+      ).length ?? 0
     : 0;
   return (
     <Notepad
