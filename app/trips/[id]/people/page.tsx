@@ -53,7 +53,9 @@ async function PeopleView({ params }: { params: PageProps<"/trips/[id]/people">[
       <main className="flex flex-col gap-8 px-4 pt-6 pb-28">
         {!nameOf(uid ?? "") && open.length > 0 && <PickMeHere tripId={id} members={open} />}
 
-        {links.length > 0 && <Links title={trip.title} links={links} />}
+        {links.length > 0 && (
+          <Links title={trip.title} links={links} loggedIn={trip.members.filter((m) => m.user_id).map((m) => m.id)} />
+        )}
 
         <section className="flex flex-col gap-2">
           <h2 className="text-sm text-muted">Can edit the notes</h2>
