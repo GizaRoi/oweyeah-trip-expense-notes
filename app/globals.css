@@ -32,10 +32,11 @@ body {
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.06);
 }
 
-/* Text fields: a soft green ring instead of the browser's thick black outline (still visible, for keyboard users). */
+/* Text fields: a soft green ring instead of the browser's thick black outline (still visible, for keyboard users).
+   Drawn inside the field: scrolling columns (the summary on desktop) cut off anything outside it. */
 :is(input, select, textarea):focus-visible {
   outline: 2px solid rgb(22 163 74 / 0.45);
-  outline-offset: 0;
+  outline-offset: -2px;
 }
 
 /* Notepad (CodeMirror, app/trips/[id]/editor.tsx). */
