@@ -41,7 +41,7 @@ The core of the app, as pure functions with tests. Everything later builds on th
 - Yjs provider over a private Supabase Realtime broadcast channel, batched about every 100ms.
 - Live cursors with names (awareness).
 - Collaborator invites `/invite/[code]` (single use, 7 days, for one member picked by the admin), roles, removing a collaborator.
-- People page (`/trips/[id]/people`): who can edit, the admin's Invite and Remove, "Which one is you?" for anyone not linked yet.
+- People page (`/trips/[id]/people`): who can edit, the admin's Invite and Remove, invites not used yet (with Cancel), "Which one is you?" for anyone not linked yet.
 - Setup: run the migration, and turn off Realtime → Settings → "Allow public access" (public channels skip the policies).
 
 **Done when:** two phones edit the same entry at once without losing text.

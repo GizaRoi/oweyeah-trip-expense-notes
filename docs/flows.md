@@ -455,7 +455,7 @@ Latest numbers: oweyeah.vercel.app/s/abc123
 
 A logged-in admin or collaborator linked to a member ("Which one is you?") also gets that member's viewer actions on the trip page: their transfers first, Mark paid, and Confirm for payments to them. The settings page lists the logged-in people; the admin can remove a collaborator.
 
-**Edge cases:** invite opened by someone who already has access → just redirect · collaborator invite links expire after 7 days or once used, whichever comes first; an expired or used code → a clear error page · removing a member who has lines → block with "Used in 4 lines"; allow rename instead.
+**Edge cases:** invite opened by someone who already has access → just redirect · collaborator invite links expire after 7 days or once used, whichever comes first, and the admin can cancel one from the People page ("Invited, not joined yet"); an expired or used code → a clear error page · removing a member who has lines → block with "Used in 4 lines"; allow rename instead.
 
 ## 5. Trip list, archive, delete
 

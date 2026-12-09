@@ -7,11 +7,16 @@ import { PickMe } from "../pick-me";
 
 type Open = { id: string; name: string }[];
 
-/** Asks who it's for, makes a single-use link (7 days) for them, and opens the share sheet (or copies it). */
+/**
+ * Asks who it's for and makes a single-use link (7 days). Sharing is a second tap: iPhones only open the share sheet
+ * straight from a tap, not after waiting on the server.
+ */
 export function InviteLink({ tripId, members }: { tripId: string; members: Open }) {
+  const router = useRouter();
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [picking, setPicking] = useState(false);
+  const [made, setMade] = useState<{ url: string; text: string } | null>(null);
 
   async function invite(member: { id: string; name: string } | null) {
     setBusy(true);
@@ -19,23 +24,44 @@ export function InviteLink({ tripId, members }: { tripId: string; members: Open 
     setBusy(false);
     setPicking(false);
     if (res.error) return setMsg(errorText(res));
-    const url = `${location.origin}/invite/${res.data}`;
-    const text = member ? `${member.name}, join our trip notes on OweYeah` : "Join our trip notes on OweYeah";
+    router.refresh(); // shows it under "Invited, not joined yet"
+    setMade({
+      url: `${location.origin}/invite/${res.data}`,
+      text: member ? `${member.name}, join our trip notes on OweYeah` : "Join our trip notes on OweYeah",
+    });
+  }
+
+  async function share() {
+    if (!made) return;
     try {
-      if (navigator.share) await navigator.share({ text, url });
+      if (navigator.share) await navigator.share(made);
       else {
-        await navigator.clipboard.writeText(url);
-        setMsg("Link copied. It works once, for 7 days.");
+        await navigator.clipboard.writeText(made.url);
+        setMsg("Link copied.");
       }
     } catch {
-      setMsg(url); // share closed or clipboard blocked: show it to copy by hand
+      setMsg("Couldn't open sharing. Copy the link above."); // closed or blocked; the link stays on screen
     }
   }
 
   return (
     <div className="flex flex-col gap-2">
+      {made && (
+        <div className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm">
+          <p className="text-sm text-muted">Send this link. It works once, for 7 days.</p>
+          <p className="text-sm break-all select-all">{made.url}</p>
+          <div className="flex gap-2">
+            <button type="button" onClick={share} className="h-11 flex-1 rounded-full bg-accent font-medium text-white">
+              Share link
+            </button>
+            <button type="button" onClick={() => setMade(null)} className="pill h-11 px-4">
+              Done
+            </button>
+          </div>
+        </div>
+      )}
       {msg && (
-        <p role="status" className="text-center text-sm break-all text-muted select-all">
+        <p role="status" className="text-center text-sm text-muted">
           {msg}
         </p>
       )}
@@ -58,6 +84,7 @@ export function InviteLink({ tripId, members }: { tripId: string; members: Open 
         type="button"
         onClick={() => {
           setMsg("");
+          setMade(null);
           setPicking(!picking);
         }}
         disabled={busy}
@@ -86,6 +113,27 @@ export function Remove({ tripId, user, name }: { tripId: string; user: string; n
       {error && <span className="text-sm text-warn">{error}</span>}
       <button type="button" onClick={remove} className="pill h-11 px-4 text-sm">
         Remove
+      </button>
+    </>
+  );
+}
+
+export function CancelInvite({ code, name }: { code: string; name: string }) {
+  const router = useRouter();
+  const [error, setError] = useState("");
+
+  async function cancel() {
+    if (!confirm(`Cancel the invite for ${name}? The link stops working.`)) return;
+    const res = await createClient().rpc("cancel_invite", { p_code: code });
+    if (res.error) return setError(errorText(res));
+    router.refresh();
+  }
+
+  return (
+    <>
+      {error && <span className="text-sm text-warn">{error}</span>}
+      <button type="button" onClick={cancel} className="pill h-11 px-4 text-sm">
+        Cancel
       </button>
     </>
   );

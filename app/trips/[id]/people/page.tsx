@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
-import { InviteLink, Remove, PickMeHere } from "./actions";
+import { CancelInvite, InviteLink, Remove, PickMeHere } from "./actions";
 
 // Who can open the trip. The admin invites and removes collaborators; anyone not linked yet can pick who they are.
 export default function People(props: PageProps<"/trips/[id]/people">) {
@@ -33,6 +33,10 @@ async function PeopleView({ params }: { params: PageProps<"/trips/[id]/people">[
   const open = trip.members.filter((m) => !m.user_id);
   // Admin first.
   const people = [...trip.trip_access].sort((a, b) => (a.role === "admin" ? -1 : b.role === "admin" ? 1 : 0));
+  type Pending = { code: string; member_name: string | null; expires_at: string };
+  const pending: Pending[] = admin ? ((await supabase.rpc("pending_invites", { p_trip: id })).data ?? []) : [];
+  // Manila time: the server runs in UTC, which can be a day off for people in the PH.
+  const until = (at: string) => new Date(at).toLocaleDateString("en-PH", { month: "short", day: "numeric", timeZone: "Asia/Manila" });
 
   return (
     <div className="frame flex flex-1 flex-col">
@@ -62,6 +66,23 @@ async function PeopleView({ params }: { params: PageProps<"/trips/[id]/people">[
           </ul>
           <p className="text-sm text-muted">Everyone else sees the trip through their personal link (coming soon).</p>
         </section>
+
+        {pending.length > 0 && (
+          <section className="flex flex-col gap-2">
+            <h2 className="text-sm text-muted">Invited, not joined yet</h2>
+            <ul className="flex flex-col">
+              {pending.map((p) => (
+                <li key={p.code} className="flex min-h-12 items-center gap-2">
+                  <span className="flex-1">
+                    {p.member_name ?? <span className="text-muted">Someone not on the list</span>}
+                    <span className="text-muted"> · works until {until(p.expires_at)}</span>
+                  </span>
+                  <CancelInvite code={p.code} name={p.member_name ?? "this person"} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </main>
 
       {admin && (
