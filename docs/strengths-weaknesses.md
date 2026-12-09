@@ -1,6 +1,6 @@
 # Strengths and weaknesses
 
-Where the app stands against other expense splitters, as of December 2026. The name is still OweYeah while a new one is chosen (see Naming).
+Where OweYeah stands against other expense splitters, as of December 2026.
 
 **In one line:** you write the trip like a note in the GC, and the app reads it with fixed rules, not AI. Nobody else found does both.
 
@@ -47,9 +47,16 @@ Where the app stands against other expense splitters, as of December 2026. The n
 
 ## Naming
 
-- **OweNote is taken** by a live IOU tracker at owenote.vercel.app ("Track Money Owed Between People"). Same name, same purpose: the riskiest kind of overlap.
-- **OweNote PH barely lowers that risk.** Adding a country tag doesn't make a name distinct: people would still read it as OweNote, for the same kind of app. The other app could still object, and search results and word of mouth would still mix the two up.
-- **Pick a name that's clearly different.** Check the IPOPHL and WIPO trademark databases, a web search, and `<name>.vercel.app`. A short paid check with a trademark lawyer before a public launch is worth it.
+**Decision: keep OweYeah.** Checked in December 2026:
+
+| Name | Who else uses it | Verdict |
+|---|---|---|
+| **OweYeah** | No app or company found. `oweyeah.com` is parked for sale at a domain reseller; `oweyeah.app`, `.ph` and `.co` are free. | Keep |
+| OweNote | A live IOU tracker at owenote.vercel.app ("Track Money Owed Between People"). Same name, same idea. "OweNote PH" doesn't change that. | Dropped |
+| OweYa | Oweya, a ride-sharing-by-favors app on the App Store (oweya.us). Same spelling, nearby idea. | Dropped |
+| OweNoted | Nothing found; all checked domains free. | Backup if OweYeah ever has a problem |
+
+Before a public launch: register a domain (`oweyeah.app` or `oweyeah.ph`), search IPOPHL and WIPO for "OweYeah", and consider filing it with IPOPHL (software and app classes). A quick check by a trademark lawyer is worth it before charging money.
 
 This is general information, not legal advice.
 
