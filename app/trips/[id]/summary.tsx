@@ -46,7 +46,8 @@ export function Summary({
   const mine = who ? spent.flatMap((x) => (shares(x).get(who) ? [{ x, share: shares(x).get(who)! }] : [])) : [];
 
   return (
-    <section id="summary" className="flex scroll-mt-4 flex-col gap-5 md:min-h-0 md:overflow-y-auto">
+    // Desktop: the column reaches into the page's right padding, so its scrollbar sits at the edge, clear of the cards.
+    <section id="summary" className="flex scroll-mt-4 flex-col gap-5 md:-mr-4 md:min-h-0 md:overflow-y-auto md:pr-4">
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-lg font-semibold">Settle up</h2>
         <span className="text-muted tabular-nums">Trip total {peso(sum.total)}</span>
