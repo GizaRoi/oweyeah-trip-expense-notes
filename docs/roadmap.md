@@ -27,7 +27,7 @@ The core of the app, as pure functions with tests. Everything later builds on th
 
 **Done when:** you can log in, create a trip and see it in your list.
 
-## Phase 3: Notepad and live summary (Flows 2 and 3, one person)
+## Phase 3: Notepad and live summary (Flows 2 and 3, one person) ✅
 - `trip_doc_updates` and `trip_doc_snapshots` tables; one Yjs doc per trip.
 - CodeMirror 6 bound to `Y.Text`; a chip under each entry with how it was read.
 - Summary below the editor: totals per person, transfers, the `?` banner, the "Settle up ↓" pill, "Show for" (picker).
@@ -40,13 +40,15 @@ The core of the app, as pure functions with tests. Everything later builds on th
 ## Phase 4: Real-time collaboration (Flows 2 and 4)
 - Yjs provider over a private Supabase Realtime broadcast channel, batched about every 100ms.
 - Live cursors with names (awareness).
-- Collaborator invites `/invite/[code]` (single use, 7 days), roles, removing a collaborator.
+- Collaborator invites `/invite/[code]` (single use, 7 days, for one member picked by the admin), roles, removing a collaborator.
+- People page (`/trips/[id]/people`): who can edit, the admin's Invite and Remove, invites not used yet (with Cancel), "Which one is you?" for anyone not linked yet.
+- Setup: run the migration, and turn off Realtime → Settings → "Allow public access" (public channels skip the policies).
 
 **Done when:** two phones edit the same entry at once without losing text.
 
 ## Phase 5: Personal links and settling up (Flows 3 and 4)
 - `members.link_token`, `link_opened_at`, GCash number and QR in a private Storage bucket, signed URLs.
-- `/m/[token]`: your transfers first, set GCash, the full summary; the phone remembers you.
+- `/m/[token]` (the viewer role): your transfers first, set GCash, the full summary and the notes read-only; the phone remembers you.
 - Mark paid (with an optional receipt) → the server appends `lee paid jan 2739 gcash 12/8`; Confirm or Not received.
 - Sending links: status list, "Send to Gwen" in the share sheet, Show QR, the "not opened" banner, Reset link.
 

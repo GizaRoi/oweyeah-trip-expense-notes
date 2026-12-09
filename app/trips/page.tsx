@@ -51,7 +51,7 @@ export default function Trips() {
       <div className="frame fixed inset-x-0 bottom-0 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <Link
           href="/trips/new"
-          className="flex h-12 w-full items-center justify-center rounded-full bg-foreground font-medium text-background"
+          className="mx-auto flex h-12 w-full max-w-md items-center justify-center rounded-full bg-foreground font-medium text-background"
         >
           New trip
         </Link>

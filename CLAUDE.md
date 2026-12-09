@@ -7,6 +7,7 @@ Trip expense splitter: log expenses like a notes app, get the fewest transfers t
 - The notepad is one Yjs doc per trip (Y.Text, synced over Supabase Realtime, updates stored in `trip_doc_updates`); entries are parsed from the text, never stored. See docs/flows.md. `lib/settle.ts` (split → balances → round → settle) is pure and unit-tested.
 - Branches: see docs/branches.md. Never commit straight to `main` or `dev`.
 - Never commit `.env.local`, the Supabase service role key, or LLM API keys.
+- Never show raw error messages in the app: they name tables, functions and columns. Pass Supabase errors through `errorText()` (`lib/errors.ts`): only messages our SQL raises on purpose (`raise exception`, code P0001) are shown; everything else is a generic line ("No connection" vs "Something went wrong"). Write `raise exception` messages for people.
 
 ---
 
