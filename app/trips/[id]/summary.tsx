@@ -1,21 +1,43 @@
 "use client";
 // Totals, transfers and "Show for", recomputed from the parsed notes on every change.
+// With `pay`: tap a transfer for how to pay, Mark paid on your own, and Confirm payments made to you.
 import { useState } from "react";
+import type { PayDetails, Payment } from "@/app/pay/server";
+import { ConfirmPayment, MarkPaid, PayTo } from "@/app/pay/ui";
 import type { Entry } from "@/lib/parse";
 import { peso, shares, summarize } from "@/lib/settle";
+
+/** token: the link of the member you are (null: you can see how to pay, but not act). */
+export type Pay = { token: string | null; details: PayDetails; payments: Payment[] };
 
 export function Summary({
   entries,
   members,
   me,
   onFix,
+  fixed = false,
+  pay,
+  children,
 }: {
+  children?: React.ReactNode; // shown at the end, inside the scrolling column
   entries: Entry[];
   members: string[];
   me: string | null;
-  onFix: (at: [line: number, col: number]) => void;
+  onFix?: (at: [line: number, col: number]) => void;
+  fixed?: boolean; // a personal link: always shown for `me`, no picker
+  pay?: Pay;
 }) {
   const [who, setWho] = useState(me ?? "");
+  const [open, setOpen] = useState("");
+  // Payment lines in the notes, with what Mark paid stored about them (receipt, confirmed), matched by their exact text.
+  const used = new Set<string>();
+  const paidLines = entries.flatMap((e) => {
+    if (e.type !== "expense" || e.expense.kind !== "payment") return [];
+    const row = pay?.payments.find((p) => p.line === e.text && !used.has(p.id));
+    if (row) used.add(row.id);
+    return [{ from: e.expense.payers[0]?.member ?? "", to: e.expense.split[0]?.member ?? "", amount: e.expense.total, row }];
+  });
+  const paidShown = who ? paidLines.filter((p) => p.from === who || p.to === who) : paidLines;
   const expenses = entries.flatMap((e) => (e.type === "expense" ? [e.expense] : []));
   const sum = summarize(expenses, members);
   const errors = entries.filter((e) => e.type === "error");
@@ -30,12 +52,13 @@ export function Summary({
         <span className="text-muted tabular-nums">Trip total {peso(sum.total)}</span>
       </div>
 
-      {errors.length > 0 && (
+      {errors.length > 0 && onFix && (
         <button onClick={() => onFix(errors[0].at)} className="pill px-4 py-3 text-left text-warn">
           {errors.length} {errors.length === 1 ? "line" : "lines"} not counted. Fix them
         </button>
       )}
 
+      {!fixed && (
       <label className="flex items-center justify-between gap-2">
         <span className="text-muted">Show for</span>
         <select value={who} onChange={(e) => setWho(e.target.value)} className="pill min-h-11 px-4">
@@ -48,24 +71,77 @@ export function Summary({
           ))}
         </select>
       </label>
+      )}
 
       <div className="flex flex-col gap-2">
         {transfers.length ? (
           <ul className="flex flex-col gap-2">
-            {transfers.map((t) => (
-              <li key={`${t.from}-${t.to}`} className="pill flex justify-between px-4 py-3 tabular-nums">
-                <span>
-                  {t.from} → {t.to}
-                </span>
-                <span className="font-medium text-accent">{peso(t.amount)}</span>
-              </li>
-            ))}
+            {transfers.map((t) => {
+              const key = `${t.from}-${t.to}`;
+              const mine = !!pay?.token && t.from === me;
+              return (
+                <li key={key} className="pill flex flex-col">
+                  <button
+                    type="button"
+                    disabled={!pay}
+                    aria-expanded={open === key}
+                    onClick={() => setOpen(open === key ? "" : key)}
+                    className="flex min-h-12 justify-between gap-2 px-4 py-3 text-left tabular-nums"
+                  >
+                    <span>
+                      {fixed && t.from === me ? `You owe ${t.to}` : fixed && t.to === me ? `${t.from} owes you` : `${t.from} → ${t.to}`}
+                    </span>
+                    <span className="font-medium text-accent">{peso(t.amount)}</span>
+                  </button>
+                  {pay && open === key && (
+                    <div className="flex flex-col gap-4 px-4 pb-4">
+                      <PayTo name={t.to} details={pay.details[t.to]} />
+                      {mine && <MarkPaid token={pay.token!} to={t.to} amount={t.amount} onDone={() => setOpen("")} />}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         ) : (
           <p className="text-muted">{who ? `${who} is even` : "Everyone's even 🎉"}</p>
         )}
         <p className="text-xs text-muted">Transfers are whole pesos. Anything under ₱1 counts as settled.</p>
       </div>
+
+      {paidShown.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <h3 className="font-medium">Paid</h3>
+          <ul className="flex flex-col gap-3">
+            {paidShown.map((p, i) => (
+              <li key={p.row?.id ?? i} className="flex flex-col gap-2">
+                <div className="flex justify-between gap-2 tabular-nums">
+                  <span>
+                    {p.from} → {p.to}
+                  </span>
+                  <span>{peso(p.amount)}</span>
+                </div>
+                {p.row && (
+                  <p className="text-sm">
+                    {p.row.confirmed ? <span className="text-accent">Confirmed ✓</span> : <span className="text-muted">Waiting for {p.to}</span>}
+                    {p.row.receipt && (
+                      <>
+                        {" · "}
+                        <a href={p.row.receipt} target="_blank" rel="noreferrer" className="text-accent underline">
+                          Receipt
+                        </a>
+                      </>
+                    )}
+                  </p>
+                )}
+                {p.row && !p.row.confirmed && p.to === me && pay?.token && (
+                  <ConfirmPayment token={pay.token} id={p.row.id} payer={p.from} amount={p.amount} />
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {who && (
         <div className="flex flex-col gap-2">
@@ -106,6 +182,7 @@ export function Summary({
           </tbody>
         </table>
       </div>
+      {children}
     </section>
   );
 }

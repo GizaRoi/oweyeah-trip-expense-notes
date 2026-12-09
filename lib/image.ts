@@ -1,8 +1,9 @@
 // Uploads (payment QRs, receipts) must be real JPEG or PNG files. Checked on the phone for quick feedback,
 // and again on the server, which is the check that counts: names and MIME types are whatever the sender says.
 
-export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-export const IMAGE_ACCEPT = ".jpg,.jpeg,.png,image/jpeg,image/png"; // for <input type="file" accept>
+export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+// For <input type="file" accept>. Listing only JPEG and PNG also makes iPhones convert HEIC photos to JPEG when picked.
+export const IMAGE_ACCEPT = ".jpg,.jpeg,.png,image/jpeg,image/png";
 
 type Kind = "jpeg" | "png";
 
@@ -30,7 +31,7 @@ export function checkImage(
   bytes: Uint8Array,
 ): { contentType: "image/jpeg" | "image/png"; ext: "jpg" | "png" } | { error: string } {
   if (!bytes.length) return { error: "That file is empty" };
-  if (bytes.length > MAX_IMAGE_BYTES) return { error: "Pick an image under 5 MB" };
+  if (bytes.length > MAX_IMAGE_BYTES) return { error: "Pick an image under 4 MB" };
   const byName = kindFromName(name);
   if (!byName) return { error: "Only .jpg, .jpeg or .png images" };
   const byBytes = kindFromBytes(bytes);

@@ -29,6 +29,6 @@ describe("checkImage", () => {
     expect(checkImage("qr.jpg", new Uint8Array())).toHaveProperty("error", "That file is empty");
     const big = new Uint8Array(MAX_IMAGE_BYTES + 1);
     big.set(jpeg);
-    expect(checkImage("qr.jpg", big)).toHaveProperty("error", "Pick an image under 5 MB");
+    expect(checkImage("qr.jpg", big)).toHaveProperty("error", "Pick an image under 4 MB");
   });
 });

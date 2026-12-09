@@ -1,0 +1,142 @@
+"use server";
+// Viewer actions through a personal link (no login). The token is the only key: each action looks up its member
+// and does only what that member may do. Messages returned here are written for people; nothing raw goes back.
+import { checkImage } from "@/lib/image";
+import { appendText, lineRange, normalizeGcash, parsePesos, paymentLine } from "@/lib/pay";
+import { createAdminClient, type Admin } from "@/lib/supabase/admin";
+import { changeNotes, memberByToken, type Qr } from "./server";
+
+type Result = { error?: string };
+const FAIL = "Something went wrong. Try again.";
+
+/** Runs `act` as the link's member. Any unexpected failure becomes a generic message (and a log line). */
+async function asMember(token: unknown, act: (admin: Admin, me: NonNullable<Awaited<ReturnType<typeof memberByToken>>>) => Promise<Result>) {
+  const admin = createAdminClient();
+  if (!admin) return { error: FAIL };
+  try {
+    const me = typeof token === "string" ? await memberByToken(admin, token) : null;
+    if (!me) return { error: "This link doesn't work anymore. Ask the admin for a new one." };
+    return await act(admin, me);
+  } catch (e) {
+    console.error(e);
+    return { error: FAIL };
+  }
+}
+
+async function upload(admin: Admin, folder: string, file: unknown): Promise<{ path: string } | { error: string }> {
+  if (!(file instanceof File)) return { error: "Pick an image" };
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const ok = checkImage(file.name, bytes);
+  if ("error" in ok) return ok;
+  const path = `${folder}/${crypto.randomUUID()}.${ok.ext}`; // our name, never the sender's
+  const { error } = await admin.storage.from("pay").upload(path, bytes, { contentType: ok.contentType });
+  if (error) throw error;
+  return { path };
+}
+
+/** The page ran in a browser (link previews in chat apps don't run it, so they don't count as opening). */
+export async function markOpened(token: string): Promise<Result> {
+  return asMember(token, async (admin, me) => {
+    if (!me.opened_at) await admin.from("member_links").update({ opened_at: new Date().toISOString() }).eq("member_id", me.member.id);
+    return {};
+  });
+}
+
+export async function setGcash(token: string, input: string): Promise<Result> {
+  return asMember(token, async (admin, me) => {
+    const gcash = String(input ?? "").trim() ? normalizeGcash(String(input)) : null;
+    if (String(input ?? "").trim() && !gcash) return { error: "Enter an 11-digit number like 0917 123 4567" };
+    const { error } = await admin.from("members").update({ gcash }).eq("id", me.member.id);
+    if (error) throw error;
+    return {};
+  });
+}
+
+export async function addQr(token: string, form: FormData): Promise<Result> {
+  return asMember(token, async (admin, me) => {
+    const label = String(form.get("label") ?? "").trim();
+    if (!/^[\p{L}\p{N} .&'-]{1,20}$/u.test(label)) return { error: "Name it in up to 20 letters, like GCash or BPI" };
+    if (me.member.qrs.length >= 4) return { error: "Up to 4 QR codes. Remove one first." };
+    const up = await upload(admin, `${me.trip_id}/${me.member.id}`, form.get("file"));
+    if ("error" in up) return up;
+    const qrs: Qr[] = [...me.member.qrs, { label, path: up.path }];
+    const { error } = await admin.from("members").update({ qrs }).eq("id", me.member.id);
+    if (error) throw error;
+    return {};
+  });
+}
+
+export async function removeQr(token: string, path: string): Promise<Result> {
+  return asMember(token, async (admin, me) => {
+    if (!me.member.qrs.some((q) => q.path === path)) return {}; // not theirs, or already gone
+    const { error } = await admin.from("members").update({ qrs: me.member.qrs.filter((q) => q.path !== path) }).eq("id", me.member.id);
+    if (error) throw error;
+    await admin.storage.from("pay").remove([path]);
+    return {};
+  });
+}
+
+/** Adds "me paid <to> <amount> (time)" to the notes, with an optional receipt. */
+export async function markPaid(token: string, form: FormData): Promise<Result> {
+  return asMember(token, async (admin, me) => {
+    const amount = parsePesos(String(form.get("amount") ?? ""));
+    if (!amount) return { error: "Enter the amount you paid, like 2739" };
+    const { data: to } = await admin
+      .from("members")
+      .select("id, name")
+      .eq("trip_id", me.trip_id)
+      .eq("name", String(form.get("to") ?? ""))
+      .maybeSingle();
+    if (!to || to.id === me.member.id) return { error: "Pick who you paid" };
+    const file = form.get("receipt");
+    let receipt: string | null = null;
+    if (file instanceof File && file.size) {
+      const up = await upload(admin, `${me.trip_id}/receipts`, file);
+      if ("error" in up) return up;
+      receipt = up.path;
+    }
+    const line = paymentLine(me.member.name, to.name, amount, new Date());
+    await changeNotes(admin, me.trip_id, (text) => text.insert(text.length, appendText(text.toString(), line)));
+    const { error } = await admin
+      .from("payments")
+      .insert({ trip_id: me.trip_id, line, payer_id: me.member.id, payee_id: to.id, amount, receipt_path: receipt });
+    if (error) throw error;
+    return {};
+  });
+}
+
+/** Only the person who was paid can confirm, or say it never arrived (which takes the line out of the notes). */
+async function myIncoming(admin: Admin, me: { trip_id: string; member: { id: string } }, id: string) {
+  const { data } = await admin
+    .from("payments")
+    .select("id, line, receipt_path")
+    .eq("id", id)
+    .eq("trip_id", me.trip_id)
+    .eq("payee_id", me.member.id)
+    .maybeSingle();
+  return data;
+}
+
+export async function confirmPayment(token: string, id: string): Promise<Result> {
+  return asMember(token, async (admin, me) => {
+    if (!/^[0-9a-f-]{36}$/.test(String(id)) || !(await myIncoming(admin, me, id))) return { error: "That payment is gone" };
+    const { error } = await admin.from("payments").update({ confirmed_at: new Date().toISOString() }).eq("id", id);
+    if (error) throw error;
+    return {};
+  });
+}
+
+export async function notReceived(token: string, id: string): Promise<Result> {
+  return asMember(token, async (admin, me) => {
+    const p = /^[0-9a-f-]{36}$/.test(String(id)) ? await myIncoming(admin, me, id) : null;
+    if (!p) return { error: "That payment is gone" };
+    await changeNotes(admin, me.trip_id, (text) => {
+      const r = lineRange(text.toString(), p.line);
+      if (r) text.delete(r[0], r[1] - r[0]); // already edited away: nothing to take out
+    });
+    const { error } = await admin.from("payments").delete().eq("id", id);
+    if (error) throw error;
+    if (p.receipt_path) await admin.storage.from("pay").remove([p.receipt_path]);
+    return {};
+  });
+}

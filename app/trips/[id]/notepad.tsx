@@ -13,13 +13,17 @@ import { parseNotes, type Member } from "@/lib/parse";
 import { createClient } from "@/lib/supabase/client";
 import { Editor } from "./editor";
 import { goLive } from "./live";
-import { Summary } from "./summary";
+import { MyDetails } from "@/app/pay/ui";
+import { Summary, type Pay } from "./summary";
 
 const COLORS = ["#16a34a", "#2563eb", "#db2777", "#d97706", "#7c3aed", "#0891b2"];
 
-type Props = { tripId: string; title: string; members: Member[]; me: string | null };
+type Props = { tripId: string; title: string; members: Member[]; me: string | null; pay: Pay | null; unopened: number };
 
-export function Notepad({ tripId, title, members, me }: Props) {
+export function Notepad({ tripId, title, members: fresh, me, pay, unopened }: Props) {
+  // Same members after a data refresh (e.g. after Mark paid) keep the same array, so the editor isn't rebuilt.
+  const [members, setMembers] = useState(fresh);
+  if (JSON.stringify(members) !== JSON.stringify(fresh)) setMembers(fresh);
   const [doc] = useState(() => new Y.Doc());
   const [awareness] = useState(() => new Awareness(doc));
   const ytext = doc.getText("notes");
@@ -151,7 +155,14 @@ export function Notepad({ tripId, title, members, me }: Props) {
         <div className="overflow-hidden rounded-2xl bg-white shadow-sm md:min-h-0">
           <Editor text={ytext} awareness={awareness} members={members} viewRef={view} />
         </div>
-        <Summary entries={entries} members={names} me={me} onFix={goToLine} />
+        <Summary entries={entries} members={names} me={me} onFix={goToLine} pay={pay ?? undefined}>
+          {unopened > 0 && (
+            <Link href={`/trips/${tripId}/people#links`} className="pill px-4 py-3 text-sm">
+              {unopened} {unopened === 1 ? "person hasn't" : "people haven't"} opened their link · <span className="text-accent">Send</span>
+            </Link>
+          )}
+          {pay?.token && me && <MyDetails token={pay.token} details={pay.details[me]} />}
+        </Summary>
       </main>
       <a
         href="#summary"
