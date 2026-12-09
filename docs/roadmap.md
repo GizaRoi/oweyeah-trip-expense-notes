@@ -46,7 +46,7 @@ The core of the app, as pure functions with tests. Everything later builds on th
 
 ## Phase 5: Personal links and settling up (Flows 3 and 4)
 - `members.link_token`, `link_opened_at`, GCash number and QR in a private Storage bucket, signed URLs.
-- `/m/[token]`: your transfers first, set GCash, the full summary; the phone remembers you.
+- `/m/[token]` (the viewer role): your transfers first, set GCash, the full summary and the notes read-only; the phone remembers you.
 - Mark paid (with an optional receipt) → the server appends `lee paid jan 2739 gcash 12/8`; Confirm or Not received.
 - Sending links: status list, "Send to Gwen" in the share sheet, Show QR, the "not opened" banner, Reset link.
 
