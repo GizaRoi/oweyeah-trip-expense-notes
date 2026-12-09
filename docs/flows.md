@@ -437,7 +437,7 @@ Latest numbers: oweyeah.vercel.app/s/abc123
 - No "copy all links" button: pasting every link in the GC would let anyone act as anyone.
 - A banner on the summary while people haven't opened theirs: "3 people haven't opened their link · Send".
 
-**Collaborators** (logged in, can edit the notes): the admin sends a single-use invite link `/invite/[code]` to that person. They log in with Google, and the code is used up. If they're also a member, they pick which one ("Which one is you?") so the app shows their transfers first. A logger who isn't on the trip just skips that.
+**Collaborators** (logged in, can edit the notes): the admin picks who it's for (a member nobody has linked yet, or "Someone not on the list" for a helper who isn't on the trip) and sends that person a single-use invite link `/invite/[code]`. The invite screen greets them by name ("Hi Gwen! Roi invited you to help track expenses for …"). They log in with Google, the code is used up, and they're linked to that member, so the app shows their transfers first. No "Which one is you?" step; anyone not linked can still pick on the People page.
 
 **Members**: collaborators and the admin can **add**; only the admin can **rename, merge or remove** (they rewrite everyone's entries).
 - **Add**: same input as trip creation. Re-parses every `?` entry. If any `split all` entries exist, ask: "Marco will be included in 12 'split all' entries. Exclude him from those?" Yes adds `except marco` to each one (same text rewrite as rename); No includes him.

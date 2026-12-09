@@ -21,11 +21,11 @@ async function InviteView({ params }: { params: PageProps<"/invite/[code]">["par
   const { code } = await params;
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  if (data?.claims) return <Join code={code} me={data.claims.sub} />;
+  if (data?.claims) return <Join code={code} />;
 
   const { data: info } = await supabase
     .rpc("invite_info", { p_code: code })
-    .maybeSingle<{ trip_title: string; admin_name: string | null }>();
+    .maybeSingle<{ trip_title: string; admin_name: string | null; member_name: string | null }>();
   if (!info)
     return (
       <>
@@ -39,6 +39,7 @@ async function InviteView({ params }: { params: PageProps<"/invite/[code]">["par
   return (
     <>
       <div className="flex flex-col gap-2">
+        {info.member_name && <p className="text-lg">Hi {cap(info.member_name)}!</p>}
         <p className="text-muted">
           {info.admin_name ? `${cap(info.admin_name)} invited you to help track expenses for` : "You're invited to help track expenses for"}
         </p>

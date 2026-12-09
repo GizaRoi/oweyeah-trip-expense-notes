@@ -50,6 +50,7 @@ begin
 end;
 $$;
 
+-- Replaced by 20261209040000_invite_member.sql (adds the invited member's name).
 -- What the invite screen shows before login: the trip name and the admin's member name (null if not picked).
 -- Only for a code that still works; the code itself is the secret (122 random bits).
 create function public.invite_info(p_code text) returns table (trip_title text, admin_name text)

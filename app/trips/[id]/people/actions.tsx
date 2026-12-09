@@ -4,18 +4,22 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { PickMe } from "../pick-me";
 
-/** Makes a single-use link (7 days) and opens the share sheet, or copies it where there's none. */
-export function InviteLink({ tripId }: { tripId: string }) {
+type Open = { id: string; name: string }[];
+
+/** Asks who it's for, makes a single-use link (7 days) for them, and opens the share sheet (or copies it). */
+export function InviteLink({ tripId, members }: { tripId: string; members: Open }) {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [picking, setPicking] = useState(false);
 
-  async function invite() {
+  async function invite(member: { id: string; name: string } | null) {
     setBusy(true);
-    const { data, error } = await createClient().rpc("create_invite", { p_trip: tripId });
+    const { data, error } = await createClient().rpc("create_invite", { p_trip: tripId, p_member: member?.id ?? null });
     setBusy(false);
+    setPicking(false);
     if (error) return setMsg(error.message);
     const url = `${location.origin}/invite/${data}`;
-    const text = "Join our trip notes on OweYeah";
+    const text = member ? `${member.name}, join our trip notes on OweYeah` : "Join our trip notes on OweYeah";
     try {
       if (navigator.share) await navigator.share({ text, url });
       else {
@@ -34,13 +38,32 @@ export function InviteLink({ tripId }: { tripId: string }) {
           {msg}
         </p>
       )}
+      {picking && (
+        <div className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm">
+          <p className="text-sm text-muted">Who&apos;s this link for?</p>
+          <div className="flex flex-wrap gap-2">
+            {members.map((m) => (
+              <button key={m.id} type="button" disabled={busy} onClick={() => invite(m)} className="pill h-11 px-4 disabled:opacity-50">
+                {m.name}
+              </button>
+            ))}
+            <button type="button" disabled={busy} onClick={() => invite(null)} className="pill h-11 px-4 text-muted disabled:opacity-50">
+              Someone not on the list
+            </button>
+          </div>
+        </div>
+      )}
       <button
         type="button"
-        onClick={invite}
+        onClick={() => {
+          setMsg("");
+          setPicking(!picking);
+        }}
         disabled={busy}
+        aria-expanded={picking}
         className="h-12 w-full rounded-full bg-foreground font-medium text-background disabled:opacity-50"
       >
-        Invite someone to edit
+        {picking ? "Cancel" : "Invite someone to edit"}
       </button>
     </div>
   );

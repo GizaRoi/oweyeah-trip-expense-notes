@@ -66,7 +66,7 @@ async function PeopleView({ params }: { params: PageProps<"/trips/[id]/people">[
 
       {admin && (
         <div className="frame fixed inset-x-0 bottom-0 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <InviteLink tripId={id} />
+          <InviteLink tripId={id} members={open} />
         </div>
       )}
     </div>

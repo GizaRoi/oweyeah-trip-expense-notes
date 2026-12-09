@@ -40,7 +40,7 @@ The core of the app, as pure functions with tests. Everything later builds on th
 ## Phase 4: Real-time collaboration (Flows 2 and 4)
 - Yjs provider over a private Supabase Realtime broadcast channel, batched about every 100ms.
 - Live cursors with names (awareness).
-- Collaborator invites `/invite/[code]` (single use, 7 days), roles, removing a collaborator.
+- Collaborator invites `/invite/[code]` (single use, 7 days, for one member picked by the admin), roles, removing a collaborator.
 - People page (`/trips/[id]/people`): who can edit, the admin's Invite and Remove, "Which one is you?" for anyone not linked yet.
 - Setup: run the migration, and turn off Realtime → Settings → "Allow public access" (public channels skip the policies).
 
