@@ -18,7 +18,8 @@ jobs:
     steps:
       - name: Wake Supabase
         run: |
-          curl -fsS "$SUPABASE_URL/rest/v1/trips?select=id&limit=1" -H "apikey: $SUPABASE_ANON_KEY" -o /dev/null
+          # invite_info is the one function logged-out visitors may call: 200 with the right key, 401 with a wrong one.
+          curl -fsS -X POST "$SUPABASE_URL/rest/v1/rpc/invite_info" -H "apikey: $SUPABASE_ANON_KEY" -H "Content-Type: application/json" -d '{"p_code":"keep-awake"}' -o /dev/null
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
