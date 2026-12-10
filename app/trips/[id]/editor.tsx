@@ -267,6 +267,8 @@ const hints = (members: Member[]) => [
   Prec.high(keymap.of([{ key: "Tab", run: acceptHint }])),
 ];
 
+// shortcut: @codemirror/view is pinned to 6.43.15. From 6.44.0, typing at the end of a line with a chip below it
+// replaced the line break (the next entry merged up). Before upgrading, retest that on a trip.
 // Font, spacing and padding go through CodeMirror's theme: its built-in styles beat plain CSS rules in globals.css.
 const look = EditorView.theme({
   ".cm-scroller": { fontFamily: "var(--notes-font)", lineHeight: "1.6" }, // --notes-font: Settings → Notes font
