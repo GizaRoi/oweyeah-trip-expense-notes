@@ -6,11 +6,12 @@ import { CancelInvite, InviteLink, Remove, PickMeHere } from "./actions";
 import { TripSection } from "../archive";
 import { PublicLink } from "../share";
 import { PeopleList, type Person } from "./people-list";
+import { PeopleSkeleton } from "@/app/skeletons";
 
 // Who can open the trip. The admin invites and removes collaborators; anyone not linked yet can pick who they are.
 export default function People(props: PageProps<"/trips/[id]/people">) {
   return (
-    <Suspense fallback={<p className="px-4 pt-6 text-muted">Loading…</p>}>
+    <Suspense fallback={<PeopleSkeleton />}>
       <PeopleView params={props.params} />
     </Suspense>
   );

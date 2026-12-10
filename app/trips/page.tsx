@@ -5,6 +5,7 @@ import type { Admin } from "@/lib/supabase/admin";
 import { parseNotes } from "@/lib/parse";
 import { peso, summarize } from "@/lib/settle";
 import { createClient } from "@/lib/supabase/server";
+import { CardsSkeleton } from "@/app/skeletons";
 
 /** Your net on a trip, from its notes: what the card says. */
 function netText(net: number) {
@@ -88,7 +89,7 @@ async function Tabs({ searchParams }: { searchParams: PageProps<"/trips">["searc
           Archived
         </Link>
       </nav>
-      <Suspense fallback={<p className="text-muted">Loading…</p>}>
+      <Suspense fallback={<CardsSkeleton />}>
         <TripList archived={archived} />
       </Suspense>
     </>
@@ -113,7 +114,7 @@ export default function Trips(props: PageProps<"/trips">) {
       </header>
 
       <main className="flex flex-1 flex-col gap-3 px-4 pt-6 pb-28 md:landscape:grid md:landscape:grid-cols-2 md:landscape:content-start">
-        <Suspense fallback={<p className="text-muted">Loading…</p>}>
+        <Suspense fallback={<CardsSkeleton />}>
           <Tabs searchParams={props.searchParams} />
         </Suspense>
       </main>

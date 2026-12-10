@@ -5,6 +5,7 @@ import { loadDoc, memberByToken, settleData, type PayMember } from "@/app/pay/se
 import { createAdminClient } from "@/lib/supabase/admin";
 import { io } from "next/cache";
 import { Viewer } from "./viewer";
+import { SummarySkeleton } from "@/app/skeletons";
 
 // A member's personal link: no login, the token is the key. Keep it out of search engines and other sites' logs.
 // The chat preview: the trip's title only, never the person's name or what they owe. The picture is opengraph-image.tsx.
@@ -19,7 +20,7 @@ export async function generateMetadata(props: PageProps<"/m/[token]">): Promise<
 
 export default function Personal(props: PageProps<"/m/[token]">) {
   return (
-    <Suspense fallback={<p className="px-4 pt-6 text-muted">Loading…</p>}>
+    <Suspense fallback={<div className="px-4 pt-6"><SummarySkeleton /></div>}>
       <PersonalView params={props.params} />
     </Suspense>
   );
