@@ -4,14 +4,17 @@
 // Live: edits and cursors also go to everyone else on the trip right away (live.ts); each device saves only its own.
 import type { EditorView } from "@codemirror/view";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { IndexeddbPersistence } from "y-indexeddb";
 import { Awareness } from "y-protocols/awareness";
 import * as Y from "yjs";
 import { fromBytea, toBytea, unsaved } from "@/lib/doc";
-import { parseNotes, type Member } from "@/lib/parse";
+import { parseNotes, type Entry, type Member } from "@/lib/parse";
 import { createClient } from "@/lib/supabase/client";
-import { Editor } from "./editor";
+import { Editor, type ChipActions } from "./editor";
+import { FixSheet } from "./fix-sheet";
+import { AddQuestion, useAddMember } from "./people/members-ui";
 import { goLive } from "./live";
 import { MyDetails } from "@/app/pay/ui";
 import { ShareToGc } from "./share";
@@ -31,6 +34,12 @@ export function Notepad({ tripId, title, members: fresh, me, pay, unopened, shar
   const [text, setText] = useState("");
   const [problem, setProblem] = useState<"offline" | "error" | null>(null);
   const view = useRef<EditorView | null>(null);
+  const router = useRouter();
+  const [fixing, setFixing] = useState<Entry | null>(null);
+  const adding = useAddMember(tripId, () => router.refresh());
+  const actions: ChipActions = useRef({ fix: setFixing, add: (name: string) => adding.add(name) });
+  // eslint-disable-next-line react-hooks/refs -- the chips call the latest handlers at tap time
+  actions.current = { fix: setFixing, add: (name: string) => adding.add(name) };
 
   useEffect(() => {
     const show = () => setText(ytext.toString());
@@ -154,8 +163,31 @@ export function Notepad({ tripId, title, members: fresh, me, pay, unopened, shar
       </header>
       <main className="flex flex-col gap-8 px-4 pt-4 pb-24 md:grid md:min-h-0 md:flex-1 md:grid-cols-2 md:grid-rows-[minmax(0,1fr)] md:gap-8 md:pb-6">
         <div className="overflow-hidden rounded-2xl bg-white shadow-sm md:min-h-0">
-          <Editor text={ytext} awareness={awareness} members={members} viewRef={view} />
+          <Editor text={ytext} awareness={awareness} members={members} viewRef={view} actions={actions} />
         </div>
+        {(adding.ask || adding.error) && (
+          <div className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-md p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            {adding.ask ? <AddQuestion a={adding} /> : <button type="button" role="alert" onClick={adding.cancel} className="pill w-full px-4 py-3 text-left text-sm text-warn">
+                {adding.error} <span className="text-muted">· Close</span>
+              </button>}
+          </div>
+        )}
+        {fixing && (
+          <FixSheet
+            entry={fixing}
+            members={members}
+            onClose={() => setFixing(null)}
+            onSave={(line) => {
+              const v = view.current;
+              if (!v || fixing.to >= v.state.doc.lines) return "The notes changed. Close this and try again.";
+              const from = v.state.doc.line(fixing.from + 1).from;
+              const to = v.state.doc.line(fixing.to + 1).to;
+              if (v.state.sliceDoc(from, to) !== fixing.text) return "Someone changed this line. Close this and try again.";
+              v.dispatch({ changes: { from, to, insert: line }, userEvent: "input" });
+              setFixing(null);
+            }}
+          />
+        )}
         <Summary entries={entries} members={names} me={me} onFix={goToLine} pay={pay ?? undefined}>
           {unopened > 0 && (
             <Link href={`/trips/${tripId}/people#links`} className="pill px-4 py-3 text-sm">

@@ -8,7 +8,11 @@ import { yCollab, yUndoManagerKeymap } from "y-codemirror.next";
 import type { Awareness } from "y-protocols/awareness";
 import type * as Y from "yjs";
 import { chip } from "@/lib/chip";
-import { comments, paidTypo, parseNotes, type Member } from "@/lib/parse";
+import { closestName, typoEdits } from "@/lib/members";
+import { comments, paidTypo, parseNotes, type Entry, type Member } from "@/lib/parse";
+
+/** What the buttons on a `?` chip do; a ref, so new handlers don't rebuild the editor. */
+export type ChipActions = RefObject<{ fix: (e: Entry) => void; add: (name: string) => void }>;
 
 class Chip extends WidgetType {
   constructor(
@@ -54,9 +58,60 @@ class NoteWarn extends WidgetType {
   }
 }
 
+/** A `?` chip with what can be done about it: Fix (the form), and for an unknown name, Add or Typo of. */
+class ErrorChip extends WidgetType {
+  constructor(
+    readonly text: string,
+    readonly unknown: string | undefined,
+    readonly typo: string | null,
+    readonly members: Member[],
+    readonly actions: ChipActions,
+  ) {
+    super();
+  }
+  eq(o: ErrorChip) {
+    return o.text === this.text && o.unknown === this.unknown && o.typo === this.typo;
+  }
+  toDOM(view: EditorView) {
+    const d = document.createElement("div");
+    d.className = "cm-chip cm-chip-warn";
+    d.textContent = this.text + " ";
+    // The entry this chip belongs to, found again at tap time (the text may have changed since it was drawn).
+    const entry = () => {
+      const n = view.state.doc.lineAt(view.posAtDOM(d)).number - 1;
+      return parseNotes(view.state.doc.toString(), this.members).find((e) => e.to === n && e.type === "error");
+    };
+    const button = (label: string, act: () => void) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "cm-chip-action";
+      b.textContent = label;
+      b.onmousedown = (e) => e.preventDefault(); // keep the keyboard where it is
+      b.onclick = act;
+      d.append(b, " ");
+    };
+    if (this.unknown) {
+      const name = this.unknown;
+      if (this.typo) {
+        const to = this.typo;
+        button(`It's ${to}`, () => {
+          const e = entry();
+          if (e) view.dispatch({ changes: typoEdits(view.state.doc.toString(), e, name, to), userEvent: "input" });
+        });
+      }
+      button(`Add ${name}`, () => this.actions.current.add(name));
+    }
+    button("Fix", () => {
+      const e = entry();
+      if (e) this.actions.current.fix(e);
+    });
+    return d;
+  }
+}
+
 const grey = Decoration.mark({ class: "cm-comment" });
 
-function decorate(state: EditorState, members: Member[]): DecorationSet {
+function decorate(state: EditorState, members: Member[], actions: ChipActions): DecorationSet {
   const doc = state.doc;
   const out = [];
   for (let n = 1; n <= doc.lines; n++) {
@@ -68,7 +123,10 @@ function decorate(state: EditorState, members: Member[]): DecorationSet {
     const text = chip(e, members.length);
     const at = doc.line(e.to + 1).to;
     if (e.type === "note" && e.warn) out.push(Decoration.widget({ widget: new NoteWarn(e.warn), block: true, side: 1 }).range(at));
-    if (text) out.push(Decoration.widget({ widget: new Chip(text, e.type === "error"), block: true, side: 1 }).range(at));
+    if (e.type === "error") {
+      const typo = e.unknown ? closestName(e.unknown, members) : null;
+      out.push(Decoration.widget({ widget: new ErrorChip(text!, e.unknown, typo, members, actions), block: true, side: 1 }).range(at));
+    } else if (text) out.push(Decoration.widget({ widget: new Chip(text, false), block: true, side: 1 }).range(at));
   }
   return Decoration.set(
     out.filter((d) => d.from < d.to || d.value.spec.widget),
@@ -138,15 +196,15 @@ const keepTagsInside = ViewPlugin.fromClass(
   { eventHandlers: { scroll() { this.fit(); } } },
 );
 
-type Props = { text: Y.Text; awareness: Awareness; members: Member[]; viewRef: RefObject<EditorView | null> };
+type Props = { text: Y.Text; awareness: Awareness; members: Member[]; viewRef: RefObject<EditorView | null>; actions: ChipActions };
 
-export function Editor({ text, awareness, members, viewRef }: Props) {
+export function Editor({ text, awareness, members, viewRef, actions }: Props) {
   const parent = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const field = StateField.define<DecorationSet>({
-      create: (s) => decorate(s, members),
-      update: (d, tr) => (tr.docChanged ? decorate(tr.state, members) : d),
+      create: (s) => decorate(s, members, actions),
+      update: (d, tr) => (tr.docChanged ? decorate(tr.state, members, actions) : d),
       provide: (f) => EditorView.decorations.from(f),
     });
     const v = new EditorView({
@@ -170,7 +228,7 @@ export function Editor({ text, awareness, members, viewRef }: Props) {
       viewRef.current = null;
       v.destroy();
     };
-  }, [text, awareness, members, viewRef]);
+  }, [text, awareness, members, viewRef, actions]);
 
   return <div ref={parent} className="h-full" />;
 }
