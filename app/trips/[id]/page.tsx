@@ -19,7 +19,7 @@ async function TripView({ params }: { params: PageProps<"/trips/[id]">["params"]
   const [{ data: trip }, { data: auth }, { data: token }] = await Promise.all([
     supabase
       .from("trips")
-      .select("title, share_token, members(id, name, aliases, user_id, position, gcash, qrs), trip_access(user_id, role)")
+      .select("title, share_token, archived_at, members(id, name, aliases, user_id, position, gcash, qrs), trip_access(user_id, role)")
       .eq("id", id)
       .order("position", { referencedTable: "members" })
       .maybeSingle(),
@@ -48,6 +48,7 @@ async function TripView({ params }: { params: PageProps<"/trips/[id]">["params"]
       pay={pay && { token: (token as string | null) ?? null, ...pay }}
       unopened={unopened}
       share={{ token: trip.share_token, admin }}
+      archived={!!trip.archived_at}
     />
   );
 }

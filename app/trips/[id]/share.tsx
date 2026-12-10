@@ -30,12 +30,13 @@ type ShareProps = {
   title: string;
   token: string | null; // null: the public link is off
   admin: boolean;
+  archived?: boolean; // the summary is final: no "(trip ongoing…)"
   entries: Entry[];
   members: string[];
   gcash: Record<string, string | null | undefined>;
 };
 
-export function ShareToGc({ tripId, title, token, admin, entries, members, gcash }: ShareProps) {
+export function ShareToGc({ tripId, title, token, admin, archived = false, entries, members, gcash }: ShareProps) {
   const [open, setOpen] = useState(false);
   const [withSummary, setWithSummary] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -43,7 +44,7 @@ export function ShareToGc({ tripId, title, token, admin, entries, members, gcash
 
   async function share() {
     const url = shareUrl(token!);
-    const text = withSummary ? summaryText({ title, url, entries, members, gcash, now: new Date() }) : linkText(title, url);
+    const text = withSummary ? summaryText({ title, url, entries, members, gcash, now: new Date(), archived }) : linkText(title, url);
     try {
       // Phones: the share sheet, straight to Messenger, Viber or Telegram. Desktop: the clipboard.
       if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share({ text });

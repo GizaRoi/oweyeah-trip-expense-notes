@@ -44,6 +44,11 @@ describe("summaryText", () => {
   });
 });
 
+it("drops the ongoing warning once the trip is archived", () => {
+  const out = summaryText({ title: "BnB", url: "u", entries: [], members, gcash: {}, now, archived: true });
+  expect(out.split("\n")[1]).toBe("As of Dec 8, 3:40 PM");
+});
+
 it("linkText", () => {
   expect(linkText("BnB", "https://x/s/abc")).toBe("Check our expense log for BnB: https://x/s/abc");
 });

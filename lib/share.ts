@@ -9,7 +9,7 @@ export function linkText(title: string, url: string) {
 }
 
 /** A snapshot of the summary. Expenses are cut after 10 lines, transfers never. */
-export function summaryText(o: { title: string; url: string; entries: Entry[]; members: string[]; gcash: Record<string, string | null | undefined>; now: Date }) {
+export function summaryText(o: { title: string; url: string; entries: Entry[]; members: string[]; gcash: Record<string, string | null | undefined>; now: Date; archived?: boolean }) {
   const expenses = o.entries.flatMap((e) => (e.type === "expense" ? [e.expense] : []));
   const spent = expenses.filter((x) => x.kind !== "payment");
   const { transfers } = summarize(expenses, o.members);
@@ -23,7 +23,7 @@ export function summaryText(o: { title: string; url: string; entries: Entry[]; m
     : ["Everyone's even"];
   return [
     `${o.title}, utang summary`,
-    `As of ${asOf} (trip ongoing, may still change)`,
+    `As of ${asOf}${o.archived ? "" : " (trip ongoing, may still change)"}`,
     "",
     ...(lines.length ? [...lines, ""] : []),
     "SETTLE UP",

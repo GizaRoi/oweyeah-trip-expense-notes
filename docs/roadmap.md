@@ -60,7 +60,7 @@ The core of the app, as pure functions with tests. Everything later builds on th
 
 **Done when:** pasting the link in Messenger opens a working summary with no login.
 
-## Phase 7: Editor helpers and member management (Flows 2 and 4) (Part 1 ✅)
+## Phase 7: Editor helpers and member management (Flows 2 and 4) ✅
 - Part 1: Fix sheet for `?` entries: a form that rewrites the line in a form the app reads (Ctrl+Z brings the old one back; no hidden `overrides`).
 - Part 1: Unknown name on the chip: "Add marco" or "It's mark" (closest member).
 - Part 1: Members on the People page: add (anyone; asks whether they're in the expenses split with everyone), rename (notes rewritten, old name kept as an alias), merge (rename to an existing name), remove (takes them out of the notes after a preview; blocked by lines where they paid). Rewrites are pure, tested functions in `lib/members.ts`.
@@ -71,8 +71,8 @@ The core of the app, as pure functions with tests. Everything later builds on th
 
 ## Phase 8: Trip lifecycle (Flow 5)
 - Trip list net per person ("You owe ₱1,989"), Active / Archived tabs.
-- Archive (read-only), unarchive, "Everyone's even 🎉" state.
-- Delete trip (type the title; cascades to doc rows and images), Leave trip, Delete account (blocked while admin).
+- Archive (notes and people read-only, enforced in the database; paying up still works), unarchive. Never automatic: when everyone's even the admin gets a suggestion.
+- Delete trip (type the title; cascades to doc rows and images), Leave trip (People page → Trip). Settings page with Delete account (blocked while admin).
 
 **Done when:** a finished trip can be archived and a test trip deleted cleanly.
 
