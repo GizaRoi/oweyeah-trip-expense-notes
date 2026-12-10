@@ -108,6 +108,12 @@ body {
   color: var(--color-muted);
   font-variant-numeric: tabular-nums;
 }
+/* The quiet typing hint (lib/hint.ts): grey, tappable. */
+.cm-hint {
+  color: var(--color-muted);
+  opacity: 0.7;
+  cursor: pointer;
+}
 .cm-chip-warn {
   color: var(--color-warn);
 }

@@ -1,13 +1,14 @@
 "use client";
 // The notepad: CodeMirror bound to the trip's Y.Text. Comments are grey; each entry gets a chip with how it was read.
 import { defaultKeymap } from "@codemirror/commands";
-import { EditorState, StateField } from "@codemirror/state";
+import { EditorState, Prec, StateEffect, StateField } from "@codemirror/state";
 import { Decoration, EditorView, ViewPlugin, WidgetType, keymap, placeholder, type DecorationSet } from "@codemirror/view";
 import { useEffect, useRef, type RefObject } from "react";
 import { yCollab, yUndoManagerKeymap } from "y-codemirror.next";
 import type { Awareness } from "y-protocols/awareness";
 import type * as Y from "yjs";
 import { chip } from "@/lib/chip";
+import { hint } from "@/lib/hint";
 import { closestName, typoEdits } from "@/lib/members";
 import { comments, paidTypo, parseNotes, type Entry, type Member } from "@/lib/parse";
 
@@ -196,6 +197,76 @@ const keepTagsInside = ViewPlugin.fromClass(
   { eventHandlers: { scroll() { this.fit(); } } },
 );
 
+/** The quiet hint: after ~1 s without typing, grey text at the end of the line (`paid`, the rest of a name). */
+type Hint = { pos: number; text: string } | null;
+const setHint = StateEffect.define<Hint>();
+const hintField = StateField.define<Hint>({
+  create: () => null,
+  update: (h, tr) => {
+    for (const e of tr.effects) if (e.is(setHint)) return e.value;
+    return tr.docChanged || tr.selection ? null : h;
+  },
+  provide: (f) =>
+    EditorView.decorations.from(f, (h) => (h ? Decoration.set([Decoration.widget({ widget: new HintText(h.text), side: 1 }).range(h.pos)]) : Decoration.none)),
+});
+
+function acceptHint(view: EditorView) {
+  const h = view.state.field(hintField);
+  if (!h) return false;
+  const insert = h.text + " ";
+  view.dispatch({ changes: { from: h.pos, insert }, selection: { anchor: h.pos + insert.length }, userEvent: "input.complete" });
+  return true;
+}
+
+class HintText extends WidgetType {
+  constructor(readonly text: string) {
+    super();
+  }
+  eq(o: HintText) {
+    return o.text === this.text;
+  }
+  toDOM(view: EditorView) {
+    const s = document.createElement("span");
+    s.className = "cm-hint";
+    s.textContent = this.text;
+    s.title = "Tab or tap to add";
+    s.onmousedown = (e) => {
+      e.preventDefault(); // keep the keyboard open
+      acceptHint(view);
+    };
+    return s;
+  }
+  ignoreEvent() {
+    return false;
+  }
+}
+
+const hints = (members: Member[]) => [
+  hintField,
+  ViewPlugin.fromClass(
+    class {
+      timer = 0;
+      constructor(readonly view: EditorView) {}
+      update(u: { docChanged: boolean; selectionSet: boolean }) {
+        if (!u.docChanged && !u.selectionSet) return;
+        clearTimeout(this.timer);
+        this.timer = window.setTimeout(() => {
+          const { state } = this.view;
+          const sel = state.selection.main;
+          const line = state.doc.lineAt(sel.head);
+          if (!sel.empty || sel.head !== line.to || !this.view.hasFocus) return;
+          const text = hint(line.text, members);
+          if (text) this.view.dispatch({ effects: setHint.of({ pos: sel.head, text }) });
+        }, 1000);
+      }
+      destroy() {
+        clearTimeout(this.timer);
+      }
+    },
+  ),
+  Prec.high(keymap.of([{ key: "Tab", run: acceptHint }])),
+];
+
 type Props = { text: Y.Text; awareness: Awareness; members: Member[]; viewRef: RefObject<EditorView | null>; actions: ChipActions };
 
 export function Editor({ text, awareness, members, viewRef, actions }: Props) {
@@ -219,6 +290,7 @@ export function Editor({ text, awareness, members, viewRef, actions }: Props) {
           placeholder("roi paid grab 600"),
           field,
           typingHelp(members),
+          hints(members),
           keepTagsInside,
         ],
       }),
