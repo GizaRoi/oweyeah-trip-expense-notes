@@ -18,7 +18,7 @@ export function Guide({ names, onAdd }: { names: string[]; onAdd?: (line: string
           {t.examples.map((ex) => {
             const line = withNames(ex.line, names);
             return (
-              <div key={ex.line} className="flex items-start gap-2 rounded-2xl bg-white p-3 shadow-sm">
+              <div key={ex.line} className="flex items-start gap-2 rounded-2xl bg-surface p-3 shadow-sm">
                 <div className="min-w-0 flex-1">
                   <p className="font-mono text-sm break-words">{line}</p>
                   <p className="text-sm text-muted">{ex.means}</p>

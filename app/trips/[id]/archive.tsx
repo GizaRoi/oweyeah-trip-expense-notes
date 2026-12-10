@@ -25,7 +25,7 @@ function useArchive(tripId: string) {
 export function ArchivedBanner({ tripId, admin }: { tripId: string; admin: boolean }) {
   const a = useArchive(tripId);
   return (
-    <div role="status" className="mx-4 mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-white px-4 py-2 text-sm shadow-sm">
+    <div role="status" className="mx-4 mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-surface px-4 py-2 text-sm shadow-sm">
       <span className="flex-1">Archived: the notes are read-only. Paying up still works.</span>
       {admin && (
         <button type="button" disabled={a.busy} onClick={() => a.set(false)} className="min-h-11 font-medium text-accent disabled:opacity-50">
@@ -41,7 +41,7 @@ export function ArchivedBanner({ tripId, admin }: { tripId: string; admin: boole
 export function ArchiveSuggestion({ tripId }: { tripId: string }) {
   const a = useArchive(tripId);
   return (
-    <div className="flex flex-col gap-1 rounded-2xl bg-white px-4 py-3 shadow-sm">
+    <div className="flex flex-col gap-1 rounded-2xl bg-surface px-4 py-3 shadow-sm">
       <p className="text-sm">
         Everyone&apos;s even 🎉 Done with this trip?{" "}
         <button type="button" disabled={a.busy} onClick={() => a.set(true)} className="min-h-11 font-medium text-accent disabled:opacity-50">
@@ -87,7 +87,7 @@ export function TripSection({ tripId, title, admin, archived }: { tripId: string
               {archived ? "Unarchive" : "Archive trip"}
             </button>
             {!deleting && (
-              <button type="button" onClick={() => setDeleting(true)} className="h-11 rounded-full border border-red-600 px-4 text-sm text-red-600">
+              <button type="button" onClick={() => setDeleting(true)} className="h-11 rounded-full border border-danger px-4 text-sm text-danger">
                 Delete trip
               </button>
             )}
@@ -101,7 +101,7 @@ export function TripSection({ tripId, title, admin, archived }: { tripId: string
                 e.preventDefault();
                 remove();
               }}
-              className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm"
+              className="flex flex-col gap-2 rounded-2xl bg-surface p-4 shadow-sm"
             >
               <p className="text-sm">
                 This deletes the notes, everyone&apos;s payments, QR codes and receipts, and every link. It can&apos;t be undone. Type <b>{title}</b> to confirm.
@@ -111,7 +111,7 @@ export function TripSection({ tripId, title, admin, archived }: { tripId: string
                 <button
                   type="submit"
                   disabled={busy || typed.trim().toLowerCase() !== title.trim().toLowerCase()}
-                  className="h-11 rounded-full border border-red-600 px-4 text-sm text-red-600 disabled:opacity-40"
+                  className="h-11 rounded-full border border-danger px-4 text-sm text-danger disabled:opacity-40"
                 >
                   Delete {title}
                 </button>

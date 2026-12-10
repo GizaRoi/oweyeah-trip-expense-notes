@@ -64,7 +64,7 @@ export function ShareToGc({ tripId, title, token, admin, archived = false, entri
       </button>
     );
   return (
-    <div className="flex flex-col gap-3 rounded-3xl bg-white p-4 shadow-sm">
+    <div className="flex flex-col gap-3 rounded-3xl bg-surface p-4 shadow-sm">
       {token ? (
         <>
           <fieldset className="flex flex-col gap-1">
@@ -78,7 +78,7 @@ export function ShareToGc({ tripId, title, token, admin, archived = false, entri
               Link + summary <span className="text-sm text-muted">· a snapshot of now</span>
             </label>
           </fieldset>
-          <button type="button" onClick={share} className="h-12 rounded-full bg-accent font-medium text-white">
+          <button type="button" onClick={share} className="h-12 rounded-full bg-accent font-medium text-on-accent">
             Share
           </button>
           {copied && (
@@ -92,7 +92,7 @@ export function ShareToGc({ tripId, title, token, admin, archived = false, entri
           <p>
             Sharing is off. Turn on the public link: anyone with it sees the summary and everyone&apos;s GCash, no login.
           </p>
-          <button type="button" disabled={busy} onClick={() => set(true)} className="h-12 rounded-full bg-accent font-medium text-white disabled:opacity-50">
+          <button type="button" disabled={busy} onClick={() => set(true)} className="h-12 rounded-full bg-accent font-medium text-on-accent disabled:opacity-50">
             Turn on the public link
           </button>
           {error && <p className="text-sm text-warn">{error}</p>}
@@ -134,7 +134,7 @@ export function PublicLink({ tripId, token }: { tripId: string; token: string | 
             >
               Regenerate
             </button>
-            <button type="button" disabled={busy} onClick={() => set(false)} className="h-11 rounded-full border border-red-600 px-4 text-sm text-red-600">
+            <button type="button" disabled={busy} onClick={() => set(false)} className="h-11 rounded-full border border-danger px-4 text-sm text-danger">
               Turn off
             </button>
           </div>

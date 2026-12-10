@@ -30,7 +30,7 @@ function useAction() {
 
 // File pickers: the browser's grey "Choose File" box restyled as one of our pill buttons.
 const FILE =
-  "text-sm text-muted file:mr-3 file:h-11 file:cursor-pointer file:rounded-full file:border-0 file:bg-black/5 file:px-4 file:text-base file:text-foreground";
+  "text-sm text-muted file:mr-3 file:h-11 file:cursor-pointer file:rounded-full file:border-0 file:bg-field file:px-4 file:text-base file:text-foreground";
 
 const Err = ({ error }: { error: string }) => (error ? <p className="text-sm text-warn">{error}</p> : null);
 
@@ -44,7 +44,7 @@ export function PayTo({ name, details }: { name: string; details: PayDetails[str
         <button
           type="button"
           onClick={() => navigator.clipboard.writeText(details.gcash!).then(() => setCopied(true))}
-          className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-black/5 px-3 text-left tabular-nums"
+          className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-field px-3 text-left tabular-nums"
         >
           <span>GCash {details.gcash.replace(/^(\d{4})(\d{3})(\d{4})$/, "$1 $2 $3")}</span>
           <span className="text-sm text-accent">{copied ? "Copied ✓" : "Copy"}</span>
@@ -96,7 +96,7 @@ export function MarkPaid({ token, to, amount, onDone }: { token: string; to: str
           onChange={(e) => setTyped(e.target.value)}
           inputMode="decimal"
           required
-          className="rounded-xl bg-black/5 px-3 py-2 tabular-nums"
+          className="rounded-xl bg-field px-3 py-2 tabular-nums"
         />
       </label>
       {extra > 0 && (
@@ -110,7 +110,7 @@ export function MarkPaid({ token, to, amount, onDone }: { token: string; to: str
         <input name="receipt" type="file" accept={IMAGE_ACCEPT} className={FILE} />
       </label>
       <Err error={local || error} />
-      <button disabled={busy} className="h-11 rounded-full bg-accent font-medium text-white disabled:opacity-50">
+      <button disabled={busy} className="h-11 rounded-full bg-accent font-medium text-on-accent disabled:opacity-50">
         {busy ? "Saving…" : "Mark as paid"}
       </button>
     </form>
@@ -127,7 +127,7 @@ export function ConfirmPayment({ token, id, payer, amount }: { token: string; id
           type="button"
           disabled={busy}
           onClick={() => run(() => confirmPayment(token, id))}
-          className="h-11 flex-1 rounded-full bg-accent font-medium text-white disabled:opacity-50"
+          className="h-11 flex-1 rounded-full bg-accent font-medium text-on-accent disabled:opacity-50"
         >
           Confirm
         </button>
@@ -173,7 +173,7 @@ export function MyDetails({ token, details }: { token: string; details: PayDetai
           inputMode="tel"
           autoComplete="tel"
           aria-label="GCash number"
-          className="min-w-0 flex-1 rounded-xl bg-white px-3 py-2 shadow-sm tabular-nums"
+          className="min-w-0 flex-1 rounded-xl bg-surface px-3 py-2 shadow-sm tabular-nums"
         />
         <button disabled={busy} className="pill h-11 px-4 disabled:opacity-50">
           Save
@@ -192,11 +192,11 @@ export function MyDetails({ token, details }: { token: string; details: PayDetai
       ))}
 
       {adding ? (
-        <form action={add} className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm">
-          <input name="label" placeholder="GCash, Maya, BPI…" maxLength={20} required aria-label="QR name" className="rounded-xl bg-black/5 px-3 py-2" />
+        <form action={add} className="flex flex-col gap-2 rounded-2xl bg-surface p-4 shadow-sm">
+          <input name="label" placeholder="GCash, Maya, BPI…" maxLength={20} required aria-label="QR name" className="rounded-xl bg-field px-3 py-2" />
           <input name="file" type="file" accept={IMAGE_ACCEPT} required aria-label="QR image" className={FILE} />
           <div className="flex gap-2">
-            <button disabled={busy} className="h-11 flex-1 rounded-full bg-accent font-medium text-white disabled:opacity-50">
+            <button disabled={busy} className="h-11 flex-1 rounded-full bg-accent font-medium text-on-accent disabled:opacity-50">
               {busy ? "Uploading…" : "Add QR"}
             </button>
             <button type="button" onClick={() => setAdding(false)} className="pill h-11 px-4">

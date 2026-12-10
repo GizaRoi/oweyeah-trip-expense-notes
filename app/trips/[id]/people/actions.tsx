@@ -47,11 +47,11 @@ export function InviteLink({ tripId, members }: { tripId: string; members: Open 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-2">
       {made && (
-        <div className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm">
+        <div className="flex flex-col gap-2 rounded-2xl bg-surface p-4 shadow-sm">
           <p className="text-sm text-muted">Send this link. It works once, for 7 days.</p>
           <p className="text-sm break-all select-all">{made.url}</p>
           <div className="flex gap-2">
-            <button type="button" onClick={share} className="h-11 flex-1 rounded-full bg-accent font-medium text-white">
+            <button type="button" onClick={share} className="h-11 flex-1 rounded-full bg-accent font-medium text-on-accent">
               Share link
             </button>
             <button type="button" onClick={() => setMade(null)} className="pill h-11 px-4">
@@ -66,7 +66,7 @@ export function InviteLink({ tripId, members }: { tripId: string; members: Open 
         </p>
       )}
       {picking && (
-        <div className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm">
+        <div className="flex flex-col gap-2 rounded-2xl bg-surface p-4 shadow-sm">
           <p className="text-sm text-muted">Who&apos;s this link for?</p>
           <div className="flex flex-wrap gap-2">
             {members.map((m) => (
