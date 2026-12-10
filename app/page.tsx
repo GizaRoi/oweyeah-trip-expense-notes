@@ -24,24 +24,24 @@ export default function Home(props: PageProps<"/">) {
         </div>
         <div>
           <p>
-            louise paid dinner 2500, split all, louise 50% <span className="text-muted">(thanks louise!)</span>
+            ghee paid dinner 3000, split all, ghee half <span className="text-muted">(her treat)</span>
           </p>
-          <p className="text-sm text-muted tabular-nums">₱2,500 · louise ₱1,250 · the other 3 ₱1,250</p>
+          <p className="text-sm text-muted tabular-nums">₱3,000 · ghee ₱1,500 · 3 × ₱500</p>
         </div>
         <div>
-          <p>ghee paid dessert 400, split all</p>
-          <p className="text-sm text-muted tabular-nums">₱400 · 4 × ₱100</p>
+          <p>gwen paid movies 1600, split all</p>
+          <p className="text-sm text-muted tabular-nums">₱1,600 · 4 × ₱400</p>
         </div>
         <div className="flex flex-col gap-1 border-t border-black/5 pt-4 tabular-nums">
           <p className="text-sm text-muted">Settle up</p>
           <p>
-            gwen → louise <span className="text-accent">₱767</span>
+            louise → ghee <span className="text-accent">₱900</span>
           </p>
           <p>
-            roi → louise <span className="text-accent">₱267</span>
+            roi → gwen <span className="text-accent">₱450</span>
           </p>
           <p>
-            ghee → louise <span className="text-accent">₱116</span>
+            roi → ghee <span className="text-accent">₱200</span>
           </p>
         </div>
       </div>
