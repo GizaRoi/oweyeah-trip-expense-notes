@@ -32,7 +32,9 @@ async function TripList({ archived }: { archived: boolean }) {
       try {
         const doc = await loadDoc(supabase as unknown as Admin, t.id);
         const expenses = parseNotes(doc.getText("notes").toString(), t.members).flatMap((e) => (e.type === "expense" ? [e.expense] : []));
-        return summarize(expenses, t.members.map((m) => m.name)).people.find((p) => p.member === me.name)?.net ?? 0;
+        // From the whole-peso transfers, so the card matches Settle up (balances are rounded there).
+        const { transfers } = summarize(expenses, t.members.map((m) => m.name));
+        return transfers.reduce((n, x) => n + (x.to === me.name ? x.amount : x.from === me.name ? -x.amount : 0), 0);
       } catch {
         return null; // the card still shows, without the net
       }
