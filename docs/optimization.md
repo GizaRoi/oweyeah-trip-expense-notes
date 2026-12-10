@@ -12,7 +12,7 @@ Written 2026-12-11. The numbers below are estimates from the code; step 0 replac
 | Supabase | **Realtime 2M messages / month**, 200 connections at once, 256 KB per message | Live typing and cursors, one channel per open trip |
 | Supabase | **File storage 1 GB**, 50 MB per file | QR codes and receipts (capped at 4 MB each, usually 50–400 KB) |
 | Supabase | **Database 500 MB** | Trips, people, payments, notes history |
-| Supabase | **Pauses after 7 days with no activity** | A quiet week (between trips, holidays) takes the app down until someone restores it in the dashboard |
+| Supabase | **Pauses after 7 days with no activity** | Handled: a GitHub Action pings it every 3 days (step 1) |
 | Vercel | 1M function calls, 4 active CPU-hours, 100 GB transfer, 10 GB origin transfer / month | Every page load and server action, preview cards |
 | Vercel | Non-commercial use only | Charging money or showing ads means moving to Pro |
 
@@ -27,7 +27,7 @@ Sources: [Supabase pricing](https://supabase.com/pricing), [Realtime limits](htt
 
 ## What runs out first (estimate)
 
-1. **Inactivity pause.** Not a usage limit, but the most likely outage while there are few users.
+1. ~~Inactivity pause~~: already handled by a GitHub Action every 3 days (step 1).
 2. **Realtime messages**, when people edit together: about 150 shared-editing trips a month.
 3. **Egress**, mostly QR images reloaded on every visit: a few hundred active trips a month.
 4. **Database**, slowly, from notes history that is never trimmed.
@@ -53,12 +53,9 @@ from storage.objects group by bucket_id;
 
 **Done when:** we have real numbers per trip (rows, notes bytes, files) and this month's usage, and the estimates above are corrected.
 
-### 1. Keep the project awake
+### 1. Keep the project awake ✅ (already in place)
 
-A weekly Vercel Schedule (a private `function` target, see the `vercel-schedules` skill) runs one cheap query, such as `select 1 from trips limit 1`, with the service role key on the server.
-
-- Cost: one function call a week.
-- Risk: none for data. Confirm it counts as activity by watching that the project isn't paused after a quiet week.
+`.github/workflows/keep-awake-backup.yml` makes one tiny API call every 3 days (and keeps an encrypted database backup for 30 days), so the project never sits idle for a week. GitHub runs scheduled workflows only from `main`, and stops them after 60 days with no commits if the repo is public: if the repo goes public, check its runs now and then.
 
 ### 2. Trim notes history after a snapshot
 
