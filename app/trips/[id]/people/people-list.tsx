@@ -113,14 +113,14 @@ export function PeopleList({ tripId, title, people, admin, archived }: { tripId:
         })}
         {!archived && !add.ask && (
           <li>
-            <form onSubmit={submit} className="flex items-center gap-2 py-2 pr-2 pl-4">
+            <form onSubmit={submit} className="flex items-center gap-2 p-2">
               <input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="+ Add someone"
                 aria-label="New member's name"
                 autoCapitalize="none"
-                className="h-11 min-w-0 flex-1 bg-transparent"
+                className="h-11 min-w-0 flex-1 rounded-full bg-transparent px-3"
               />
               {input.trim() && (
                 <button type="submit" disabled={add.busy} className="h-11 rounded-full bg-accent px-4 text-sm font-medium text-on-accent disabled:opacity-50">

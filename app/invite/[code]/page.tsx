@@ -3,12 +3,13 @@ import { Suspense } from "react";
 import { SignInButton } from "@/app/sign-in-button";
 import { createClient } from "@/lib/supabase/server";
 import { Join } from "./join";
+import { LinesSkeleton } from "@/app/skeletons";
 
 // A collaborator invite: log in with Google (coming back here), then join the trip and pick who you are.
 export default function Invite(props: PageProps<"/invite/[code]">) {
   return (
     <div className="frame flex flex-1 flex-col justify-center gap-6 px-6 py-10 text-center">
-      <Suspense fallback={<p className="text-muted">Loading…</p>}>
+      <Suspense fallback={<LinesSkeleton />}>
         <InviteView params={props.params} />
       </Suspense>
     </div>

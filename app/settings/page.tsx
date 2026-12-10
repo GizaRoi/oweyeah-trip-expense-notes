@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { SignOutButton } from "../trips/sign-out-button";
 import { DeleteAccount } from "./delete-account";
 import { ThemePicker } from "./theme-picker";
+import { LinesSkeleton } from "@/app/skeletons";
 
 // Your preferences and account.
 export default function Settings() {
@@ -17,7 +18,7 @@ export default function Settings() {
       </header>
       <main className="flex flex-col gap-8 px-4 pt-6 pb-16">
         <ThemePicker />
-        <Suspense fallback={<p className="text-muted">Loading…</p>}>
+        <Suspense fallback={<LinesSkeleton />}>
           <Account />
         </Suspense>
       </main>

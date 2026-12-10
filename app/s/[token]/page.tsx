@@ -6,6 +6,7 @@ import { loadDoc, settleData, type PayMember } from "@/app/pay/server";
 import { Summary } from "@/app/trips/[id]/summary";
 import { parseNotes, type Entry } from "@/lib/parse";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { SummarySkeleton } from "@/app/skeletons";
 
 // The trip's public link: the summary, read-only, no login. Keep it out of search engines and other sites' logs.
 const TOKEN = /^[0-9a-f]{64}$/;
@@ -21,7 +22,7 @@ export async function generateMetadata(props: PageProps<"/s/[token]">): Promise<
 
 export default function Public(props: PageProps<"/s/[token]">) {
   return (
-    <Suspense fallback={<p className="px-4 pt-6 text-muted">Loading…</p>}>
+    <Suspense fallback={<div className="px-4 pt-6"><SummarySkeleton /></div>}>
       <PublicView params={props.params} />
     </Suspense>
   );

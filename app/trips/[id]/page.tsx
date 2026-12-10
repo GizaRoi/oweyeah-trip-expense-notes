@@ -4,10 +4,11 @@ import { settleData, type PayMember } from "@/app/pay/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { Notepad } from "./notepad";
+import { TripSkeleton } from "@/app/skeletons";
 
 export default function Trip(props: PageProps<"/trips/[id]">) {
   return (
-    <Suspense fallback={<p className="px-4 pt-6 text-muted">Loading…</p>}>
+    <Suspense fallback={<TripSkeleton />}>
       <TripView params={props.params} />
     </Suspense>
   );
