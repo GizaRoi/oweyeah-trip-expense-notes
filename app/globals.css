@@ -352,7 +352,7 @@ body {
   --notes-font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 [data-notes-font="phone"] {
-  /* The phone's own font: San Francisco on iPhone and Mac, as in Apple Notes; Roboto on Android. */
+  /* "Simple": the device's own font (San Francisco on Apple, Roboto on Android, Segoe UI on Windows). */
   --notes-font: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
 }
 [data-notes-font="lora"] {
