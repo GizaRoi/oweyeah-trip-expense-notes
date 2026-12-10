@@ -102,9 +102,14 @@ export default function Trips(props: PageProps<"/trips">) {
     <div className="frame flex flex-1 flex-col">
       <header className="flex items-center justify-between px-4 pt-4">
         <h1 className="text-2xl font-semibold">Trips</h1>
-        <Link href="/settings" className="pill grid h-11 place-items-center px-4 text-sm">
-          Settings
-        </Link>
+        <div className="flex gap-2">
+          <Link href="/guide" aria-label="How to write it" className="pill grid size-11 place-items-center font-medium">
+            ?
+          </Link>
+          <Link href="/settings" className="pill grid h-11 place-items-center px-4 text-sm">
+            Settings
+          </Link>
+        </div>
       </header>
 
       <main className="flex flex-1 flex-col gap-3 px-4 pt-6 pb-28 md:landscape:grid md:landscape:grid-cols-2 md:landscape:content-start">

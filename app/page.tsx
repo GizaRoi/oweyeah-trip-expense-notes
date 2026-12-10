@@ -16,6 +16,9 @@ export default function Home(props: PageProps<"/">) {
       <div className="flex flex-col gap-2 md:landscape:row-start-2">
         <h1 className="text-3xl font-semibold tracking-tight">OweYeah</h1>
         <p className="text-lg text-muted">Log trip expenses like a note. Get the fewest transfers to settle up.</p>
+        <Link href="/guide" className="self-start text-accent underline-offset-4 hover:underline">
+          How to write it →
+        </Link>
       </div>
 
       <div className="flex flex-col gap-4 rounded-3xl bg-white p-5 shadow-sm md:landscape:col-start-2 md:landscape:row-span-5 md:landscape:row-start-1 md:landscape:self-center">

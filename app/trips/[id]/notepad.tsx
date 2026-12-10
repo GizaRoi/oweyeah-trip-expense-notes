@@ -11,6 +11,7 @@ import { Awareness } from "y-protocols/awareness";
 import * as Y from "yjs";
 import { fromBytea, toBytea, unsaved } from "@/lib/doc";
 import { parseNotes, type Entry, type Member } from "@/lib/parse";
+import { appendText } from "@/lib/pay";
 import { summarize } from "@/lib/settle";
 import { createClient } from "@/lib/supabase/client";
 import { Editor, type ChipActions } from "./editor";
@@ -19,6 +20,7 @@ import { AddQuestion, useAddMember } from "./people/members-ui";
 import { goLive } from "./live";
 import { MyDetails } from "@/app/pay/ui";
 import { ArchivedBanner, ArchiveSuggestion } from "./archive";
+import { GuideButton } from "./guide-sheet";
 import { ShareToGc } from "./share";
 import { Summary, type Pay } from "./summary";
 
@@ -161,6 +163,21 @@ export function Notepad({ tripId, title, members: fresh, me, pay, unopened, shar
             {problem === "offline" ? "Offline, saved on this phone" : "Couldn't save yet, kept on this phone"}
           </span>
         )}
+        <GuideButton
+          names={names}
+          onAdd={
+            archived
+              ? undefined
+              : (line) => {
+                  const v = view.current;
+                  if (!v) return;
+                  const end = v.state.doc.length;
+                  const insert = appendText(v.state.doc.toString(), line);
+                  v.dispatch({ changes: { from: end, insert }, selection: { anchor: end + insert.length }, scrollIntoView: true, userEvent: "input" });
+                  v.focus();
+                }
+          }
+        />
         <Link href={`/trips/${tripId}/people`} className="pill grid h-11 shrink-0 place-items-center px-4 text-sm">
           People
         </Link>
