@@ -23,6 +23,7 @@ import { ArchivedBanner, ArchiveSuggestion } from "./archive";
 import { GuideButton } from "./guide-sheet";
 import { ShareToGc } from "./share";
 import { Summary, type Pay } from "./summary";
+import { BackIcon } from "@/app/back-icon";
 
 const COLORS = ["#16a34a", "#2563eb", "#db2777", "#d97706", "#7c3aed", "#0891b2"];
 
@@ -152,10 +153,10 @@ export function Notepad({ tripId, title, members: fresh, me, pay, unopened, shar
   return (
     // Phone: editor, then summary, the page scrolls. Desktop: side by side, each column scrolls.
     // md:flex-none: with flex-1 the screen height is ignored and the page grows with the notes.
-    <div className="group frame flex flex-1 flex-col md:h-dvh md:flex-none md:overflow-hidden">
+    <div className="appear group frame flex flex-1 flex-col md:h-dvh md:flex-none md:overflow-hidden">
       <header className="flex items-center gap-2 px-4 pt-4">
         <Link href="/trips" aria-label="Back to trips" className="pill grid size-11 shrink-0 place-items-center">
-          ←
+          <BackIcon />
         </Link>
         <h1 className="min-w-0 flex-1 truncate text-xl font-semibold">{title}</h1>
         {problem && (
@@ -179,7 +180,7 @@ export function Notepad({ tripId, title, members: fresh, me, pay, unopened, shar
           }
         />
         <Link href={`/trips/${tripId}/people`} className="pill grid h-11 shrink-0 place-items-center px-4 text-sm">
-          People
+          Manage
         </Link>
       </header>
       {archived && <ArchivedBanner tripId={tripId} admin={share.admin} />}

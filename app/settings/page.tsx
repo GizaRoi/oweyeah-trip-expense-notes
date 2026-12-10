@@ -3,7 +3,9 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { SignOutButton } from "../trips/sign-out-button";
 import { DeleteAccount } from "./delete-account";
-import { ThemePicker } from "./theme-picker";
+import { NotesFontPicker, ThemePicker } from "./theme-picker";
+import { LinesSkeleton } from "@/app/skeletons";
+import { BackIcon } from "@/app/back-icon";
 
 // Your preferences and account.
 export default function Settings() {
@@ -11,13 +13,14 @@ export default function Settings() {
     <div className="frame flex flex-1 flex-col">
       <header className="flex items-center gap-2 px-4 pt-4">
         <Link href="/trips" aria-label="Back to trips" className="pill grid size-11 shrink-0 place-items-center">
-          ←
+          <BackIcon />
         </Link>
         <h1 className="text-xl font-semibold">Settings</h1>
       </header>
       <main className="flex flex-col gap-8 px-4 pt-6 pb-16">
         <ThemePicker />
-        <Suspense fallback={<p className="text-muted">Loading…</p>}>
+        <NotesFontPicker />
+        <Suspense fallback={<LinesSkeleton />}>
           <Account />
         </Suspense>
       </main>
@@ -29,7 +32,7 @@ async function Account() {
   const { data } = await (await createClient()).auth.getUser();
   return (
     <>
-      <section className="flex flex-col gap-2">
+      <section className="appear flex flex-col gap-2">
         <h2 className="text-sm text-muted">Account</h2>
         <div className="flex min-h-12 items-center justify-between gap-2">
           <span className="min-w-0 truncate">{data.user?.email ?? "Logged in with Google"}</span>

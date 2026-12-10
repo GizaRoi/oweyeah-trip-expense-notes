@@ -6,6 +6,7 @@ import { useState } from "react";
 import { errorText } from "@/lib/errors";
 import { checkMemberName } from "@/lib/parse";
 import { createClient } from "@/lib/supabase/client";
+import { BackIcon } from "@/app/back-icon";
 
 const defaultTitle = () => `Trip, ${new Date().toLocaleDateString("en-PH", { month: "short", day: "numeric" })}`;
 
@@ -72,7 +73,7 @@ export default function NewTrip() {
     <div className="frame flex flex-1 flex-col">
       <header className="flex items-center gap-2 px-4 pt-4">
         <Link href="/trips" aria-label="Back to trips" className="pill grid size-11 place-items-center">
-          ←
+          <BackIcon />
         </Link>
         <h1 className="text-xl font-semibold">New trip</h1>
       </header>

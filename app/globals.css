@@ -122,6 +122,15 @@ html {
   font-size: 16px;
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+  /* Scrollbars in the theme's colors (inherited by every scrolling box). */
+  scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent) transparent;
+  scrollbar-width: thin;
+}
+
+/* Loading placeholders (app/skeletons.tsx): soft blocks in the field color, gently pulsing. */
+.skeleton {
+  background: color-mix(in srgb, var(--muted) 16%, transparent);
+  border-radius: 9999px;
 }
 
 body {
@@ -167,7 +176,7 @@ body {
   background: color-mix(in srgb, var(--accent) 22%, transparent) !important;
 }
 .cm-scroller {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--notes-font);
   line-height: 1.6;
 }
 .cm-content {
@@ -276,6 +285,16 @@ body {
   @keyframes rise {
     from { opacity: 0; translate: 0 6px; }
   }
+  @keyframes breathe {
+    50% { opacity: 0.5; }
+  }
+  /* Content that replaces a skeleton fades in instead of snapping in. */
+  .appear {
+    animation: fade-in 0.25s ease-out;
+  }
+  .skeleton {
+    animation: breathe 1.4s ease-in-out infinite;
+  }
   @keyframes glow {
     from { background: color-mix(in srgb, var(--accent) 25%, transparent); }
   }
@@ -333,4 +352,23 @@ body {
     margin-inline: auto;
     width: 60%;
   }
+}
+
+/* Notepad fonts (Settings → Notes font, set by THEME_SCRIPT). ₱ falls back to the next font if one lacks it. */
+:root,
+[data-notes-font=""] {
+  --notes-font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+[data-notes-font="phone"] {
+  /* The phone's own font: San Francisco on iPhone and Mac, as in Apple Notes; Roboto on Android. */
+  --notes-font: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
+}
+[data-notes-font="lora"] {
+  --notes-font: var(--font-lora), Georgia, serif;
+}
+[data-notes-font="nunito"] {
+  --notes-font: var(--font-nunito), system-ui, sans-serif;
+}
+[data-notes-font="jetbrains"] {
+  --notes-font: var(--font-jetbrains), ui-monospace, monospace;
 }

@@ -362,7 +362,7 @@ Every case from this doc in one place, the source for the parser tests. The tabl
 - Save: **replaces the line** with one the app reads (the label quoted only if it has to be, comments kept). Ctrl+Z brings the old one back. No hidden fixes: every page reads the same text.
 - With the LLM on: an "Ask AI" button inside the sheet. It is never automatic in v1.
 
-**Unknown name**: the chip offers **It's mark** (the closest member, within 1 or 2 letters; fixes the word in that entry) and **Add marco**, which asks the same "split with everyone" question as adding on the People page.
+**Unknown name**: the chip offers **It's mark** (the closest member, within 1 or 2 letters; fixes the word in that entry) and **Add marco**, which asks the same "split with everyone" question as adding on the Manage page.
 
 **Reorder and delete**: the notes are plain text, so cut, paste, delete and Ctrl+Z (Undo) do it.
 
@@ -386,10 +386,10 @@ It lives below the editor on mobile (a sticky "Settle up ↓" pill jumps there) 
 
 **Transfers can reshuffle.** The plan is recomputed from balances every time. After a partial payment, a payment that doesn't match a transfer, or a new expense added mid-settling, the plan can change who pays whom ("I was told to pay Jan, now it says Roi"). Accepted for v1, with no "Plan updated" marker (it would need each person's last-seen plan saved). Revisit if people get confused.
 
-## 4. Sharing and access (People page, admin)
+## 4. Sharing and access (Manage page, admin)
 
 **Public link `/s/[token]`**
-- Turn on/off (off = `trips.share_token` is null), Copy and Regenerate (kills the old one), on the People page.
+- Turn on/off (off = `trips.share_token` is null), Copy and Regenerate (kills the old one), on the Manage page.
 - The page shows the title, the transfers (each with the receiver's GCash number and QR, if added), the per-person totals, the Paid list (no receipts: they can show account details) and an "Updated 2 h ago" time. No notes, no login. A footer says "Made with OweYeah, split your next trip" (this is how the app spreads).
 
 **Share to GC**: one button under the summary (any role, also on personal links). If the public link is off, the admin is asked to turn it on first; others see "Ask the admin to turn on sharing".
@@ -435,10 +435,10 @@ Latest numbers: oweyeah.vercel.app/s/abc123
 - No "copy all links" button: pasting every link in the GC would let anyone act as anyone.
 - A banner on the summary while people haven't opened theirs: "3 people haven't opened their link · Send".
 
-**Collaborators** (logged in, can edit the notes): the admin picks who it's for (a member nobody has linked yet, or "Someone not on the list" for a helper who isn't on the trip) and sends that person a single-use invite link `/invite/[code]`. The invite screen greets them by name ("Hi Gwen! Roi invited you to help track expenses for …"). They log in with Google, the code is used up, and they're linked to that member, so the app shows their transfers first. No "Which one is you?" step; anyone not linked can still pick on the People page.
+**Collaborators** (logged in, can edit the notes): the admin picks who it's for (a member nobody has linked yet, or "Someone not on the list" for a helper who isn't on the trip) and sends that person a single-use invite link `/invite/[code]`. The invite screen greets them by name ("Hi Gwen! Roi invited you to help track expenses for …"). They log in with Google, the code is used up, and they're linked to that member, so the app shows their transfers first. No "Which one is you?" step; anyone not linked can still pick on the Manage page.
 
 **Members**: collaborators and the admin can **add**; only the admin can **rename, merge or remove** (they rewrite everyone's entries).
-- **Add** (People page, or Add on a chip): same name rules as trip creation. If expenses are split with everyone, ask: "12 expenses are split with everyone. Is Marco in them too?" No adds him to their `except` list, or `except marco` (each change is parsed again first; a line it can't change safely is left as is).
+- **Add** (Manage page, or Add on a chip): same name rules as trip creation. If expenses are split with everyone, ask: "12 expenses are split with everyone. Is Marco in them too?" No adds him to their `except` list, or `except marco` (each change is parsed again first; a line it can't change safely is left as is).
 - **Rename**: every entry's text is rewritten, swapping the old name for the new one (whole word, any capitalisation, not inside quoted labels). One Yjs transaction, so it's all or nothing. The old name is kept as an **alias** (`members.aliases text[]`): text typed with it, for example offline before the rename synced, still resolves to the member. Aliases are blocked as labels and as new member names in that trip, like any member name. Blocked if the new name is reserved. If it's another member's name, see Merge.
 - **Merge**: renaming `leeann` to an existing `lee` asks "Merge Leeann into Lee? Their entries become Lee's." Then the same text rewrite, `leeann` (and its aliases) become aliases of `lee`, and `leeann` is deleted, along with its personal link (Lee's link keeps working). Blocked if both are linked to different collaborator accounts.
 - **Remove** (also for plans, when someone drops out): first shows what changes. They're taken out of `only` and `except` lists and their adjustments (`jan x2`, `jan 50%`, `jan 200`) are deleted; expenses split with everyone just lose them ("everyone else's shares go up"). Each line is rewritten only if it then reads the same (payer, amount, label, the same people minus them). Lines it can't rewrite block the removal and are listed: they paid, `only jan`, a repayment, a `?` line. Also blocked while they have marked payments, or if only 2 people would be left.
@@ -453,14 +453,14 @@ Latest numbers: oweyeah.vercel.app/s/abc123
 
 A logged-in admin or collaborator linked to a member ("Which one is you?") also gets that member's viewer actions on the trip page: their transfers first, Mark as paid, and Confirm for payments to them. The settings page lists the logged-in people; the admin can remove a collaborator.
 
-**Edge cases:** invite opened by someone who already has access → just redirect · collaborator invite links expire after 7 days or once used, whichever comes first, and the admin can cancel one from the People page ("Invited, not joined yet"); an expired or used code → a clear error page · removing a member who is in lines → the preview above; lines it can't rewrite block it.
+**Edge cases:** invite opened by someone who already has access → just redirect · collaborator invite links expire after 7 days or once used, whichever comes first, and the admin can cancel one from the Manage page ("Invited, not joined yet"); an expired or used code → a clear error page · removing a member who is in lines → the preview above; lines it can't rewrite block it.
 
 ## 5. Trip list, archive, delete
 
 - **`/trips`**: cards with title, your net ("You owe ₱1,989" / "You get ₱8,313" / "Settled"; only on trips where you picked who you are), member count and last edit. Sorted by last edit. Tabs: Active · Archived (`?tab=archived`). The header has **Settings**.
-- **Archive** (admin, People page → Trip): **never automatic**, even when everyone's even (an even trip may still be a plan that's adding costs). When everyone's even, the admin sees a suggestion under the summary: "Everyone's even 🎉 Done with this trip? Archive it". Archived: the notes and the people are read-only (enforced in the database: note saves are refused, and members can't be added, renamed, merged or removed), a banner says so, and it moves to the Archived tab. **Paying up still works** (Mark as paid, Confirm, GCash and QR details): people often pay after a trip is "done". The public link keeps working, and "Link + summary" drops "(trip ongoing, may still change)". Unarchive is one tap.
-- **Delete** (admin, People page → Trip): type the trip title to confirm. Hard delete cascades to the doc updates and snapshots, members, links, payments and access, removes the stored QR and receipt images (everything under `<trip id>/` in Storage), and makes the public and personal links stop working.
-- **Leave trip** (non-admin, People page → Trip): removes your access. Your member stays (your debts still count), is unlinked from your account, and keeps its personal link and GCash (you may still be owed).
+- **Archive** (admin, Manage page → Trip): **never automatic**, even when everyone's even (an even trip may still be a plan that's adding costs). When everyone's even, the admin sees a suggestion under the summary: "Everyone's even 🎉 Done with this trip? Archive it". Archived: the notes and the people are read-only (enforced in the database: note saves are refused, and members can't be added, renamed, merged or removed), a banner says so, and it moves to the Archived tab. **Paying up still works** (Mark as paid, Confirm, GCash and QR details): people often pay after a trip is "done". The public link keeps working, and "Link + summary" drops "(trip ongoing, may still change)". Unarchive is one tap.
+- **Delete** (admin, Manage page → Trip): type the trip title to confirm. Hard delete cascades to the doc updates and snapshots, members, links, payments and access, removes the stored QR and receipt images (everything under `<trip id>/` in Storage), and makes the public and personal links stop working.
+- **Leave trip** (non-admin, Manage page → Trip): removes your access. Your member stays (your debts still count), is unlinked from your account, and keeps its personal link and GCash (you may still be owed).
 - **Settings** (`/settings`): your account (email, Log out) and **Delete account**: same as leaving every trip, then the login is deleted. Blocked while you're admin of a trip: it names them, delete them first (handing a trip over isn't in v1). Room for preferences (appearance presets) after v1.
 
 ---

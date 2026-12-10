@@ -6,6 +6,7 @@ import { loadDoc, settleData, type PayMember } from "@/app/pay/server";
 import { Summary } from "@/app/trips/[id]/summary";
 import { parseNotes, type Entry } from "@/lib/parse";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { SummarySkeleton } from "@/app/skeletons";
 
 // The trip's public link: the summary, read-only, no login. Keep it out of search engines and other sites' logs.
 const TOKEN = /^[0-9a-f]{64}$/;
@@ -21,7 +22,7 @@ export async function generateMetadata(props: PageProps<"/s/[token]">): Promise<
 
 export default function Public(props: PageProps<"/s/[token]">) {
   return (
-    <Suspense fallback={<p className="px-4 pt-6 text-muted">Loading…</p>}>
+    <Suspense fallback={<div className="px-4 pt-6"><SummarySkeleton /></div>}>
       <PublicView params={props.params} />
     </Suspense>
   );
@@ -57,7 +58,7 @@ async function PublicView({ params }: { params: PageProps<"/s/[token]">["params"
     e.type === "expense" ? [e] : e.type === "error" ? [{ ...e, text: "", error: "", unknown: undefined }] : [],
   );
   return (
-    <div className="frame flex flex-1 flex-col gap-8 px-4 pt-6 pb-16">
+    <div className="appear frame flex flex-1 flex-col gap-8 px-4 pt-6 pb-16">
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold break-words">{trip.title}</h1>
         <p className="text-sm text-muted">Updated {ago(new Date(trip.updated_at))}</p>

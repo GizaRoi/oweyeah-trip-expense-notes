@@ -26,7 +26,7 @@ export function DeleteAccount() {
       <p className="text-sm text-muted">You leave every trip. Your names stay in them, so what you owe or are owed still counts.</p>
       {adminOf.length > 0 && (
         <p className="text-sm text-warn">
-          You&apos;re the admin of {adminOf.join(", ")}. Delete {adminOf.length === 1 ? "that trip" : "those trips"} first (People → Trip).
+          You&apos;re the admin of {adminOf.join(", ")}. Delete {adminOf.length === 1 ? "that trip" : "those trips"} first (Manage → Trip).
         </p>
       )}
       {error && <p className="text-sm text-warn">{error}</p>}

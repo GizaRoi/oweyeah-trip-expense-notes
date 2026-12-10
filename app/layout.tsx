@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Geist, JetBrains_Mono, Lora, Nunito } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "./analytics";
 import { THEME_SCRIPT } from "./theme";
@@ -8,6 +8,10 @@ const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
 });
+// Notepad fonts people can pick in Settings: not preloaded, so only a chosen one is downloaded.
+const lora = Lora({ variable: "--font-lora", subsets: ["latin"], preload: false });
+const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin"], preload: false });
+const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], preload: false });
 
 // Absolute links in previews (og:url, og:image) point at production on Vercel.
 const site = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000";
@@ -32,7 +36,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // data-theme is set by THEME_SCRIPT before React loads.
-    <html lang="en" className={`${geistSans.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${geistSans.variable} ${lora.variable} ${nunito.variable} ${jetbrains.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         {/* Applies the saved theme before the first paint, so a dark or pink page never flashes light. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
