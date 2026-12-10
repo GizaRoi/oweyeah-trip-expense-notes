@@ -8,9 +8,16 @@ import { parseNotes, type Entry } from "@/lib/parse";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // The trip's public link: the summary, read-only, no login. Keep it out of search engines and other sites' logs.
-export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
-
 const TOKEN = /^[0-9a-f]{64}$/;
+
+// The chat preview's title; the picture is opengraph-image.tsx.
+export async function generateMetadata(props: PageProps<"/s/[token]">): Promise<Metadata> {
+  const { token } = await props.params;
+  const admin = createAdminClient();
+  const trip = admin && TOKEN.test(token) ? (await admin.from("trips").select("title").eq("share_token", token).maybeSingle()).data : null;
+  const title = trip ? `${trip.title} · who owes who` : "OweYeah";
+  return { title, openGraph: { title, siteName: "OweYeah" }, robots: { index: false, follow: false }, referrer: "no-referrer" };
+}
 
 export default function Public(props: PageProps<"/s/[token]">) {
   return (

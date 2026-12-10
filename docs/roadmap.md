@@ -86,8 +86,9 @@ The core of the app, as pure functions with tests. Everything later builds on th
 
 ## Phase 9b: Launch polish
 - How to write it guide ✅: `/guide` (linked from the landing page and the trips ? button) and the trip's ? sheet with Add; trust reminders first.
-- Landing page: animated demo, how it works, "friends don't need an account".
-- Link previews (Open Graph) for `/s/` and `/m/` links, app icon, installable (PWA).
+- Landing page ✅: the last sample line types itself in and Settle up updates (real parser and settle math), 3 steps, "friends don't need an account".
+- Link previews ✅: `/s/` shows title, total, people and transfers; `/m/` only "Your OweYeah link" and the trip title; a site card for the landing page.
+- App icon, installable (PWA).
 - Animations (sheets, chips, page fades), respecting reduce motion.
 - Skeleton loading screens instead of "Loading…", only where the wait is long enough to notice.
 - Vercel Web Analytics and Speed Insights; error tracking.
