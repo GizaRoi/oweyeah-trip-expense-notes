@@ -85,6 +85,7 @@ The core of the app, as pure functions with tests. Everything later builds on th
 - By hand: Supabase Security and Performance Advisors, Auth redirect URLs, rotate the secret key, Action secrets.
 
 ## Phase 9b: Launch polish
+- How to write it guide ✅: `/guide` (linked from the landing page and the trips ? button) and the trip's ? sheet with Add; trust reminders first.
 - Landing page: animated demo, how it works, "friends don't need an account".
 - Link previews (Open Graph) for `/s/` and `/m/` links, app icon, installable (PWA).
 - Animations (sheets, chips, page fades), respecting reduce motion.
