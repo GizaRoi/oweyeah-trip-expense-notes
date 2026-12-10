@@ -275,10 +275,14 @@ const hints = (members: Member[]) => [
 // shortcut: @codemirror/view is pinned to 6.43.15. From 6.44.0, typing at the end of a line with a chip below it
 // replaced the line break (the next entry merged up). Before upgrading, retest that on a trip.
 // Font, spacing and padding go through CodeMirror's theme: its built-in styles beat plain CSS rules in globals.css.
+// Colors come from the page theme (CodeMirror's defaults are for a light page: a black cursor in dark mode).
 const look = EditorView.theme({
+  "&.cm-focused": { outline: "none" },
   ".cm-scroller": { fontFamily: "var(--notes-font)", lineHeight: "1.6" }, // --notes-font: Settings → Notes font
-  ".cm-content": { padding: "1.25rem 0" },
+  ".cm-content": { padding: "1.25rem 0", minHeight: "16rem", caretColor: "var(--fg)" }, // caretColor: phones' own cursor
   ".cm-line": { padding: "0 1.25rem" },
+  ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--fg)" },
+  ".cm-placeholder": { color: "var(--color-muted)" },
 });
 
 type Props = {
