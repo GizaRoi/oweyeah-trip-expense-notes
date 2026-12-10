@@ -1,7 +1,9 @@
 "use client";
 // The landing page's sample notes: the last two lines type themselves in, one after the other, and Settle up changes
-// after each, worked out by the app's own parser and settle math. Reduced motion: the finished notes, no typing.
+// after each, worked out by the app's own parser and settle math. It shows the app's motion too: changed amounts glow,
+// new transfers rise in (globals.css). Reduced motion: the finished notes, no typing.
 import { useEffect, useState } from "react";
+import { Glow } from "./motion";
 import { parseNotes } from "@/lib/parse";
 import { peso, summarize } from "@/lib/settle";
 
@@ -73,8 +75,11 @@ export function LandingDemo() {
       <div className="flex flex-col gap-1 border-t border-field pt-4 tabular-nums">
         <p className="text-sm text-muted">Settle up</p>
         {SETTLE[finished].map((t) => (
-          <p key={`${t.from}-${t.to}`}>
-            {t.from} → {t.to} <span className="text-accent">{peso(t.amount)}</span>
+          <p key={`${t.from}-${t.to}`} className="rise">
+            {t.from} → {t.to}{" "}
+            <span className="text-accent">
+              <Glow value={t.amount}>{peso(t.amount)}</Glow>
+            </span>
           </p>
         ))}
       </div>
