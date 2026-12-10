@@ -17,7 +17,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Wake Supabase
-        run: curl -fsS "$SUPABASE_URL/rest/v1/trips?select=id&limit=1" -H "apikey: $SUPABASE_ANON_KEY" -o /dev/null
+        run: |
+          curl -fsS "$SUPABASE_URL/rest/v1/trips?select=id&limit=1" -H "apikey: $SUPABASE_ANON_KEY" -o /dev/null
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
