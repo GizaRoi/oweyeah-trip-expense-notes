@@ -84,4 +84,4 @@ The core of the app, as pure functions with tests. Everything later builds on th
 - Make the repo public or not (it starts private).
 
 ## Later (not v1)
-Paste from GC · Taglish keywords · LLM "Ask AI" in the fix sheet · "Edited by X" per entry · a "Plan updated" marker · virtualising very long notes.
+Paste from GC · Taglish keywords · LLM "Ask AI" in the fix sheet · "Edited by X" per entry · a "Plan updated" marker · virtualising very long notes · "You're Gwen?" on the public link (a phone that opened a personal link asks "Are you Gwen?") · lighter notes syncing (fewer Realtime messages against the free quota) · checking that uploads really are QR codes or receipts.

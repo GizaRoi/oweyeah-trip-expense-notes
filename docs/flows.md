@@ -424,7 +424,7 @@ Latest numbers: oweyeah.vercel.app/s/abc123
 
 **Personal links `/m/[token]`** (no login)
 - One per member, a long random token. Opening it acts as that member: their transfers first ("You owe Jan ₱1,989"), Mark paid, set GCash (number and/or QR) and bank QRs, confirm payments to them, the full summary, and the notes read-only (the viewer role).
-- The phone remembers it after the first open, so the public `/s/` link from the GC also shows "You're Gwen" with her actions (Phase 6, with the public link).
+- Later (not v1): the phone remembers it after the first open, so the public `/s/` link from the GC asks "Are you Gwen?" and leads to her page.
 - First open records when it was opened (from the browser, so a chat app's link preview doesn't count), and the page asks "Add your GCash so people can pay you" (skippable).
 - **Never asks to log in.** The token in the link is the only key: reading (notes, summary) goes through a token-checked RPC like the public link's `get_trip_summary(token)`, and writes go through server routes that check the token and do only that member's actions. A personal-link page never writes to the Yjs doc directly; the server appends the "paid" line itself.
 - **Reset link** (admin, per member): the old link stops working. Use it when a link leaks.
@@ -483,6 +483,12 @@ A logged-in admin or collaborator linked to a member ("Which one is you?") also 
 ## Later (not v1)
 
 - **Paste from GC**: recognize hand-written GC summaries (`grab 500` then `roi: 125` lines) when pasted, and convert each block into one line with exact amounts. Ask "Who paid these?" once per paste, and flag shares that don't add up to the total. Collect real GC examples first (`roi - 125`, `roi=125`, `@roi 125`).
+
+- **"Are you Gwen?" on the public link**: a phone that opened a personal link remembers it (per trip, on the phone only), so the public `/s/` link asks "Are you Gwen?" and leads to her page.
+
+- **Lighter notes syncing**: send fewer Realtime messages while typing (bigger batches, skip presence when alone) to stay further under Supabase's free quota.
+
+- **Check what's uploaded**: confirm a QR upload really holds a QR code (decode it) and a receipt looks like a receipt, not any photo.
 
 - **Taglish keywords**: `bayad`/`nagbayad` = paid, `hati` = split, `lahat` = all, `kalahati` = half, `maliban kay` = except.
 
