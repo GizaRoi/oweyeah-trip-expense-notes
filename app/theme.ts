@@ -5,7 +5,7 @@ export type Theme = (typeof THEMES)[number];
 
 /** Sets data-theme and the browser bar color. Self-contained: layout.tsx inlines its source as the first script. */
 export function applyTheme(choice: string | null) {
-  const bars: Record<string, string> = { light: "#fdf3ea", dark: "#231c17", pink: "#fbe1ee" };
+  const bars: Record<string, string> = { light: "#fdf3ea", dark: "#231c17", pink: "#f3b5d3" };
   const media = matchMedia("(prefers-color-scheme: dark)");
   const set = () => {
     const t = choice && choice in bars ? choice : media.matches ? "dark" : "light";
