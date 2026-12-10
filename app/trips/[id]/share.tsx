@@ -1,7 +1,7 @@
 "use client";
 // The trip's public link /s/<token>: Share to GC (anyone on the trip), and the admin's on/off, Copy and Regenerate.
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { errorText } from "@/lib/errors";
 import type { Entry } from "@/lib/parse";
 import { linkText, summaryText } from "@/lib/share";
@@ -112,40 +112,47 @@ export function PublicLink({ tripId, token }: { tripId: string; token: string | 
   const { set, busy, error } = useSetShare(tripId);
   // Remembers which link was copied, so a new link (Regenerate, or off and on) shows "Copy" again.
   const [copied, setCopied] = useState<string | null>(null);
+  // The address only exists in the browser; the server draws the link without it.
+  const origin = useSyncExternalStore(() => () => {}, () => location.origin, () => "");
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-sm text-muted">Public link (read-only, no login)</h2>
-      {token ? (
-        <>
-          <p className="truncate text-sm">{shareUrl(token)}</p>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => navigator.clipboard.writeText(shareUrl(token)).then(() => setCopied(token))}
-              className="pill h-11 px-4 text-sm"
-            >
-              {copied === token ? "Copied ✓" : "Copy"}
-            </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => confirm("Make a new link? The old one stops working.") && set(true)}
-              className="pill h-11 px-4 text-sm"
-            >
-              Regenerate
-            </button>
-            <button type="button" disabled={busy} onClick={() => set(false)} className="h-11 rounded-full border border-danger px-4 text-sm text-danger">
-              Turn off
-            </button>
-          </div>
-        </>
-      ) : (
-        <button type="button" disabled={busy} onClick={() => set(true)} className="pill h-11 self-start px-4 text-sm">
-          Turn on
-        </button>
-      )}
-      <p className="text-sm text-muted">Anyone with it sees the summary and everyone&apos;s GCash and QR codes, not the notes.</p>
-      {error && <p className="text-sm text-warn">{error}</p>}
+      <h2 className="text-sm text-muted">Public link</h2>
+      <div className="flex flex-col gap-3 rounded-2xl bg-surface p-4 shadow-sm">
+        <p className="text-sm text-muted">
+          Anyone with this link can see who owes who and everyone&apos;s GCash and QR codes. They can&apos;t see the notes, and
+          they don&apos;t need to log in.
+        </p>
+        {token ? (
+          <>
+            <p className="truncate text-sm">{origin}/s/{token}</p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => navigator.clipboard.writeText(shareUrl(token)).then(() => setCopied(token))}
+                className="pill h-11 px-4 text-sm"
+              >
+                {copied === token ? "Copied ✓" : "Copy"}
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => confirm("Make a new link? The old one stops working.") && set(true)}
+                className="pill h-11 px-4 text-sm"
+              >
+                New link
+              </button>
+              <button type="button" disabled={busy} onClick={() => set(false)} className="h-11 rounded-full border border-danger px-4 text-sm text-danger">
+                Turn off
+              </button>
+            </div>
+          </>
+        ) : (
+          <button type="button" disabled={busy} onClick={() => set(true)} className="pill h-11 self-start px-4 text-sm">
+            Turn on
+          </button>
+        )}
+        {error && <p className="text-sm text-warn">{error}</p>}
+      </div>
     </section>
   );
 }
