@@ -1,7 +1,11 @@
+import { Baloo_2 } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
 import { LandingDemo } from "./landing-demo";
 import { SignInButton } from "./sign-in-button";
+
+// The name gets its own font so it reads as a logo; everything else stays Geist.
+const brand = Baloo_2({ weight: "700", subsets: ["latin"] });
 
 const STEPS = ["Type expenses like a note", "Send each friend their own link", "Everyone sees who to pay, and how much"];
 
@@ -17,7 +21,7 @@ export default function Home(props: PageProps<"/">) {
     // the 1fr rows above and below keep the left column centered on the sample however tall it gets.
     <main className="frame flex flex-1 flex-col gap-8 px-5 pt-12 md:landscape:grid md:landscape:grid-cols-2 md:landscape:grid-rows-[1fr_auto_auto_auto_auto_1fr] md:landscape:content-center md:landscape:gap-x-12 md:landscape:gap-y-6 md:landscape:pb-12">
       <div className="flex flex-col gap-2 md:landscape:row-start-2">
-        <h1 className="text-3xl font-semibold tracking-tight">OweYeah</h1>
+        <h1 className={`${brand.className} text-4xl leading-tight`}>OweYeah</h1>
         <p className="text-lg text-muted">Log trip expenses like a note. Get the fewest transfers to settle up.</p>
         <Link href="/guide" className="self-start text-accent underline-offset-4 hover:underline">
           How to write it →
