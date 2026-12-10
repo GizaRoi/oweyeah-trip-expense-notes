@@ -14,13 +14,14 @@ import { createClient } from "@/lib/supabase/client";
 import { Editor } from "./editor";
 import { goLive } from "./live";
 import { MyDetails } from "@/app/pay/ui";
+import { ShareToGc } from "./share";
 import { Summary, type Pay } from "./summary";
 
 const COLORS = ["#16a34a", "#2563eb", "#db2777", "#d97706", "#7c3aed", "#0891b2"];
 
-type Props = { tripId: string; title: string; members: Member[]; me: string | null; pay: Pay | null; unopened: number };
+type Props = { tripId: string; title: string; members: Member[]; me: string | null; pay: Pay | null; unopened: number; share: { token: string | null; admin: boolean } };
 
-export function Notepad({ tripId, title, members: fresh, me, pay, unopened }: Props) {
+export function Notepad({ tripId, title, members: fresh, me, pay, unopened, share }: Props) {
   // Same members after a data refresh (e.g. after Mark paid) keep the same array, so the editor isn't rebuilt.
   const [members, setMembers] = useState(fresh);
   if (JSON.stringify(members) !== JSON.stringify(fresh)) setMembers(fresh);
@@ -161,6 +162,14 @@ export function Notepad({ tripId, title, members: fresh, me, pay, unopened }: Pr
               {unopened} {unopened === 1 ? "person hasn't" : "people haven't"} opened their link · <span className="text-accent">Send</span>
             </Link>
           )}
+          <ShareToGc
+            tripId={tripId}
+            title={title}
+            {...share}
+            entries={entries}
+            members={names}
+            gcash={Object.fromEntries(Object.entries(pay?.details ?? {}).map(([n, d]) => [n, d.gcash]))}
+          />
           {pay?.token && me && <MyDetails token={pay.token} details={pay.details[me]} />}
         </Summary>
       </main>
