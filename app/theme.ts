@@ -24,4 +24,8 @@ export function applyTheme(choice: string | null) {
   Object.assign(window, { themeMedia: media });
 }
 
-export const THEME_SCRIPT = `try{(${applyTheme.toString()})(localStorage.getItem("theme"))}catch(e){}`;
+// The notepad's font (globals.css, [data-notes-font]), also per device. "" is the default monospace.
+export const NOTES_FONTS = ["", "phone", "lora", "nunito", "jetbrains"] as const;
+export type NotesFont = (typeof NOTES_FONTS)[number];
+
+export const THEME_SCRIPT = `try{(${applyTheme.toString()})(localStorage.getItem("theme"));document.documentElement.dataset.notesFont=localStorage.getItem("notesFont")||""}catch(e){}`;

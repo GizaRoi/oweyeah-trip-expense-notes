@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BackIcon } from "@/app/back-icon";
 
 export const metadata: Metadata = { title: "Privacy · OweYeah" };
 
@@ -9,7 +10,7 @@ export default function Privacy() {
     <div className="frame flex flex-1 flex-col">
       <header className="flex items-center gap-2 px-4 pt-4">
         <Link href="/" aria-label="Back" className="pill grid size-11 shrink-0 place-items-center">
-          ←
+          <BackIcon />
         </Link>
         <h1 className="text-xl font-semibold">Privacy</h1>
       </header>
@@ -47,7 +48,7 @@ export default function Privacy() {
         <section className="flex flex-col gap-1">
           <h2>Deleting it</h2>
           <p>
-            The admin can delete a trip (People → Trip): its notes, names, payments, QR codes and receipts are deleted for good. You can
+            The admin can delete a trip (Manage → Trip): its notes, names, payments, QR codes and receipts are deleted for good. You can
             leave a trip, or delete your account in Settings. Your name stays in the trips you were in, because others&apos; balances
             depend on it; ask the trip&apos;s admin to rename or remove it.
           </p>
