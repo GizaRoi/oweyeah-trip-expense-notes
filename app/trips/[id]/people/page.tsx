@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { CancelInvite, InviteLink, Remove, PickMeHere } from "./actions";
 import { PublicLink } from "../share";
 import { Links } from "./links";
+import { Members } from "./members-ui";
 
 // Who can open the trip. The admin invites and removes collaborators; anyone not linked yet can pick who they are.
 export default function People(props: PageProps<"/trips/[id]/people">) {
@@ -21,7 +22,7 @@ async function PeopleView({ params }: { params: PageProps<"/trips/[id]/people">[
   const [{ data: trip }, { data: auth }] = await Promise.all([
     supabase
       .from("trips")
-      .select("title, share_token, members(id, name, user_id, position), trip_access(user_id, role)")
+      .select("title, share_token, members(id, name, aliases, user_id, position), trip_access(user_id, role)")
       .eq("id", id)
       .order("position", { referencedTable: "members" })
       .maybeSingle(),
@@ -53,6 +54,8 @@ async function PeopleView({ params }: { params: PageProps<"/trips/[id]/people">[
 
       <main className="flex flex-col gap-8 px-4 pt-6 pb-28">
         {!nameOf(uid ?? "") && open.length > 0 && <PickMeHere tripId={id} members={open} />}
+
+        <Members tripId={id} members={trip.members} admin={admin} />
 
         {admin && <PublicLink tripId={id} token={trip.share_token} />}
 
