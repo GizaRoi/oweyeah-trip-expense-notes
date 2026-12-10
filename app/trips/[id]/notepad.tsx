@@ -230,12 +230,35 @@ export function Notepad({ tripId, title, members: fresh, me, pay, unopened, shar
           {pay?.token && me && <MyDetails token={pay.token} details={pay.details[me]} />}
         </Summary>
       </main>
-      <a
-        href="#summary"
-        className="pill fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 px-5 py-3 font-medium group-has-[.cm-focused]:hidden md:hidden"
-      >
-        Settle up ↓
-      </a>
+      <SettleUpButton />
     </div>
+  );
+}
+
+/** Phone: jumps to Settle up. Slides away once the Settle up heading is in the top half of the screen (tapping it scrolls there). */
+function SettleUpButton() {
+  const [there, setThere] = useState(false);
+  useEffect(() => {
+    const summary = document.getElementById("summary");
+    if (!summary) return;
+    // The root is the top half of the screen: "intersecting" = Settle up has reached it.
+    const io = new IntersectionObserver(([e]) => setThere(e.isIntersecting || e.boundingClientRect.top < 0), { rootMargin: "0px 0px -50% 0px" });
+    io.observe(summary);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <a
+      href="#summary"
+      aria-hidden={there || undefined}
+      tabIndex={there ? -1 : undefined}
+      onClick={(e) => {
+        e.preventDefault();
+        const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        document.getElementById("summary")?.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+      }}
+      className={`pill fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 px-5 py-3 font-medium transition-[translate,opacity] duration-300 group-has-[.cm-focused]:hidden motion-reduce:transition-none md:hidden ${there ? "pointer-events-none translate-y-[calc(100%+2rem)] opacity-0" : ""}`}
+    >
+      Settle up ↓
+    </a>
   );
 }

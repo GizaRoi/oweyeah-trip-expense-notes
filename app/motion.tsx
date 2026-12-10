@@ -1,6 +1,6 @@
 "use client";
 // Small motion helpers; the animations themselves are in globals.css (all off with "reduce motion").
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -18,6 +18,12 @@ export function useLeave(close: () => void, ms = 200) {
 /** Bottom sheet (centered card on desktop) that slides in and out. Tapping outside closes it. */
 export function Sheet({ label, onClose, children }: { label: string; onClose: () => void; children: (close: () => void) => ReactNode }) {
   const [leaving, close] = useLeave(onClose);
+  // Escape closes it, like tapping outside (keyboards on desktop and tablets).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, [close]);
   return (
     <div
       role="dialog"
