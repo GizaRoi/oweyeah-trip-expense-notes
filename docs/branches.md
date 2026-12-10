@@ -18,3 +18,4 @@
 - After a hotfix lands, merge `main` back into `dev` so the fix isn't lost on the next release. (`main` merges into `dev`; the `hotfix/` branch itself never does.)
 - Names are lowercase with hyphens, short and descriptive: `feat/share-to-gc`, `fix/rounding-under-1-peso`.
 - Delete a branch once it's merged.
+- Only `main` and `dev` deploy on Vercel (`vercel.json`, `git.deploymentEnabled`): the free plan caps deployments per day, so other branches get no preview. Test on `dev`.
