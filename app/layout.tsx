@@ -7,7 +7,12 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
+// Absolute links in previews (og:url, og:image) point at production on Vercel.
+const site = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(site),
+  openGraph: { type: "website", siteName: "OweYeah", url: "/" },
   title: "OweYeah",
   description: "Log trip expenses like a note, settle up in the fewest transfers.",
 };

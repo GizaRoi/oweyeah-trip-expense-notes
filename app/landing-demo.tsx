@@ -1,48 +1,57 @@
 "use client";
-// The landing page's sample notes: the last line types itself in and Settle up changes with it, worked out by the
-// app's own parser and settle math. Reduced motion: the finished notes, no typing.
+// The landing page's sample notes: the last two lines type themselves in, one after the other, and Settle up changes
+// after each, worked out by the app's own parser and settle math. Reduced motion: the finished notes, no typing.
 import { useEffect, useState } from "react";
 import { parseNotes } from "@/lib/parse";
 import { peso, summarize } from "@/lib/settle";
 
 const MEMBERS = ["roi", "gwen", "ghee", "louise"];
-const LINES: { text: string; comment?: string; chip: string }[] = [
+type Line = { text: string; comment?: string; chip: string };
+const FIXED: Line[] = [
   { text: "roi paid grab 500, only roi, gwen", chip: "₱500 · roi ₱250 · gwen ₱250" },
   { text: "ghee paid dinner 3000, split all, ghee half", comment: "(thx ghee!)", chip: "₱3,000 · ghee ₱1,500 · 3 × ₱500" },
-  { text: "gwen paid movies 1600, split all", chip: "₱1,600 · 4 × ₱400" },
 ];
-const TYPED = { text: "louise paid dessert 400, split all", chip: "₱400 · 4 × ₱100" };
+const TYPED: Line[] = [
+  { text: "gwen paid movies 1600, split all", chip: "₱1,600 · 4 × ₱400" },
+  { text: "louise paid dessert 400, split all", chip: "₱400 · 4 × ₱100" },
+];
 
-function transfers(lines: string[]) {
-  const entries = parseNotes(lines.join("\n"), MEMBERS.map((name) => ({ name, aliases: [] })));
-  const expenses = entries.flatMap((e) => (e.type === "expense" ? [e.expense] : []));
-  return summarize(expenses, MEMBERS).transfers;
-}
-const BEFORE = transfers(LINES.map((l) => l.text));
-const AFTER = transfers([...LINES.map((l) => l.text), TYPED.text]);
+/** Settle up after the fixed lines plus the first `done` typed ones. */
+const SETTLE = [0, 1, 2].map((done) => {
+  const text = [...FIXED, ...TYPED.slice(0, done)].map((l) => l.text).join("\n");
+  const entries = parseNotes(text, MEMBERS.map((name) => ({ name, aliases: [] })));
+  return summarize(entries.flatMap((e) => (e.type === "expense" ? [e.expense] : [])), MEMBERS).transfers;
+});
 
 export function LandingDemo() {
-  const [n, setN] = useState(TYPED.text.length);
+  // Which typed line is being typed (TYPED.length = all done), and how many of its letters are showing.
+  const [at, setAt] = useState({ line: TYPED.length, n: 0 });
 
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let i = 0;
+    let line = 0;
+    let n = 0;
     let timer: ReturnType<typeof setTimeout>;
     const step = () => {
-      setN(i);
-      // Type a letter every 60 ms; hold the finished line for 3 s, then start over.
-      timer = i < TYPED.text.length ? setTimeout(step, 60) : setTimeout(() => ((i = 0), step()), 3000);
-      i++;
+      setAt({ line, n });
+      if (n < TYPED[line].text.length) {
+        n++;
+        timer = setTimeout(step, 60); // a letter every 60 ms
+      } else if (line < TYPED.length - 1) {
+        timer = setTimeout(() => ((line++, (n = 0)), step()), 2000); // 2 s on the finished line, then the next
+      } else {
+        timer = setTimeout(() => ((line = 0), (n = 0), step()), 3000); // all done: hold 3 s, start over
+      }
     };
     timer = setTimeout(step, 800);
     return () => clearTimeout(timer);
   }, []);
 
-  const done = n >= TYPED.text.length;
-  const list = done ? AFTER : BEFORE;
+  const done = (i: number) => i < at.line || (i === at.line && at.n >= TYPED[i].text.length);
+  const finished = TYPED.filter((_, i) => done(i)).length;
   return (
     <>
-      {LINES.map((l) => (
+      {FIXED.map((l) => (
         <div key={l.text}>
           <p>
             {l.text}
@@ -51,19 +60,19 @@ export function LandingDemo() {
           <p className="text-sm text-muted tabular-nums">{l.chip}</p>
         </div>
       ))}
-      <div aria-hidden>
-        <p className="min-h-6">
-          {TYPED.text.slice(0, n)}
-          {!done && <span className="ml-px inline-block h-5 w-px translate-y-1 animate-pulse bg-foreground" />}
-        </p>
-        <p className="min-h-5 text-sm text-muted tabular-nums">{done ? TYPED.chip : ""}</p>
-      </div>
-      <p className="sr-only">
-        {TYPED.text}. {TYPED.chip}
-      </p>
+      {TYPED.map((l, i) => (
+        <div key={l.text} aria-hidden>
+          <p className="min-h-6">
+            {i < at.line ? l.text : i === at.line ? l.text.slice(0, at.n) : ""}
+            {i === at.line && !done(i) && <span className="ml-px inline-block h-5 w-px translate-y-1 animate-pulse bg-foreground" />}
+          </p>
+          <p className="min-h-5 text-sm text-muted tabular-nums">{done(i) ? l.chip : ""}</p>
+        </div>
+      ))}
+      <p className="sr-only">{TYPED.map((l) => `${l.text}. ${l.chip}.`).join(" ")}</p>
       <div className="flex flex-col gap-1 border-t border-black/5 pt-4 tabular-nums">
         <p className="text-sm text-muted">Settle up</p>
-        {list.map((t) => (
+        {SETTLE[finished].map((t) => (
           <p key={`${t.from}-${t.to}`}>
             {t.from} → {t.to} <span className="text-accent">{peso(t.amount)}</span>
           </p>

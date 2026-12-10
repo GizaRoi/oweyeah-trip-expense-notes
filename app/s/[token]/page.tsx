@@ -16,7 +16,7 @@ export async function generateMetadata(props: PageProps<"/s/[token]">): Promise<
   const admin = createAdminClient();
   const trip = admin && TOKEN.test(token) ? (await admin.from("trips").select("title").eq("share_token", token).maybeSingle()).data : null;
   const title = trip ? `${trip.title} · who owes who` : "OweYeah";
-  return { title, openGraph: { title, siteName: "OweYeah" }, robots: { index: false, follow: false }, referrer: "no-referrer" };
+  return { title, openGraph: { title, type: "website", siteName: "OweYeah", url: `/s/${token}`, description: "Who owes who on this trip, and how to pay." }, robots: { index: false, follow: false }, referrer: "no-referrer" };
 }
 
 export default function Public(props: PageProps<"/s/[token]">) {
