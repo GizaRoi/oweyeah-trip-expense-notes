@@ -16,6 +16,67 @@
   --font-sans: var(--font-geist-sans);
 }
 
+/* Switching themes fades every color (page tint included) instead of jumping: the theme colors are registered
+   as colors so the browser can animate them. Browsers without @property just switch. */
+@property --bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --tint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --surface {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --field {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --fg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --on-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --warn {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --danger {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+:root {
+  transition: --bg 0.35s ease, --tint 0.35s ease, --surface 0.35s ease, --field 0.35s ease, --fg 0.35s ease, --muted 0.35s ease, --accent 0.35s ease, --on-accent 0.35s ease, --warn 0.35s ease, --danger 0.35s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    transition: none;
+  }
+}
+
 :root {
   color-scheme: light;
   --bg: #fbfaf8;
