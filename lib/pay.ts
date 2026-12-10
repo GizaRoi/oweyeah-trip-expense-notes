@@ -1,4 +1,4 @@
-// Settling up: the line Mark paid adds to the notes, and the inputs around it. Pure, unit-tested.
+// Settling up: the line Mark as paid adds to the notes, and the inputs around it. Pure, unit-tested.
 
 /** "2,739.50" or "₱2739" → 273950 centavos. Null unless it's a plain positive amount with at most 2 decimals. */
 export function parsePesos(input: string): number | null {

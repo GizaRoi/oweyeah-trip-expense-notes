@@ -1,6 +1,6 @@
 "use server";
 // Member changes. The database function checks who may act (RLS role) and changes the member; only then does the
-// service role rewrite the notes, the same way Mark paid does. Messages returned here are written for people.
+// service role rewrite the notes, the same way Mark as paid does. Messages returned here are written for people.
 import { changeNotes, loadDoc } from "@/app/pay/server";
 import { errorText, logError } from "@/lib/errors";
 import { dropMember, excludeEdits, renameEdits, splitAllWith, type Edit } from "@/lib/members";

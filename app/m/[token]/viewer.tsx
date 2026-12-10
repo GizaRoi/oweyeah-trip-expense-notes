@@ -1,5 +1,5 @@
 "use client";
-// The viewer role: your transfers first, how to pay, Mark paid, Confirm, your payment details, and the notes read-only.
+// The viewer role: your transfers first, how to pay, Mark as paid, Confirm, your payment details, and the notes read-only.
 import { useEffect, useMemo, useState } from "react";
 import { markOpened } from "@/app/pay/actions";
 import type { PayDetails, Payment } from "@/app/pay/server";

@@ -1,6 +1,6 @@
 "use client";
 // Totals, transfers and "Show for", recomputed from the parsed notes on every change.
-// With `pay`: tap a transfer for how to pay, Mark paid on your own, and Confirm payments made to you.
+// With `pay`: tap a transfer for how to pay, Mark as paid on your own, and Confirm payments made to you.
 import { useState } from "react";
 import type { PayDetails, Payment } from "@/app/pay/server";
 import { ConfirmPayment, MarkPaid, PayTo } from "@/app/pay/ui";
@@ -29,7 +29,7 @@ export function Summary({
 }) {
   const [who, setWho] = useState(me ?? "");
   const [open, setOpen] = useState("");
-  // Payment lines in the notes, with what Mark paid stored about them (receipt, confirmed), matched by their exact text.
+  // Payment lines in the notes, with what Mark as paid stored about them (receipt, confirmed), matched by their exact text.
   const used = new Set<string>();
   const paidLines = entries.flatMap((e) => {
     if (e.type !== "expense" || e.expense.kind !== "payment") return [];

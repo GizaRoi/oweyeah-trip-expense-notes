@@ -29,7 +29,7 @@ export const TOPICS: Topic[] = [
   },
   {
     title: "Paying back",
-    examples: [{ line: "{2} paid {0} 750", means: "A name right after paid means paying someone back. Mark paid writes this for you." }],
+    examples: [{ line: "{2} paid {0} 750", means: "A name right after paid means paying someone back. Mark as paid writes this for you." }],
   },
   {
     title: "Money coming back",
@@ -51,7 +51,7 @@ export const REMINDERS = [
   "OweYeah runs on trust. Only add people you'd lend money to.",
   "Everyone in a trip can edit every line, amounts included. Check the notes before you pay, and say so in the group chat when you change someone else's line.",
   "The admin runs the trip: they can rename and remove people, archive it, and delete it with everything in it. Keep your own receipts.",
-  "OweYeah doesn't move money. Mark paid is a promise; the person paid confirms when it arrives.",
+  "OweYeah doesn't move money. Mark as paid is a promise; the person paid confirms when it arrives.",
 ];
 
 /** Puts names into an example line. */

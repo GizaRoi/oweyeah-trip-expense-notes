@@ -24,7 +24,7 @@ Where OweYeah stands against other expense splitters, as of December 2026.
 5. **Edit many entries at once.** It's text: fix a name, paste a list, reorder lines, add a clause to three expenses. Forms and chat bots make you edit one expense at a time.
 6. **Fewest transfers, in whole pesos.** Balances are rounded so they still add up, and anything under ₱1 counts as settled. No ₱0.37 transfers.
 7. **Built for the Philippines.** Pesos, GCash (Phase 5), barkada-sized groups, Messenger and Viber sharing, and the GC summary format people already write by hand.
-8. **No login for most people.** Only whoever writes the notes signs in. Everyone else gets a personal link to see what they owe, mark paid and confirm payments.
+8. **No login for most people.** Only whoever writes the notes signs in. Everyone else gets a personal link to see what they owe, mark as paid and confirm payments.
 9. **Shared notes** (Phase 4). Several people can type in the same notes at once, like Google Docs. None of the competitors found do this.
 10. **Free to run.** Supabase, Vercel and Realtime free tiers, so there's no cost pressure to charge.
 
