@@ -37,6 +37,14 @@ export default function Privacy() {
           </p>
         </section>
         <section className="flex flex-col gap-1">
+          <h2>Visits and speed</h2>
+          <p>
+            Vercel Web Analytics and Speed Insights count visits and measure how fast pages load, to see what to fix. They use no
+            cookies and don&apos;t identify you. They see which kind of page was opened, never a link&apos;s code, a trip, or what&apos;s in
+            it.
+          </p>
+        </section>
+        <section className="flex flex-col gap-1">
           <h2>Deleting it</h2>
           <p>
             The admin can delete a trip (People → Trip): its notes, names, payments, QR codes and receipts are deleted for good. You can
