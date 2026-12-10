@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { SignInButton } from "./sign-in-button";
 
@@ -15,6 +16,9 @@ export default function Home(props: PageProps<"/">) {
       <div className="flex flex-col gap-2 md:landscape:row-start-2">
         <h1 className="text-3xl font-semibold tracking-tight">OweYeah</h1>
         <p className="text-lg text-muted">Log trip expenses like a note. Get the fewest transfers to settle up.</p>
+        <Link href="/guide" className="self-start text-accent underline-offset-4 hover:underline">
+          How to write it →
+        </Link>
       </div>
 
       <div className="flex flex-col gap-4 rounded-3xl bg-white p-5 shadow-sm md:landscape:col-start-2 md:landscape:row-span-5 md:landscape:row-start-1 md:landscape:self-center">
@@ -55,6 +59,9 @@ export default function Home(props: PageProps<"/">) {
       </Suspense>
       <div className="sticky bottom-0 -mx-5 mt-auto p-4 md:landscape:static md:landscape:row-start-4 md:landscape:m-0 md:landscape:p-0">
         <SignInButton />
+        <Link href="/privacy" className="mt-2 block text-center text-sm text-muted underline-offset-4 hover:underline">
+          Privacy
+        </Link>
       </div>
     </main>
   );

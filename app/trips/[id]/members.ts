@@ -1,8 +1,8 @@
 "use server";
 // Member changes. The database function checks who may act (RLS role) and changes the member; only then does the
-// service role rewrite the notes, the same way Mark paid does. Messages returned here are written for people.
+// service role rewrite the notes, the same way Mark as paid does. Messages returned here are written for people.
 import { changeNotes, loadDoc } from "@/app/pay/server";
-import { errorText } from "@/lib/errors";
+import { errorText, logError } from "@/lib/errors";
 import { dropMember, excludeEdits, renameEdits, splitAllWith, type Edit } from "@/lib/members";
 import type { Member } from "@/lib/parse";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -61,7 +61,7 @@ export async function addMember(tripId: string, name: string, exclude?: boolean)
     }
     return {};
   } catch (e) {
-    console.error(e);
+    logError(e);
     return { error: FAIL };
   }
 }
@@ -77,7 +77,7 @@ export async function renameMember(tripId: string, memberId: string, name: strin
     await rewrite(tripId, (text) => renameEdits(text, list, [res.data as string], name));
     return {};
   } catch (e) {
-    console.error(e);
+    logError(e);
     return { error: FAIL };
   }
 }
@@ -94,7 +94,7 @@ export async function mergeMember(tripId: string, from: string, into: string): P
     await rewrite(tripId, (text) => renameEdits(text, list, res.data as string[], intoName));
     return {};
   } catch (e) {
-    console.error(e);
+    logError(e);
     return { error: FAIL };
   }
 }
@@ -113,6 +113,10 @@ export async function removeMember(tripId: string, memberId: string, confirmed =
     if (!name) return { error: FAIL };
     const isAdmin = await supabase.rpc("is_trip_admin", { t: tripId });
     if (isAdmin.error || !isAdmin.data) return { error: errorText(isAdmin) || "Only the admin can remove people" };
+    // The notes are rewritten before the member is removed, so check here what the database would refuse later.
+    const trip = await supabase.from("trips").select("archived_at").eq("id", tripId).single();
+    if (trip.error) throw trip.error;
+    if (trip.data.archived_at) return { error: "This trip is archived. Unarchive it to change who's in it." };
     const list = await members(supabase, tripId);
     if (list.length <= 2) return { error: "A trip needs at least 2 people" };
     const paid = await supabase.from("payments").select("id", { count: "exact", head: true }).or(`payer_id.eq.${memberId},payee_id.eq.${memberId}`);
@@ -128,7 +132,7 @@ export async function removeMember(tripId: string, memberId: string, confirmed =
     const res = await supabase.rpc("remove_member", { p_member: memberId });
     return res.error ? { error: errorText(res) } : {};
   } catch (e) {
-    console.error(e);
+    logError(e);
     return { error: FAIL };
   }
 }

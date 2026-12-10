@@ -1,5 +1,5 @@
 "use client";
-// Settling-up pieces shared by the trip page and personal links: how to pay someone, Mark paid,
+// Settling-up pieces shared by the trip page and personal links: how to pay someone, Mark as paid,
 // Confirm / Not received, and your own payment details. All writes go through ./actions with the link token.
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -100,7 +100,7 @@ export function MarkPaid({ token, to, amount, onDone }: { token: string; to: str
       </label>
       <Err error={local || error} />
       <button disabled={busy} className="h-11 rounded-full bg-accent font-medium text-white disabled:opacity-50">
-        {busy ? "Saving…" : "Mark paid"}
+        {busy ? "Saving…" : "Mark as paid"}
       </button>
     </form>
   );

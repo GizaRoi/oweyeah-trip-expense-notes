@@ -1,7 +1,7 @@
 "use server";
 // Deleting a trip: the database function checks the admin and the typed title and deletes the rows; then the service
 // role removes the trip's stored images (QR codes and receipts live under "<trip id>/").
-import { errorText } from "@/lib/errors";
+import { errorText, logError } from "@/lib/errors";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -17,11 +17,11 @@ export async function deleteTrip(tripId: string, title: string): Promise<{ error
     const paths = (await Promise.all(folders.map(async (f) => ((await bucket!.list(`${tripId}/${f.name}`, { limit: 1000 })).data ?? []).map((x) => `${tripId}/${f.name}/${x.name}`)))).flat();
     if (paths.length) {
       const removed = await bucket!.remove(paths);
-      if (removed.error) console.error(removed.error);
+      if (removed.error) logError(removed.error);
     }
     return {};
   } catch (e) {
-    console.error(e);
+    logError(e);
     return { error: "Something went wrong. Try again." };
   }
 }

@@ -1,6 +1,7 @@
 "use server";
 // Viewer actions through a personal link (no login). The token is the only key: each action looks up its member
 // and does only what that member may do. Messages returned here are written for people; nothing raw goes back.
+import { logError } from "@/lib/errors";
 import { checkImage } from "@/lib/image";
 import { appendText, lineRange, normalizeGcash, parsePesos, paymentLine } from "@/lib/pay";
 import { createAdminClient, type Admin } from "@/lib/supabase/admin";
@@ -18,7 +19,7 @@ async function asMember(token: unknown, act: (admin: Admin, me: NonNullable<Awai
     if (!me) return { error: "This link doesn't work anymore. Ask the admin for a new one." };
     return await act(admin, me);
   } catch (e) {
-    console.error(e);
+    logError(e);
     return { error: FAIL };
   }
 }
@@ -88,6 +89,11 @@ export async function markPaid(token: string, form: FormData): Promise<Result> {
       .eq("name", String(form.get("to") ?? ""))
       .maybeSingle();
     if (!to || to.id === me.member.id) return { error: "Pick who you paid" };
+    // A leaked link can't flood the notes or Storage: up to 10 payments an hour per person (checked before the upload).
+    const hourAgo = new Date(Date.now() - 3600_000).toISOString();
+    const recent = await admin.from("payments").select("id", { count: "exact", head: true }).eq("payer_id", me.member.id).gt("created_at", hourAgo);
+    if (recent.error) throw recent.error;
+    if ((recent.count ?? 0) >= 10) return { error: "That's a lot of payments for one hour. Try again later." };
     const file = form.get("receipt");
     let receipt: string | null = null;
     if (file instanceof File && file.size) {
