@@ -112,7 +112,7 @@ class ErrorChip extends WidgetType {
 
 const grey = Decoration.mark({ class: "cm-comment" });
 
-function decorate(state: EditorState, members: Member[], actions: ChipActions): DecorationSet {
+function decorate(state: EditorState, members: Member[], actions: ChipActions, readOnly: boolean): DecorationSet {
   const doc = state.doc;
   const out = [];
   for (let n = 1; n <= doc.lines; n++) {
@@ -124,10 +124,10 @@ function decorate(state: EditorState, members: Member[], actions: ChipActions): 
     const text = chip(e, members.length);
     const at = doc.line(e.to + 1).to;
     if (e.type === "note" && e.warn) out.push(Decoration.widget({ widget: new NoteWarn(e.warn), block: true, side: 1 }).range(at));
-    if (e.type === "error") {
+    if (e.type === "error" && !readOnly) {
       const typo = e.unknown ? closestName(e.unknown, members) : null;
       out.push(Decoration.widget({ widget: new ErrorChip(text!, e.unknown, typo, members, actions), block: true, side: 1 }).range(at));
-    } else if (text) out.push(Decoration.widget({ widget: new Chip(text, false), block: true, side: 1 }).range(at));
+    } else if (text) out.push(Decoration.widget({ widget: new Chip(text, e.type === "error"), block: true, side: 1 }).range(at));
   }
   return Decoration.set(
     out.filter((d) => d.from < d.to || d.value.spec.widget),
@@ -267,15 +267,22 @@ const hints = (members: Member[]) => [
   Prec.high(keymap.of([{ key: "Tab", run: acceptHint }])),
 ];
 
-type Props = { text: Y.Text; awareness: Awareness; members: Member[]; viewRef: RefObject<EditorView | null>; actions: ChipActions };
+type Props = {
+  text: Y.Text;
+  awareness: Awareness;
+  members: Member[];
+  viewRef: RefObject<EditorView | null>;
+  actions: ChipActions;
+  readOnly?: boolean; // an archived trip: no typing, no chip buttons
+};
 
-export function Editor({ text, awareness, members, viewRef, actions }: Props) {
+export function Editor({ text, awareness, members, viewRef, actions, readOnly = false }: Props) {
   const parent = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const field = StateField.define<DecorationSet>({
-      create: (s) => decorate(s, members, actions),
-      update: (d, tr) => (tr.docChanged ? decorate(tr.state, members, actions) : d),
+      create: (s) => decorate(s, members, actions, readOnly),
+      update: (d, tr) => (tr.docChanged ? decorate(tr.state, members, actions, readOnly) : d),
       provide: (f) => EditorView.decorations.from(f),
     });
     const v = new EditorView({
@@ -292,6 +299,7 @@ export function Editor({ text, awareness, members, viewRef, actions }: Props) {
           typingHelp(members),
           hints(members),
           keepTagsInside,
+          ...(readOnly ? [EditorState.readOnly.of(true), EditorView.editable.of(false)] : []),
         ],
       }),
     });
@@ -300,7 +308,7 @@ export function Editor({ text, awareness, members, viewRef, actions }: Props) {
       viewRef.current = null;
       v.destroy();
     };
-  }, [text, awareness, members, viewRef, actions]);
+  }, [text, awareness, members, viewRef, actions, readOnly]);
 
   return <div ref={parent} className="h-full" />;
 }

@@ -11,20 +11,22 @@ import { Awareness } from "y-protocols/awareness";
 import * as Y from "yjs";
 import { fromBytea, toBytea, unsaved } from "@/lib/doc";
 import { parseNotes, type Entry, type Member } from "@/lib/parse";
+import { summarize } from "@/lib/settle";
 import { createClient } from "@/lib/supabase/client";
 import { Editor, type ChipActions } from "./editor";
 import { FixSheet } from "./fix-sheet";
 import { AddQuestion, useAddMember } from "./people/members-ui";
 import { goLive } from "./live";
 import { MyDetails } from "@/app/pay/ui";
+import { ArchivedBanner, ArchiveSuggestion } from "./archive";
 import { ShareToGc } from "./share";
 import { Summary, type Pay } from "./summary";
 
 const COLORS = ["#16a34a", "#2563eb", "#db2777", "#d97706", "#7c3aed", "#0891b2"];
 
-type Props = { tripId: string; title: string; members: Member[]; me: string | null; pay: Pay | null; unopened: number; share: { token: string | null; admin: boolean } };
+type Props = { tripId: string; title: string; members: Member[]; me: string | null; pay: Pay | null; unopened: number; share: { token: string | null; admin: boolean }; archived: boolean };
 
-export function Notepad({ tripId, title, members: fresh, me, pay, unopened, share }: Props) {
+export function Notepad({ tripId, title, members: fresh, me, pay, unopened, share, archived }: Props) {
   // Same members after a data refresh (e.g. after Mark paid) keep the same array, so the editor isn't rebuilt.
   const [members, setMembers] = useState(fresh);
   if (JSON.stringify(members) !== JSON.stringify(fresh)) setMembers(fresh);
@@ -98,7 +100,7 @@ export function Notepad({ tripId, title, members: fresh, me, pay, unopened, shar
       try {
         if (!navigator.onLine) throw new Error("offline");
         if (!loaded) await load();
-        if (queue.length) {
+        if (queue.length && !archived) { // archived: read-only (the database refuses these too)
           const n = queue.length;
           const saved = await supabase
             .from("trip_doc_updates")
@@ -129,10 +131,12 @@ export function Notepad({ tripId, title, members: fresh, me, pay, unopened, shar
       ytext.unobserve(show);
       idb.destroy();
     };
-  }, [doc, ytext, awareness, tripId, me]);
+  }, [doc, ytext, awareness, tripId, me, archived]);
 
   const entries = useMemo(() => parseNotes(text, members), [text, members]);
   const names = useMemo(() => members.map((m) => m.name), [members]);
+  const expenses = entries.flatMap((e) => (e.type === "expense" ? [e.expense] : []));
+  const even = expenses.some((x) => x.kind !== "payment") && summarize(expenses, names).transfers.length === 0;
 
   // The cursor goes where the fix is most likely: see `at` in lib/parse.ts.
   function goToLine([n, col]: [number, number]) {
@@ -161,9 +165,10 @@ export function Notepad({ tripId, title, members: fresh, me, pay, unopened, shar
           People
         </Link>
       </header>
+      {archived && <ArchivedBanner tripId={tripId} admin={share.admin} />}
       <main className="flex flex-col gap-8 px-4 pt-4 pb-24 md:grid md:min-h-0 md:flex-1 md:grid-cols-2 md:grid-rows-[minmax(0,1fr)] md:gap-8 md:pb-6">
         <div className="overflow-hidden rounded-2xl bg-white shadow-sm md:min-h-0">
-          <Editor text={ytext} awareness={awareness} members={members} viewRef={view} actions={actions} />
+          <Editor text={ytext} awareness={awareness} members={members} viewRef={view} actions={actions} readOnly={archived} />
         </div>
         {(adding.ask || adding.error) && (
           <div className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-md p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
@@ -188,7 +193,8 @@ export function Notepad({ tripId, title, members: fresh, me, pay, unopened, shar
             }}
           />
         )}
-        <Summary entries={entries} members={names} me={me} onFix={goToLine} pay={pay ?? undefined}>
+        <Summary entries={entries} members={names} me={me} onFix={archived ? undefined : goToLine} pay={pay ?? undefined}>
+          {even && !archived && share.admin && <ArchiveSuggestion tripId={tripId} />}
           {unopened > 0 && (
             <Link href={`/trips/${tripId}/people#links`} className="pill px-4 py-3 text-sm">
               {unopened} {unopened === 1 ? "person hasn't" : "people haven't"} opened their link · <span className="text-accent">Send</span>
@@ -198,6 +204,7 @@ export function Notepad({ tripId, title, members: fresh, me, pay, unopened, shar
             tripId={tripId}
             title={title}
             {...share}
+            archived={archived}
             entries={entries}
             members={names}
             gcash={Object.fromEntries(Object.entries(pay?.details ?? {}).map(([n, d]) => [n, d.gcash]))}

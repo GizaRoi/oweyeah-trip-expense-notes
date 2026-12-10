@@ -457,11 +457,11 @@ A logged-in admin or collaborator linked to a member ("Which one is you?") also 
 
 ## 5. Trip list, archive, delete
 
-- **`/trips`**: cards with title, your net ("You owe ₱1,989" / "You get ₱8,313" / "Settled"), member count and last edit. Sorted by last edit. Tabs: Active · Archived.
-- **Archive** (admin): it becomes read-only for everyone and moves to the Archived tab. The public link keeps working. Unarchive is possible.
-- **Delete** (admin, Settings → Danger zone): type the trip title to confirm. Hard delete cascades to the doc updates and snapshots, members and access, removes stored QR and receipt images, and makes the public and personal links 404.
-- **Leave trip** (non-admin): removes your access. Your member stays (your debts still count), is unlinked from your account, and keeps its personal link and GCash (you may still be owed).
-- **Delete account**: same as leaving every trip. Blocked while you're admin of a trip: hand it over or delete it first.
+- **`/trips`**: cards with title, your net ("You owe ₱1,989" / "You get ₱8,313" / "Settled"; only on trips where you picked who you are), member count and last edit. Sorted by last edit. Tabs: Active · Archived (`?tab=archived`). The header has **Settings**.
+- **Archive** (admin, People page → Trip): **never automatic**, even when everyone's even (an even trip may still be a plan that's adding costs). When everyone's even, the admin sees a suggestion under the summary: "Everyone's even 🎉 Done with this trip? Archive it". Archived: the notes and the people are read-only (enforced in the database: note saves are refused, and members can't be added, renamed, merged or removed), a banner says so, and it moves to the Archived tab. **Paying up still works** (Mark paid, Confirm, GCash and QR details): people often pay after a trip is "done". The public link keeps working, and "Link + summary" drops "(trip ongoing, may still change)". Unarchive is one tap.
+- **Delete** (admin, People page → Trip): type the trip title to confirm. Hard delete cascades to the doc updates and snapshots, members, links, payments and access, removes the stored QR and receipt images (everything under `<trip id>/` in Storage), and makes the public and personal links stop working.
+- **Leave trip** (non-admin, People page → Trip): removes your access. Your member stays (your debts still count), is unlinked from your account, and keeps its personal link and GCash (you may still be owed).
+- **Settings** (`/settings`): your account (email, Log out) and **Delete account**: same as leaving every trip, then the login is deleted. Blocked while you're admin of a trip: it names them, delete them first (handing a trip over isn't in v1). Room for preferences (appearance presets) after v1.
 
 ---
 

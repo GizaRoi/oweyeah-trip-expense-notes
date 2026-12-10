@@ -50,7 +50,7 @@ export function AddQuestion({ a }: { a: ReturnType<typeof useAddMember> }) {
   );
 }
 
-export function Members({ tripId, members, admin }: { tripId: string; members: M[]; admin: boolean }) {
+export function Members({ tripId, members, admin, archived }: { tripId: string; members: M[]; admin: boolean; archived: boolean }) {
   const router = useRouter();
   const [input, setInput] = useState("");
   const a = useAddMember(tripId, () => {
@@ -73,10 +73,10 @@ export function Members({ tripId, members, admin }: { tripId: string; members: M
       <h2 className="text-sm text-muted">People in the notes</h2>
       <ul className="flex flex-col">
         {members.map((m) => (
-          <Row key={m.id} tripId={tripId} m={m} members={members} admin={admin} />
+          <Row key={m.id} tripId={tripId} m={m} members={members} admin={admin && !archived} />
         ))}
       </ul>
-      {a.ask ? (
+      {archived ? null : a.ask ? (
         <AddQuestion a={a} />
       ) : (
         <form onSubmit={submit} className="flex gap-2">
