@@ -34,7 +34,7 @@ async function PersonalView({ params }: { params: PageProps<"/m/[token]">["param
     );
 
   const [{ data: trip }, { data: members }, doc] = await Promise.all([
-    admin.from("trips").select("title").eq("id", me.trip_id).single(),
+    admin.from("trips").select("title, share_token").eq("id", me.trip_id).single(),
     admin.from("members").select("id, name, aliases, gcash, qrs, position").eq("trip_id", me.trip_id).order("position").returns<PayMember[]>(),
     loadDoc(admin, me.trip_id),
   ]);
@@ -43,6 +43,8 @@ async function PersonalView({ params }: { params: PageProps<"/m/[token]">["param
   return (
     <Viewer
       token={token}
+      tripId={me.trip_id}
+      shareToken={trip?.share_token ?? null}
       title={trip?.title ?? ""}
       me={me.member.name}
       firstOpen={!me.opened_at}
