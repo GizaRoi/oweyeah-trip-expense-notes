@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { checkMemberName } from "@/lib/parse";
-import { addMember, mergeMember, removeMember, renameMember } from "../members";
+import { addMember, mergeMember, removeMember, renameMember, type RemovePreview } from "../members";
 
 type M = { id: string; name: string; aliases: string[] };
 
@@ -104,6 +104,16 @@ function Row({ tripId, m, members, admin }: { tripId: string; m: M; members: M[]
   const [name, setName] = useState(m.name);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [preview, setPreview] = useState<RemovePreview | null>(null);
+
+  async function askRemove() {
+    setBusy(true);
+    const res = await removeMember(tripId, m.id);
+    setBusy(false);
+    if (res.error) return setError(res.error);
+    setError("");
+    setPreview(res.preview ?? null);
+  }
 
   async function run(act: Promise<{ error?: string }>) {
     setBusy(true);
@@ -112,6 +122,7 @@ function Row({ tripId, m, members, admin }: { tripId: string; m: M; members: M[]
     if (res.error) return setError(res.error);
     setError("");
     setEditing(false);
+    setPreview(null);
     router.refresh();
   }
 
@@ -161,7 +172,7 @@ function Row({ tripId, m, members, admin }: { tripId: string; m: M; members: M[]
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => confirm(`Remove ${m.name} from the trip?`) && run(removeMember(tripId, m.id))}
+                onClick={askRemove}
                 className="pill h-11 px-3 text-sm text-muted disabled:opacity-50"
               >
                 Remove
@@ -170,7 +181,69 @@ function Row({ tripId, m, members, admin }: { tripId: string; m: M; members: M[]
           )}
         </div>
       )}
+      {preview && <RemoveSheet p={preview} busy={busy} onConfirm={() => run(removeMember(tripId, m.id, true))} onClose={() => setPreview(null)} />}
       {error && <p className="text-sm text-warn">{error}</p>}
     </li>
+  );
+}
+
+/** What removing someone changes in the notes, or which lines stop it. */
+function RemoveSheet({ p, busy, onConfirm, onClose }: { p: RemovePreview; busy: boolean; onConfirm: () => void; onClose: () => void }) {
+  const lines = (l: string[]) => (
+    <ul className="flex flex-col gap-1 font-mono text-sm">
+      {l.map((x, i) => (
+        <li key={i} className="break-words whitespace-pre-wrap">
+          {x}
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <div className="flex flex-col gap-3 rounded-3xl bg-white p-4 shadow-sm">
+      {p.blocked.length ? (
+        <>
+          <p>
+            {p.name} can&apos;t be taken out of {p.blocked.length === 1 ? "this line" : "these lines"} automatically. Change who paid, or edit them, first:
+          </p>
+          {lines(p.blocked)}
+          <button type="button" onClick={onClose} className="pill h-11 self-start px-4 text-sm">
+            OK
+          </button>
+        </>
+      ) : (
+        <>
+          <p className="font-medium">Remove {p.name}?</p>
+          {p.shared > 0 && (
+            <p className="text-sm">
+              {p.name} is in {p.shared} {p.shared === 1 ? "expense" : "expenses"} split with everyone: everyone else&apos;s shares go up.
+            </p>
+          )}
+          {p.changes.length > 0 && (
+            <>
+              <p className="text-sm">
+                {p.changes.length === 1 ? "This line changes" : `These ${p.changes.length} lines change`} to leave {p.name} out:
+              </p>
+              <ul className="flex flex-col gap-2 font-mono text-sm">
+                {p.changes.map((c, i) => (
+                  <li key={i} className="flex flex-col break-words whitespace-pre-wrap">
+                    <span className="text-muted line-through">{c.before}</span>
+                    <span>{c.after}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {!p.shared && !p.changes.length && <p className="text-sm text-muted">{p.name} isn&apos;t in any expense.</p>}
+          <div className="flex gap-2">
+            <button type="button" disabled={busy} onClick={onConfirm} className="h-11 rounded-full border border-red-600 px-4 text-sm text-red-600 disabled:opacity-50">
+              Remove {p.name}
+            </button>
+            <button type="button" onClick={onClose} className="pill h-11 px-4 text-sm">
+              Cancel
+            </button>
+          </div>
+        </>
+      )}
+    </div>
   );
 }

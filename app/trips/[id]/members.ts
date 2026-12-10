@@ -3,7 +3,7 @@
 // service role rewrite the notes, the same way Mark paid does. Messages returned here are written for people.
 import { changeNotes, loadDoc } from "@/app/pay/server";
 import { errorText } from "@/lib/errors";
-import { excludeEdits, renameEdits, splitAllWith, uses, type Edit } from "@/lib/members";
+import { dropMember, excludeEdits, renameEdits, splitAllWith, type Edit } from "@/lib/members";
 import type { Member } from "@/lib/parse";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -99,17 +99,32 @@ export async function mergeMember(tripId: string, from: string, into: string): P
   }
 }
 
-/** Admin. Blocked while any line uses them. */
-export async function removeMember(tripId: string, memberId: string): Promise<Result> {
+/** What removing someone does to the notes (dropMember), for the admin to confirm. */
+export type RemovePreview = { name: string; changes: { before: string; after: string }[]; blocked: string[]; shared: number };
+
+/**
+ * Admin. Without `confirmed`: returns the preview and changes nothing. With it: takes them out of the notes, then
+ * removes them. Lines that can't be rewritten (they paid, `only <name>`, a repayment) block it.
+ */
+export async function removeMember(tripId: string, memberId: string, confirmed = false): Promise<Result & { preview?: RemovePreview }> {
   try {
     const supabase = await createClient();
     const name = await inTrip(supabase, tripId, memberId);
     if (!name) return { error: FAIL };
+    const isAdmin = await supabase.rpc("is_trip_admin", { t: tripId });
+    if (isAdmin.error || !isAdmin.data) return { error: errorText(isAdmin) || "Only the admin can remove people" };
     const list = await members(supabase, tripId);
+    if (list.length <= 2) return { error: "A trip needs at least 2 people" };
+    const paid = await supabase.from("payments").select("id", { count: "exact", head: true }).or(`payer_id.eq.${memberId},payee_id.eq.${memberId}`);
+    if (paid.error) throw paid.error;
+    if (paid.count) return { error: `${name} has marked payments, so they can't be removed` };
     const admin = createAdminClient();
     if (!admin) return { error: FAIL };
-    const n = uses((await loadDoc(admin, tripId)).getText("notes").toString(), list, name);
-    if (n) return { error: `${name} is in ${n} ${n === 1 ? "expense" : "expenses"}. Rename them instead, or edit those lines first.` };
+    const d = dropMember((await loadDoc(admin, tripId)).getText("notes").toString(), list, name);
+    if (!confirmed) return { preview: { name, changes: d.changes, blocked: d.blocked, shared: d.shared } };
+    if (d.blocked.length) return { error: "The notes changed. Check them and try again." };
+    // Recomputed on the server's latest copy; a line that can't be rewritten anymore is left as is (it becomes a `?`).
+    if (d.edits.length) await rewrite(tripId, (text) => dropMember(text, list, name).edits);
     const res = await supabase.rpc("remove_member", { p_member: memberId });
     return res.error ? { error: errorText(res) } : {};
   } catch (e) {

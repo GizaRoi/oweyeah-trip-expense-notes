@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyEdits, closestName, commentsOf, excludeEdits, fixLine, renameEdits, splitAllWith, typoEdits, uses } from "./members";
+import { applyEdits, closestName, commentsOf, excludeEdits, fixLine, renameEdits, splitAllWith, typoEdits, dropMember } from "./members";
 import { parseNotes } from "./parse";
 import { shares } from "./settle";
 
@@ -65,9 +65,52 @@ describe("typoEdits and closestName", () => {
   });
 });
 
-it("uses counts payers, splits and repayments", () => {
-  expect(uses("roi paid grab 500\nlee paid jan 100\n# jan", four, "jan")).toBe(2);
-  expect(uses("roi paid grab 500 only roi gwen", four, "jan")).toBe(0);
+describe("dropMember", () => {
+  const drop = (text: string, members = four) => {
+    const d = dropMember(text, members, "jan");
+    return { ...d, text: applyEdits(text, d.edits) };
+  };
+
+  it("takes them out of lists and adjustments, and nothing else changes", () => {
+    const text = [
+      "roi paid villa 1200",
+      "roi paid grab 300 only roi gwen jan",
+      "gwen paid dinner 1000, split all, jan x2 (birthday)",
+      "lee paid boat 900 except jan",
+      "lee paid gas 600 split all except jan lee",
+      "roi paid snacks 400, jan takes 50% share, gwen 100",
+      "# jan might not come",
+    ].join("\n");
+    const d = drop(text);
+    expect(d.blocked).toEqual([]);
+    expect(d.shared).toBe(1);
+    expect(d.text).toBe(
+      [
+        "roi paid villa 1200",
+        "roi paid grab 300 only roi gwen",
+        "gwen paid dinner 1000, split all (birthday)",
+        "lee paid boat 900",
+        "lee paid gas 600 split all except lee",
+        "roi paid snacks 400, gwen 100",
+        "# jan might not come",
+      ].join("\n"),
+    );
+    expect(d.changes).toHaveLength(5);
+    const three = four.filter((m) => m.name !== "jan");
+    for (const e of parseNotes(d.text, three)) expect(e.type).not.toBe("error");
+  });
+
+  it("works on a split spread over lines, and on aliases", () => {
+    const members = [...m("roi", "gwen", "lee"), { name: "jan", aliases: ["janjan"] }];
+    expect(drop("roi paid dinner 1000\njanjan 400\nlee 100", members).text).toBe("roi paid dinner 1000\nlee 100");
+  });
+
+  it("blocks what it can't rewrite", () => {
+    const text = ["jan paid gas 800", "roi paid grab 300 only jan", "roi paid jan 500", "roi paid jan 500 only gwen"].join("\n");
+    const d = drop(text);
+    expect(d.edits).toEqual([]);
+    expect(d.blocked).toEqual(["jan paid gas 800", "roi paid grab 300 only jan", "roi paid jan 500", "roi paid jan 500 only gwen"]);
+  });
 });
 
 describe("fixLine", () => {
