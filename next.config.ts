@@ -33,6 +33,9 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // Preview tags (og:*) go in <head> for every visitor, not only the crawlers Next knows: Messenger's link preview
+  // reads only the head and doesn't say it's a bot. Costs /s and /m one small title lookup before the page streams.
+  htmlLimitedBots: /.*/,
   cacheComponents: true,
   partialPrefetching: true,
   // Payment QR and receipt uploads (lib/image.ts caps them at 4 MB; Vercel refuses requests over 4.5 MB).
