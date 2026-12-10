@@ -3,6 +3,7 @@
 // With `pay`: tap a transfer for how to pay, Mark as paid on your own, and Confirm payments made to you.
 import { useState } from "react";
 import type { PayDetails, Payment } from "@/app/pay/server";
+import { calm, Glow } from "@/app/motion";
 import { ConfirmPayment, MarkPaid, PayTo } from "@/app/pay/ui";
 import type { Entry } from "@/lib/parse";
 import { peso, shares, summarize } from "@/lib/settle";
@@ -29,6 +30,17 @@ export function Summary({
 }) {
   const [who, setWho] = useState(me ?? "");
   const [open, setOpen] = useState("");
+  const [closing, setClosing] = useState("");
+  // Opening a card is instant to React (the CSS unfolds it); closing waits for the fold to play.
+  function toggle(key: string) {
+    if (open !== key) return setOpen(key);
+    if (calm()) return setOpen("");
+    setClosing(key);
+    setTimeout(() => {
+      setOpen((o) => (o === key ? "" : o));
+      setClosing("");
+    }, 200);
+  }
   // Payment lines in the notes, with what Mark as paid stored about them (receipt, confirmed), matched by their exact text.
   const used = new Set<string>();
   const paidLines = entries.flatMap((e) => {
@@ -82,23 +94,29 @@ export function Summary({
               const mine = !!pay?.token && t.from === me;
               return (
                 // Opened, it's a tall card: a pill's full rounding would turn it into an oval.
-                <li key={key} className={`pill flex flex-col ${open === key ? "rounded-3xl!" : ""}`}>
+                <li key={key} className={`rise pill flex flex-col ${open === key ? "rounded-3xl!" : ""}`}>
                   <button
                     type="button"
                     disabled={!pay}
                     aria-expanded={open === key}
-                    onClick={() => setOpen(open === key ? "" : key)}
+                    onClick={() => toggle(key)}
                     className="flex min-h-12 justify-between gap-2 px-4 py-3 text-left tabular-nums"
                   >
                     <span>
                       {fixed && t.from === me ? `You owe ${t.to}` : fixed && t.to === me ? `${t.from} owes you` : `${t.from} → ${t.to}`}
                     </span>
-                    <span className="font-medium text-accent">{peso(t.amount)}</span>
+                    <span className="font-medium text-accent">
+                      <Glow value={t.amount}>{peso(t.amount)}</Glow>
+                    </span>
                   </button>
                   {pay && open === key && (
-                    <div className="flex flex-col gap-4 px-4 pb-4">
-                      <PayTo name={t.to} details={pay.details[t.to]} />
-                      {mine && <MarkPaid token={pay.token!} to={t.to} amount={t.amount} onDone={() => setOpen("")} />}
+                    <div className="unfold" data-leaving={closing === key || undefined}>
+                      <div>
+                        <div className="flex flex-col gap-4 px-4 pb-4">
+                          <PayTo name={t.to} details={pay.details[t.to]} />
+                          {mine && <MarkPaid token={pay.token!} to={t.to} amount={t.amount} onDone={() => setOpen("")} />}
+                        </div>
+                      </div>
                     </div>
                   )}
                 </li>
@@ -116,7 +134,7 @@ export function Summary({
           <h3 className="font-medium">Paid</h3>
           <ul className="flex flex-col gap-3">
             {paidShown.map((p, i) => (
-              <li key={p.row?.id ?? i} className="flex flex-col gap-2">
+              <li key={p.row?.id ?? i} className="rise flex flex-col gap-2">
                 <div className="flex justify-between gap-2 tabular-nums">
                   <span>
                     {p.from} → {p.to}
