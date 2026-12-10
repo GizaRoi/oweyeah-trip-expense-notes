@@ -357,16 +357,14 @@ Every case from this doc in one place, the source for the parser tests. The tabl
 - **Auto-quoting the label.** In a new entry, once the payers are typed, the first word that isn't a member name, `paid`, a number or a keyword gets wrapped in quotes, with the cursor before the closing `"`: `roi paid "dinn|"`. Inside, names and keywords are plain text (`"dinner with gwen"`). The label closes when you type `"`, or when you type a word that's `paid` or a plain amount and then a space. That word moves outside: `roi "dinner with gwen" paid 800`. To keep a number in the label, write it as a non-amount (`room #204`, `rm204`).
 - **Suggestions** (quiet): one grey ghost hint at the end of the current line, accepted with Tab or a tap on desktop; on mobile, one small chip above the keyboard. Shown only after a pause (~1 s), never as a popup list. The hint is the next likely piece (`paid`, `split all`) or a member name being typed (`gw` → `gwen`). It disappears once the entry parses OK.
 
-**Fixing a `?` entry**: tap the chip to open a bottom sheet with a form:
-- payer(s), amount, label, who splits (all / pick people), per-person adjustment (x / % / ₱).
-- Save: stores the fix in the trip doc's `overrides` map, keyed by a hash of the entry's text. **The raw text stays as typed.** The chip shows a ✎ mark so you know it's overridden. Editing the text changes the hash, so the override no longer applies and the entry is re-parsed (warn first: "This will replace your manual fix").
+**Fixing a `?` entry**: tap **Fix** on the chip to open a bottom sheet with a form:
+- payer(s), amount, label, who splits (everyone / only some), per-person adjustments (`x2`, `50%`, `half`, `200`). It starts from a guess (the names before "paid", the first number) and shows the line it will write and how it reads.
+- Save: **replaces the line** with one the app reads (the label quoted only if it has to be, comments kept). Ctrl+Z brings the old one back. No hidden fixes: every page reads the same text.
 - With the LLM on: an "Ask AI" button inside the sheet. It is never automatic in v1.
 
-**Unknown name**: the chip says "`marco`? Add as member · It's a typo of…" (closest member by edit distance). Adding him re-parses every `?` entry and asks the same `split all` question as adding a member in Settings.
+**Unknown name**: the chip offers **It's mark** (the closest member, within 1 or 2 letters; fixes the word in that entry) and **Add marco**, which asks the same "split with everyone" question as adding on the People page.
 
-**Reorder**: long-press an entry to drag it (fractional index; only `position` changes). Desktop: a drag handle on hover.
-
-**Delete**: clear the entry's text and leave it, or swipe left → Delete. An "Undo" toast stays for 5 s. The row is actually deleted; the revisions table keeps the old copy.
+**Reorder and delete**: the notes are plain text, so cut, paste, delete and Ctrl+Z (Undo) do it.
 
 **Realtime**: feels like Google Docs: live cursors with names, and several people typing in the same entry without overwriting each other. Built on Yjs (see Data and sync).
 
@@ -440,7 +438,7 @@ Latest numbers: oweyeah.vercel.app/s/abc123
 **Collaborators** (logged in, can edit the notes): the admin picks who it's for (a member nobody has linked yet, or "Someone not on the list" for a helper who isn't on the trip) and sends that person a single-use invite link `/invite/[code]`. The invite screen greets them by name ("Hi Gwen! Roi invited you to help track expenses for …"). They log in with Google, the code is used up, and they're linked to that member, so the app shows their transfers first. No "Which one is you?" step; anyone not linked can still pick on the People page.
 
 **Members**: collaborators and the admin can **add**; only the admin can **rename, merge or remove** (they rewrite everyone's entries).
-- **Add**: same input as trip creation. Re-parses every `?` entry. If any `split all` entries exist, ask: "Marco will be included in 12 'split all' entries. Exclude him from those?" Yes adds `except marco` to each one (same text rewrite as rename); No includes him.
+- **Add** (People page, or Add on a chip): same name rules as trip creation. If expenses are split with everyone, ask: "12 expenses are split with everyone. Is Marco in them too?" No adds him to their `except` list, or `except marco` (each change is parsed again first; a line it can't change safely is left as is).
 - **Rename**: every entry's text is rewritten, swapping the old name for the new one (whole word, any capitalisation, not inside quoted labels). One Yjs transaction, so it's all or nothing. The old name is kept as an **alias** (`members.aliases text[]`): text typed with it, for example offline before the rename synced, still resolves to the member. Aliases are blocked as labels and as new member names in that trip, like any member name. Blocked if the new name is reserved. If it's another member's name, see Merge.
 - **Merge**: renaming `leeann` to an existing `lee` asks "Merge Leeann into Lee? Their entries become Lee's." Then the same text rewrite, `leeann` (and its aliases) become aliases of `lee`, and `leeann` is deleted, along with its personal link (Lee's link keeps working). Blocked if both are linked to different collaborator accounts.
 - **Remove**: blocked while entries include them, counting `split all` entries too, not just ones that name them ("Shawn is in 15 expenses").
@@ -469,7 +467,7 @@ A logged-in admin or collaborator linked to a member ("Which one is you?") also 
 
 ## Data and sync (Yjs)
 
-- **The notepad is one Yjs document per trip**: a `Y.Text` with the whole notepad, plus a `Y.Map` keyed by a hash of the entry's text: `overrides` (manual fixes, Phase 7). Marked payments live in the `payments` table instead (the exact line, payer, payee, amount, receipt image, confirmed time), matched to the notes by the line's text; a line edited by hand just loses its status.
+- **The notepad is one Yjs document per trip**: a `Y.Text` with the whole notepad, and nothing else (the fix sheet rewrites the text itself). Marked payments live in the `payments` table instead (the exact line, payer, payee, amount, receipt image, confirmed time), matched to the notes by the line's text; a line edited by hand just loses its status.
 - **Server-side writes**: personal-link actions (Mark paid, Confirm, Not received, payment details) are server actions in `app/pay/actions.ts`, run with the service role (`SUPABASE_SERVICE_ROLE_KEY`) after looking up the link's member: load the doc, apply the change, store the update, and broadcast it on the trip's channel so open editors see it. Yjs merges it with anyone typing at the same time. Entries are derived by parsing the text with the grouping rules above. Nothing parsed is stored.
 - **Editor**: CodeMirror 6 with `y-codemirror.next` (live cursors via Yjs awareness). Chips, auto-quoting and the ghost hint are CodeMirror decorations and input handlers.
 - **Sync**: Yjs updates and awareness go over a Supabase Realtime broadcast channel per trip, `trip:<id>` (`app/trips/[id]/live.ts`). The channel is private: RLS on `realtime.messages` lets only people with access join, send or receive. Each device saves only its own typing; what arrives over the channel is already saved by whoever typed it. On (re)connect a device loads what was saved meanwhile, then trades state vectors with the others ("hello" / "sv") so edits nobody has saved yet (made offline) still reach everyone.
