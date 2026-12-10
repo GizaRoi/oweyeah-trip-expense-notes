@@ -49,7 +49,7 @@ The core of the app, as pure functions with tests. Everything later builds on th
 ## Phase 5: Personal links and settling up (Flows 3 and 4) ✅
 - `member_links` (token, opened), `payments` (marked payments, receipts, confirmed), `members.gcash` and `members.qrs`: GCash number and QR, bank QRs with a label (QR only, no account numbers); images in a private Storage bucket, signed URLs. Uploads: .jpg/.jpeg/.png only, content checked on the server (`checkImage()`), 4 MB, our own file names, location data stripped.
 - `/m/[token]` (the viewer role): your transfers first, set GCash, the full summary and the notes read-only. (The phone remembering you moves to Phase 6, where the public link uses it.)
-- Mark paid (with an optional receipt) → the server appends `lee paid jan 2739 (Dec 8, 3:40 PM)`; Confirm or Not received. Also on the trip page for logged-in members linked to a member.
+- Mark as paid (with an optional receipt) → the server appends `lee paid jan 2739 (Dec 8, 3:40 PM)`; Confirm or Not received. Also on the trip page for logged-in members linked to a member.
 - Sending links: status list, "Send to Gwen" in the share sheet, Show QR, the "not opened" banner, Reset link.
 
 **Done when:** a member with no login can pay, upload a receipt, and the payee can confirm it.
@@ -78,7 +78,7 @@ The core of the app, as pure functions with tests. Everything later builds on th
 
 ## Phase 9a: Launch safety
 - Security headers (CSP, no framing, nosniff, referrer, HSTS) in `next.config.ts`.
-- Limits: 50 trips per admin, notes size (10 MB waiting for the snapshot, 5 MB snapshot), 10 Mark paids an hour per person.
+- Limits: 50 trips per admin, notes size (10 MB waiting for the snapshot, 5 MB snapshot), 10 Mark as paids an hour per person.
 - Error pages (crash, 404), server logs without personal data (`logError`).
 - Privacy page, `/playground` removed, git history scanned for secrets, service-role code paths reviewed.
 - GitHub Action every 3 days: wakes Supabase (it pauses after about a week idle) and keeps an encrypted database backup for 30 days.

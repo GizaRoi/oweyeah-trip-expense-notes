@@ -29,7 +29,7 @@ const COLORS = ["#16a34a", "#2563eb", "#db2777", "#d97706", "#7c3aed", "#0891b2"
 type Props = { tripId: string; title: string; members: Member[]; me: string | null; pay: Pay | null; unopened: number; share: { token: string | null; admin: boolean }; archived: boolean };
 
 export function Notepad({ tripId, title, members: fresh, me, pay, unopened, share, archived }: Props) {
-  // Same members after a data refresh (e.g. after Mark paid) keep the same array, so the editor isn't rebuilt.
+  // Same members after a data refresh (e.g. after Mark as paid) keep the same array, so the editor isn't rebuilt.
   const [members, setMembers] = useState(fresh);
   if (JSON.stringify(members) !== JSON.stringify(fresh)) setMembers(fresh);
   const [doc] = useState(() => new Y.Doc());
