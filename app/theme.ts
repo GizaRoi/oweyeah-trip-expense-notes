@@ -1,0 +1,27 @@
+// Themes live in globals.css (data-theme on <html>). The choice is kept per device (localStorage), not per account:
+// it must apply before the page draws, which a server lookup can't do without making every page wait.
+export const THEMES = ["system", "light", "dark", "pink"] as const;
+export type Theme = (typeof THEMES)[number];
+
+/** Sets data-theme and the browser bar color. Self-contained: layout.tsx inlines its source as the first script. */
+export function applyTheme(choice: string | null) {
+  const bars: Record<string, string> = { light: "#fdf3ea", dark: "#231c17", pink: "#fbe1ee" };
+  const media = matchMedia("(prefers-color-scheme: dark)");
+  const set = () => {
+    const t = choice && choice in bars ? choice : media.matches ? "dark" : "light";
+    document.documentElement.dataset.theme = t;
+    let meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.setAttribute("name", "theme-color");
+      document.head.appendChild(meta);
+    }
+    meta.setAttribute("content", bars[t]);
+  };
+  set();
+  // "System" follows the phone switching to dark mode while the page is open. Kept on window so it isn't collected.
+  media.onchange = set;
+  Object.assign(window, { themeMedia: media });
+}
+
+export const THEME_SCRIPT = `try{(${applyTheme.toString()})(localStorage.getItem("theme"))}catch(e){}`;

@@ -98,7 +98,7 @@ export function FixSheet({ entry, members, onSave, onClose }: { entry: Entry; me
           </button>
         </fieldset>
 
-        <div className="rounded-2xl bg-white p-3 text-sm shadow-sm">
+        <div className="rounded-2xl bg-surface p-3 text-sm shadow-sm">
           <p className="font-mono break-words">{out.line || " "}</p>
           <p className={ok ? "text-muted" : "text-warn"}>{f.payers.length ? chip(out.entry, names.length) : "Pick who paid"}</p>
         </div>
@@ -112,7 +112,7 @@ export function FixSheet({ entry, members, onSave, onClose }: { entry: Entry; me
               const e = onSave(out.line);
               if (e) setError(e);
             }}
-            className="h-12 flex-1 rounded-full bg-accent font-medium text-white disabled:opacity-40"
+            className="h-12 flex-1 rounded-full bg-accent font-medium text-on-accent disabled:opacity-40"
           >
             Replace the line
           </button>
@@ -131,7 +131,7 @@ function Chips({ names, on, onTap }: { names: string[]; on: string[]; onTap: (n:
   return (
     <div className="flex flex-wrap gap-2">
       {names.map((n) => (
-        <button key={n} type="button" aria-pressed={on.includes(n)} onClick={() => onTap(n)} className={`min-h-11 rounded-full px-4 text-sm ${on.includes(n) ? "bg-accent text-white" : "pill"}`}>
+        <button key={n} type="button" aria-pressed={on.includes(n)} onClick={() => onTap(n)} className={`min-h-11 rounded-full px-4 text-sm ${on.includes(n) ? "bg-accent text-on-accent" : "pill"}`}>
           {n}
         </button>
       ))}

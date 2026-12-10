@@ -3,8 +3,9 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { SignOutButton } from "../trips/sign-out-button";
 import { DeleteAccount } from "./delete-account";
+import { ThemePicker } from "./theme-picker";
 
-// Your account. Room for preferences (appearance presets) after v1.
+// Your preferences and account.
 export default function Settings() {
   return (
     <div className="frame flex flex-1 flex-col">
@@ -15,6 +16,7 @@ export default function Settings() {
         <h1 className="text-xl font-semibold">Settings</h1>
       </header>
       <main className="flex flex-col gap-8 px-4 pt-6 pb-16">
+        <ThemePicker />
         <Suspense fallback={<p className="text-muted">Loading…</p>}>
           <Account />
         </Suspense>

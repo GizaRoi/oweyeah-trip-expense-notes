@@ -59,7 +59,7 @@ export function Links({ title, links, loggedIn }: { title: string; links: Link[]
             <button
               type="button"
               onClick={() => send(l)}
-              className={`h-11 rounded-full px-4 text-sm ${next === l ? "bg-accent font-medium text-white" : "pill"}`}
+              className={`h-11 rounded-full px-4 text-sm ${next === l ? "bg-accent font-medium text-on-accent" : "pill"}`}
             >
               {next === l ? "Send next" : "Send"}
             </button>
