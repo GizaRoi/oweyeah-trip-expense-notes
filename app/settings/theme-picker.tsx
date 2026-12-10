@@ -75,7 +75,7 @@ export function ThemePicker() {
   );
 }
 
-const FONT_LABEL: Record<NotesFont, string> = { "": "Default", phone: "Phone's font", lora: "Lora", nunito: "Nunito", jetbrains: "JetBrains Mono" };
+const FONT_LABEL: Record<NotesFont, string> = { "": "Default", phone: "Simple", lora: "Lora", nunito: "Nunito", jetbrains: "JetBrains Mono" };
 
 export function NotesFontPicker() {
   return (
@@ -86,7 +86,7 @@ export function NotesFontPicker() {
       label={(f) => FONT_LABEL[f]}
       attr="data-notes-font"
       apply={(f) => (document.documentElement.dataset.notesFont = f)}
-      hint="Only the notepad changes. Phone's font is the one Apple Notes uses on an iPhone."
+      hint="Only the notepad changes. Simple uses your device's own font, like its built-in notes app."
     />
   );
 }

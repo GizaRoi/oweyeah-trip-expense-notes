@@ -267,6 +267,13 @@ const hints = (members: Member[]) => [
   Prec.high(keymap.of([{ key: "Tab", run: acceptHint }])),
 ];
 
+// Font, spacing and padding go through CodeMirror's theme: its built-in styles beat plain CSS rules in globals.css.
+const look = EditorView.theme({
+  ".cm-scroller": { fontFamily: "var(--notes-font)", lineHeight: "1.6" }, // --notes-font: Settings → Notes font
+  ".cm-content": { padding: "1.25rem 0" },
+  ".cm-line": { padding: "0 1.25rem" },
+});
+
 type Props = {
   text: Y.Text;
   awareness: Awareness;
@@ -293,6 +300,7 @@ export function Editor({ text, awareness, members, viewRef, actions, readOnly = 
           keymap.of([...yUndoManagerKeymap, ...defaultKeymap]),
           yCollab(text, awareness), // also draws the others' cursors with their names
           EditorView.lineWrapping,
+          look,
           EditorView.contentAttributes.of({ "aria-label": "Notes", autocapitalize: "none", autocorrect: "off", spellcheck: "false" }),
           placeholder("roi paid grab 600"),
           field,
