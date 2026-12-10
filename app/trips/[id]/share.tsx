@@ -109,7 +109,8 @@ export function ShareToGc({ tripId, title, token, admin, entries, members, gcash
 /** Admin, on the People page. */
 export function PublicLink({ tripId, token }: { tripId: string; token: string | null }) {
   const { set, busy, error } = useSetShare(tripId);
-  const [copied, setCopied] = useState(false);
+  // Remembers which link was copied, so a new link (Regenerate, or off and on) shows "Copy" again.
+  const [copied, setCopied] = useState<string | null>(null);
   return (
     <section className="flex flex-col gap-2">
       <h2 className="text-sm text-muted">Public link (read-only, no login)</h2>
@@ -119,20 +120,20 @@ export function PublicLink({ tripId, token }: { tripId: string; token: string | 
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => navigator.clipboard.writeText(shareUrl(token)).then(() => setCopied(true))}
+              onClick={() => navigator.clipboard.writeText(shareUrl(token)).then(() => setCopied(token))}
               className="pill h-11 px-4 text-sm"
             >
-              {copied ? "Copied ✓" : "Copy"}
+              {copied === token ? "Copied ✓" : "Copy"}
             </button>
             <button
               type="button"
               disabled={busy}
-              onClick={() => confirm("Make a new link? The old one stops working.") && set(true).then(() => setCopied(false))}
+              onClick={() => confirm("Make a new link? The old one stops working.") && set(true)}
               className="pill h-11 px-4 text-sm"
             >
               Regenerate
             </button>
-            <button type="button" disabled={busy} onClick={() => set(false)} className="pill h-11 px-4 text-sm text-muted">
+            <button type="button" disabled={busy} onClick={() => set(false)} className="h-11 rounded-full border border-red-600 px-4 text-sm text-red-600">
               Turn off
             </button>
           </div>
