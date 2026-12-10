@@ -238,6 +238,94 @@ body {
   cursor: pointer;
 }
 
+/* Motion (app/motion.tsx): quick, and none at all for people who ask their phone for reduced motion.
+   Uses translate/scale (not transform) so they add to Tailwind's own translate on the same element. */
+.unfold {
+  display: grid;
+}
+.unfold > * {
+  min-height: 0;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes fade-in {
+    from { opacity: 0; }
+  }
+  @keyframes fade-out {
+    to { opacity: 0; }
+  }
+  @keyframes sheet-in {
+    from { translate: 0 100%; }
+  }
+  @keyframes sheet-out {
+    to { translate: 0 100%; }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; scale: 0.96; }
+  }
+  @keyframes pop-out {
+    to { opacity: 0; scale: 0.96; }
+  }
+  @keyframes unfold {
+    from { grid-template-rows: 0fr; opacity: 0; }
+  }
+  @keyframes fold {
+    to { grid-template-rows: 0fr; opacity: 0; }
+  }
+  @keyframes rise {
+    from { opacity: 0; translate: 0 6px; }
+  }
+  @keyframes glow {
+    from { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+  }
+  /* Sheets: the dim fades, the panel slides up (pops in on desktop, where it's a centered card). */
+  .sheet,
+  .fade {
+    animation: fade-in 0.2s ease-out;
+  }
+  .sheet[data-leaving],
+  .fade[data-leaving] {
+    animation: fade-out 0.2s ease-in forwards;
+  }
+  .sheet-panel {
+    animation: sheet-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .sheet[data-leaving] .sheet-panel {
+    animation: sheet-out 0.2s ease-in forwards;
+  }
+  @media (min-width: 48rem) {
+    .sheet-panel {
+      animation-name: pop-in;
+    }
+    .sheet[data-leaving] .sheet-panel {
+      animation-name: pop-out;
+    }
+  }
+  /* Transfer cards: the pay details grow open and fold shut. */
+  .unfold {
+    animation: unfold 0.25s ease-out;
+  }
+  .unfold[data-leaving] {
+    animation: fold 0.2s ease-in forwards;
+  }
+  /* New transfers, payments and trips fade up into place. */
+  .rise {
+    animation: rise 0.3s ease-out backwards;
+  }
+  /* An amount that just changed glows green for a moment. */
+  .glow {
+    border-radius: 0.375rem;
+    animation: glow 0.9s ease-out;
+  }
+  /* Tap feedback: phones have no hover, so pressed buttons shrink a hair. */
+  :is(button, a.pill):not(:disabled) {
+    transition: scale 0.1s;
+  }
+  :is(button, a.pill):not(:disabled):active {
+    scale: 0.97;
+  }
+}
+
 /* Desktop (≥768px and wider than square): content is 60% wide and centered. Phones and square screens use the full width. */
 @utility frame {
   @media (min-width: 48rem) and (orientation: landscape) {
