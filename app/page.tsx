@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { LandingDemo } from "./landing-demo";
 import { SignInButton } from "./sign-in-button";
 
-const STEPS = ["Type expenses like a note", "Send each friend their own link", "They pay you back by GCash or bank QR"];
+const STEPS = ["Type expenses like a note", "Send each friend their own link", "Everyone sees who to pay, and how much"];
 
 async function LoginError({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   const { error } = await searchParams;

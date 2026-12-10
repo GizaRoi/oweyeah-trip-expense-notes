@@ -3,6 +3,7 @@
 // Confirm / Not received, and your own payment details. All writes go through ./actions with the link token.
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { parsePesos } from "@/lib/pay";
 import { peso } from "@/lib/settle";
 import { IMAGE_ACCEPT, MAX_SIDE, reencode } from "@/lib/reencode";
 import { addQr, confirmPayment, markPaid, notReceived, removeQr, setGcash } from "./actions";
@@ -75,6 +76,9 @@ async function withImage(form: FormData, field: string, file: File | null | unde
 export function MarkPaid({ token, to, amount, onDone }: { token: string; to: string; amount: number; onDone: () => void }) {
   const { error, busy, run } = useAction();
   const [local, setLocal] = useState("");
+  const [typed, setTyped] = useState(String(amount / 100));
+  // Paying more is fine (cash without exact change): the extra comes back through Settle up. Say so before it's sent.
+  const extra = (parsePesos(typed) ?? 0) - amount;
   async function submit(form: FormData) {
     const bad = await withImage(form, "receipt", form.get("receipt") as File | null, MAX_SIDE.receipt);
     if (bad) return setLocal(bad);
@@ -88,12 +92,19 @@ export function MarkPaid({ token, to, amount, onDone }: { token: string; to: str
         <span className="text-sm text-muted">Amount you sent {to}</span>
         <input
           name="amount"
-          defaultValue={String(amount / 100)}
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
           inputMode="decimal"
           required
           className="rounded-xl bg-black/5 px-3 py-2 tabular-nums"
         />
       </label>
+      {extra > 0 && (
+        <p className="text-sm text-warn">
+          That&apos;s {peso(extra)} more than you owe {to}. Fine if you paid cash without exact change: you&apos;ll get {peso(extra)} back, and
+          Settle up will show from whom.
+        </p>
+      )}
       <label className="flex flex-col gap-1">
         <span className="text-sm text-muted">Receipt screenshot (optional)</span>
         <input name="receipt" type="file" accept={IMAGE_ACCEPT} className={FILE} />
