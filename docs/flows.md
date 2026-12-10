@@ -12,7 +12,7 @@ Mobile-first: phones during the trip, one column, thumb-reachable actions at the
 | Access | Three roles, each able to do everything below it: **admin** > **collaborator** (logged in, write the notes) > **viewer** (any member, through their **personal link**, no login: read the notes and summary, mark paid with a receipt, confirm payments to them, set their GCash). See Roles in section 4. |
 | Edit history | Stored only: every `trip_doc_updates` row keeps who and when. No "edited by X" per entry in v1 (see Still open). |
 
-Schema additions: `members.link_token text unique` (personal link, regenerable), `members.link_opened_at timestamptz`, `members.gcash_number text`, `members.gcash_qr_path text`, `members.gcash_updated_at timestamptz` (private Supabase Storage bucket). Trip roles get signed URLs; the public link's `get_trip_summary(token)` returns short-lived signed URLs too, since it has no login.
+Schema additions: `members.link_token text unique` (personal link, regenerable), `members.link_opened_at timestamptz`, `members.gcash_number text`, `members.gcash_qr_path text`, `members.gcash_updated_at timestamptz` (private Supabase Storage bucket). Trip roles get signed URLs; the public link's server page signs them too, since it has no login.
 
 ---
 
@@ -388,13 +388,13 @@ It lives below the editor on mobile (a sticky "Settle up ↓" pill jumps there) 
 
 **Transfers can reshuffle.** The plan is recomputed from balances every time. After a partial payment, a payment that doesn't match a transfer, or a new expense added mid-settling, the plan can change who pays whom ("I was told to pay Jan, now it says Roi"). Accepted for v1, with no "Plan updated" marker (it would need each person's last-seen plan saved). Revisit if people get confused.
 
-## 4. Sharing and access (`/trips/[id]/settings`, admin)
+## 4. Sharing and access (People page, admin)
 
 **Public link `/s/[token]`**
-- Toggle on/off (off = token is null). Copy link and Regenerate (kills the old one).
-- The page shows the title, the transfers (each with the receiver's GCash number and QR, if added), the per-person totals and an "Updated 2 h ago" time. No notes, no login. A footer says "Made with OweYeah, split your next trip" (this is how the app spreads).
+- Turn on/off (off = `trips.share_token` is null), Copy and Regenerate (kills the old one), on the People page.
+- The page shows the title, the transfers (each with the receiver's GCash number and QR, if added), the per-person totals, the Paid list (no receipts: they can show account details) and an "Updated 2 h ago" time. No notes, no login. A footer says "Made with OweYeah, split your next trip" (this is how the app spreads).
 
-**Share to GC**: one button on the summary (any role). If the public link is off, the admin is asked to turn it on first; others see "Ask the admin to turn on sharing".
+**Share to GC**: one button under the summary (any role, also on personal links). If the public link is off, the admin is asked to turn it on first; others see "Ask the admin to turn on sharing".
 - Two choices:
   - **Link only** (the default). Always current, so it's the safe one while the trip is ongoing:
     ```
@@ -424,9 +424,9 @@ Latest numbers: oweyeah.vercel.app/s/abc123
 
 **Personal links `/m/[token]`** (no login)
 - One per member, a long random token. Opening it acts as that member: their transfers first ("You owe Jan ₱1,989"), Mark paid, set GCash (number and/or QR) and bank QRs, confirm payments to them, the full summary, and the notes read-only (the viewer role).
-- The phone remembers it after the first open, so the public `/s/` link from the GC also shows "You're Gwen" with her actions (Phase 6, with the public link).
+- Later (not v1): the phone remembers it after the first open, so the public `/s/` link from the GC asks "Are you Gwen?" and leads to her page.
 - First open records when it was opened (from the browser, so a chat app's link preview doesn't count), and the page asks "Add your GCash so people can pay you" (skippable).
-- **Never asks to log in.** The token in the link is the only key: reading (notes, summary) goes through a token-checked RPC like the public link's `get_trip_summary(token)`, and writes go through server routes that check the token and do only that member's actions. A personal-link page never writes to the Yjs doc directly; the server appends the "paid" line itself.
+- **Never asks to log in.** The token in the link is the only key: reading (notes, summary) goes through the server, which checks the token first (the public link works the same way), and writes go through server routes that check the token and do only that member's actions. A personal-link page never writes to the Yjs doc directly; the server appends the "paid" line itself.
 - **Reset link** (admin, per member): the old link stops working. Use it when a link leaks.
 
 **Sending links** (admin): one screen, built to be fast.
@@ -475,7 +475,7 @@ A logged-in admin or collaborator linked to a member ("Which one is you?") also 
 - **Sync**: Yjs updates and awareness go over a Supabase Realtime broadcast channel per trip, `trip:<id>` (`app/trips/[id]/live.ts`). The channel is private: RLS on `realtime.messages` lets only people with access join, send or receive. Each device saves only its own typing; what arrives over the channel is already saved by whoever typed it. On (re)connect a device loads what was saved meanwhile, then trades state vectors with the others ("hello" / "sv") so edits nobody has saved yet (made offline) still reach everyone.
 - **Storage**: `trip_doc_updates (id, trip_id, update bytea, user_id, created_at)`. Each client saves its updates every ~1–2 s while typing. RLS: insert and read for admin/collaborator (logged in); viewers have no account, so they read through the personal-link RPC instead. Rows are never deleted: they are the edit history. `trip_doc_snapshots (trip_id, state bytea, upto_id)` makes loading fast: any editor rewrites it when there are more than ~200 updates past it.
 - **Offline**: `y-indexeddb` keeps the doc on the phone. Edits made offline merge on reconnect, with no conflicts to resolve.
-- **Public link**: `get_trip_summary(token)` returns snapshot + later updates + members. The browser rebuilds the doc and computes the summary, the same code as the editor.
+- **Public link**: the server finds the trip by its share token, rebuilds the doc and parses it, and sends the browser only the expense lines; the summary is the same component as the editor's.
 - **Replaces** the `entries` and `entry_revisions` tables from the original plan. `trips`, `members` and `trip_access` stay as they are.
 - **Uploads** (GCash and bank QRs, receipts): JPEG or PNG only, up to 4 MB, checked by `checkImage()` (`lib/image.ts`). The name's last extension must be `.jpg`, `.jpeg` or `.png` (so `qr.jpeg.blabla` fails), the first bytes must really be that format, and the two must agree. The phone checks first for quick feedback; the server checks again, and only that check counts. The private bucket also allows only `image/jpeg` and `image/png` up to 4 MB. Files are stored under our own name (`<member id>/<random>.jpg`), never the sender's, and shown through short-lived signed URLs. The phone re-encodes photos before upload so location data (EXIF) isn't kept, resizing them to at most 1000 px on the longest side for QR codes and 1600 px for receipts (JPEG at 88% quality; PNG stays PNG).
 - **Free tier**: broadcasts are batched (~100 ms) to stay within Supabase Realtime's free message quota. A free Supabase project pauses after about a week with no activity, and trips come in bursts, so a scheduled ping keeps it awake (roadmap Phase 9).
@@ -483,6 +483,12 @@ A logged-in admin or collaborator linked to a member ("Which one is you?") also 
 ## Later (not v1)
 
 - **Paste from GC**: recognize hand-written GC summaries (`grab 500` then `roi: 125` lines) when pasted, and convert each block into one line with exact amounts. Ask "Who paid these?" once per paste, and flag shares that don't add up to the total. Collect real GC examples first (`roi - 125`, `roi=125`, `@roi 125`).
+
+- **"Are you Gwen?" on the public link**: a phone that opened a personal link remembers it (per trip, on the phone only), so the public `/s/` link asks "Are you Gwen?" and leads to her page.
+
+- **Lighter notes syncing**: send fewer Realtime messages while typing (bigger batches, skip presence when alone) to stay further under Supabase's free quota.
+
+- **Check what's uploaded**: confirm a QR upload really holds a QR code (decode it) and a receipt looks like a receipt, not any photo.
 
 - **Taglish keywords**: `bayad`/`nagbayad` = paid, `hati` = split, `lahat` = all, `kalahati` = half, `maliban kay` = except.
 

@@ -4,11 +4,14 @@ import { useEffect, useMemo, useState } from "react";
 import { markOpened } from "@/app/pay/actions";
 import type { PayDetails, Payment } from "@/app/pay/server";
 import { MyDetails } from "@/app/pay/ui";
+import { ShareToGc } from "@/app/trips/[id]/share";
 import { Summary } from "@/app/trips/[id]/summary";
 import { parseNotes, type Member } from "@/lib/parse";
 
 type Props = {
   token: string;
+  tripId: string;
+  shareToken: string | null;
   title: string;
   me: string;
   firstOpen: boolean;
@@ -18,7 +21,7 @@ type Props = {
   payments: Payment[];
 };
 
-export function Viewer({ token, title, me, firstOpen, text, members, details, payments }: Props) {
+export function Viewer({ token, tripId, shareToken, title, me, firstOpen, text, members, details, payments }: Props) {
   const entries = useMemo(() => parseNotes(text, members), [text, members]);
   const names = useMemo(() => members.map((m) => m.name), [members]);
   const mine = details[me];
@@ -48,6 +51,16 @@ export function Viewer({ token, title, me, firstOpen, text, members, details, pa
       <Summary entries={entries} members={names} me={me} fixed pay={{ token, details, payments }} />
 
       {!ask && <MyDetails token={token} details={mine} />}
+
+      <ShareToGc
+        tripId={tripId}
+        title={title}
+        token={shareToken}
+        admin={false}
+        entries={entries}
+        members={names}
+        gcash={Object.fromEntries(Object.entries(details).map(([n, d]) => [n, d.gcash]))}
+      />
 
       <section className="flex flex-col gap-2">
         <h2 className="font-medium">The notes</h2>
