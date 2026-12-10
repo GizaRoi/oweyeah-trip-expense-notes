@@ -80,55 +80,59 @@ export function TripSection({ tripId, title, admin, archived }: { tripId: string
   return (
     <section className="flex flex-col gap-2">
       <h2 className="text-sm text-muted">Trip</h2>
-      {admin ? (
-        <>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={a.busy} onClick={() => a.set(!archived)} className="pill h-11 px-4 text-sm disabled:opacity-50">
-              {archived ? "Unarchive" : "Archive trip"}
-            </button>
-            {!deleting && (
-              <button type="button" onClick={() => setDeleting(true)} className="h-11 rounded-full border border-danger px-4 text-sm text-danger">
-                Delete trip
+      <div className="flex flex-col gap-3 rounded-2xl bg-surface p-4 shadow-sm">
+        {admin ? (
+          <>
+            <p className="text-sm text-muted">
+              {archived ? "Archived: the notes and the people are read-only. Paying up still works." : "Archive it when it's done: the notes become read-only, paying up still works."}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" disabled={a.busy} onClick={() => a.set(!archived)} className="pill h-11 px-4 text-sm disabled:opacity-50">
+                {archived ? "Unarchive" : "Archive trip"}
               </button>
+              {!deleting && (
+                <button type="button" onClick={() => setDeleting(true)} className="h-11 rounded-full border border-danger px-4 text-sm text-danger">
+                  Delete trip
+                </button>
+              )}
+            </div>
+            {deleting && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  remove();
+                }}
+                className="flex flex-col gap-2 border-t border-field pt-3"
+              >
+                <p className="text-sm">
+                  This deletes the notes, everyone&apos;s payments, QR codes and receipts, and every link. It can&apos;t be undone. Type <b>{title}</b> to confirm.
+                </p>
+                <input value={typed} onChange={(e) => setTyped(e.target.value)} aria-label="Trip name" autoCapitalize="none" className="h-11 rounded-full bg-field px-4" />
+                <div className="flex gap-2">
+                  <button
+                    type="submit"
+                    disabled={busy || typed.trim().toLowerCase() !== title.trim().toLowerCase()}
+                    className="h-11 rounded-full border border-danger px-4 text-sm text-danger disabled:opacity-40"
+                  >
+                    Delete {title}
+                  </button>
+                  <button type="button" onClick={() => (setDeleting(false), setTyped(""))} className="pill h-11 px-4 text-sm">
+                    Cancel
+                  </button>
+                </div>
+              </form>
             )}
-          </div>
-          <p className="text-sm text-muted">
-            {archived ? "Archived: the notes and the people are read-only. Paying up still works." : "Archive it when it's done: the notes become read-only, paying up still works."}
-          </p>
-          {deleting && (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                remove();
-              }}
-              className="flex flex-col gap-2 rounded-2xl bg-surface p-4 shadow-sm"
-            >
-              <p className="text-sm">
-                This deletes the notes, everyone&apos;s payments, QR codes and receipts, and every link. It can&apos;t be undone. Type <b>{title}</b> to confirm.
-              </p>
-              <input value={typed} onChange={(e) => setTyped(e.target.value)} aria-label="Trip name" autoCapitalize="none" className="pill h-11 px-4" />
-              <div className="flex gap-2">
-                <button
-                  type="submit"
-                  disabled={busy || typed.trim().toLowerCase() !== title.trim().toLowerCase()}
-                  className="h-11 rounded-full border border-danger px-4 text-sm text-danger disabled:opacity-40"
-                >
-                  Delete {title}
-                </button>
-                <button type="button" onClick={() => (setDeleting(false), setTyped(""))} className="pill h-11 px-4 text-sm">
-                  Cancel
-                </button>
-              </div>
-            </form>
-          )}
-        </>
-      ) : (
-        <button type="button" onClick={leave} className="pill h-11 self-start px-4 text-sm">
-          Leave trip
-        </button>
-      )}
-      {(error || a.error) && <p className="text-sm text-warn">{error || a.error}</p>}
-      {archived && !admin && <p className="text-sm text-muted">This trip is archived.</p>}
+          </>
+        ) : (
+          <>
+            {archived && <p className="text-sm text-muted">This trip is archived.</p>}
+            <button type="button" onClick={leave} className="pill h-11 self-start px-4 text-sm">
+              Leave trip
+            </button>
+          </>
+        )}
+        {(error || a.error) && <p className="text-sm text-warn">{error || a.error}</p>}
+      </div>
     </section>
   );
 }
