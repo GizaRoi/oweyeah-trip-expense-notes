@@ -104,16 +104,17 @@
   --danger: #f87171;
 }
 [data-theme="pink"] {
-  --bg: #fdf2f7;
-  --tint: #fbe1ee;
+  /* Bubblegum. The notepad and cards stay white (--surface), so typing stays light. */
+  --bg: #f8cfe3;
+  --tint: #f3b5d3;
   --surface: #ffffff;
   --field: rgb(120 20 70 / 0.06);
   --fg: #2a1520;
-  --muted: #7a5464;
-  --accent: #be185d;
-  --warn: #a64d08;
+  --muted: #5c3949;
+  --accent: #8f1048;
+  --warn: #7a3804;
   /* Close in hue to the berry accent: delete buttons are outlined, never filled, so they still look different. */
-  --danger: #b91c1c;
+  --danger: #911414;
 }
 
 html {
