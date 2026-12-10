@@ -165,18 +165,9 @@ body {
     max-height: none;
   }
 }
-.cm-editor.cm-focused {
-  outline: none;
-}
-/* CodeMirror's built-in caret and selection are drawn for a light page. */
-.cm-editor .cm-cursor {
-  border-left-color: var(--fg);
-}
+/* CodeMirror's selection is drawn for a light page (the cursor and focus outline are in editor.tsx's theme). */
 .cm-editor .cm-selectionLayer .cm-selectionBackground {
   background: color-mix(in srgb, var(--accent) 22%, transparent) !important;
-}
-.cm-content {
-  min-height: 16rem;
 }
 /* Other people's cursors (y-codemirror.next). Its default is a hover dot for desktop; phones have no hover,
    so: a 2px line with the name always on top. Three classes to beat the library's own theme. */
@@ -212,8 +203,7 @@ body {
   bottom: auto;
   border-radius: 0 0.375rem 0.375rem 0.375rem;
 }
-.cm-comment,
-.cm-placeholder {
+.cm-comment {
   color: var(--color-muted);
 }
 .cm-chip {
