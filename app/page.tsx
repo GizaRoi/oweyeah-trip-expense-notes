@@ -18,22 +18,29 @@ export default function Home(props: PageProps<"/">) {
 
       <div className="flex flex-col gap-4 rounded-3xl bg-white p-5 shadow-sm md:landscape:col-start-2 md:landscape:row-span-3 md:landscape:row-start-1 md:landscape:self-center">
         <div>
-          <p>roi paid grab 600</p>
-          <p className="text-sm text-muted tabular-nums">₱600 · 3 × ₱200</p>
+          <p>roi paid grab 500, only roi, gwen</p>
+          <p className="text-sm text-muted tabular-nums">₱500 · roi ₱250 · gwen ₱250</p>
         </div>
         <div>
           <p>
-            gwen paid dinner 1500 only gwen jan <span className="text-muted">(bday ni jan)</span>
+            louise paid dinner 2500, split all, louise 50% <span className="text-muted">(thanks louise!)</span>
           </p>
-          <p className="text-sm text-muted tabular-nums">₱1,500 · gwen ₱750 · jan ₱750</p>
+          <p className="text-sm text-muted tabular-nums">₱2,500 · louise ₱1,250 · the other 3 ₱1,250</p>
+        </div>
+        <div>
+          <p>ghee paid dessert 400, split all</p>
+          <p className="text-sm text-muted tabular-nums">₱400 · 4 × ₱100</p>
         </div>
         <div className="flex flex-col gap-1 border-t border-black/5 pt-4 tabular-nums">
           <p className="text-sm text-muted">Settle up</p>
           <p>
-            jan → gwen <span className="text-accent">₱550</span>
+            gwen → louise <span className="text-accent">₱767</span>
           </p>
           <p>
-            jan → roi <span className="text-accent">₱400</span>
+            roi → louise <span className="text-accent">₱267</span>
+          </p>
+          <p>
+            ghee → louise <span className="text-accent">₱116</span>
           </p>
         </div>
       </div>
