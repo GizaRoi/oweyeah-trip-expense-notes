@@ -70,7 +70,7 @@ export function LandingDemo() {
         </div>
       ))}
       <p className="sr-only">{TYPED.map((l) => `${l.text}. ${l.chip}.`).join(" ")}</p>
-      <div className="flex flex-col gap-1 border-t border-black/5 pt-4 tabular-nums">
+      <div className="flex flex-col gap-1 border-t border-field pt-4 tabular-nums">
         <p className="text-sm text-muted">Settle up</p>
         {SETTLE[finished].map((t) => (
           <p key={`${t.from}-${t.to}`}>

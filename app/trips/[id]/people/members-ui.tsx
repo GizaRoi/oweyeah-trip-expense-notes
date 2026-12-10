@@ -30,12 +30,12 @@ export function AddQuestion({ a }: { a: ReturnType<typeof useAddMember> }) {
   if (!a.ask) return null;
   const { name, count } = a.ask;
   return (
-    <div className="flex flex-col gap-3 rounded-3xl bg-white p-4 shadow-sm">
+    <div className="flex flex-col gap-3 rounded-3xl bg-surface p-4 shadow-sm">
       <p>
         {count} {count === 1 ? "expense is" : "expenses are"} split with everyone. Is {name} in {count === 1 ? "it" : "them"} too?
       </p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" disabled={a.busy} onClick={() => a.add(name, false)} className="h-11 rounded-full bg-accent px-4 font-medium text-white disabled:opacity-50">
+        <button type="button" disabled={a.busy} onClick={() => a.add(name, false)} className="h-11 rounded-full bg-accent px-4 font-medium text-on-accent disabled:opacity-50">
           Yes, include {name}
         </button>
         <button type="button" disabled={a.busy} onClick={() => a.add(name, true)} className="pill h-11 px-4 disabled:opacity-50">
@@ -151,7 +151,7 @@ function Row({ tripId, m, members, admin }: { tripId: string; m: M; members: M[]
             autoCapitalize="none"
             className="pill h-11 min-w-0 flex-1 px-4"
           />
-          <button type="submit" disabled={busy} className="h-11 rounded-full bg-accent px-4 text-sm font-medium text-white disabled:opacity-50">
+          <button type="submit" disabled={busy} className="h-11 rounded-full bg-accent px-4 text-sm font-medium text-on-accent disabled:opacity-50">
             Save
           </button>
           <button type="button" onClick={() => (setEditing(false), setName(m.name), setError(""))} className="h-11 px-2 text-sm text-muted">
@@ -199,7 +199,7 @@ function RemoveSheet({ p, busy, onConfirm, onClose }: { p: RemovePreview; busy: 
     </ul>
   );
   return (
-    <div className="flex flex-col gap-3 rounded-3xl bg-white p-4 shadow-sm">
+    <div className="flex flex-col gap-3 rounded-3xl bg-surface p-4 shadow-sm">
       {p.blocked.length ? (
         <>
           <p>
@@ -235,7 +235,7 @@ function RemoveSheet({ p, busy, onConfirm, onClose }: { p: RemovePreview; busy: 
           )}
           {!p.shared && !p.changes.length && <p className="text-sm text-muted">{p.name} isn&apos;t in any expense.</p>}
           <div className="flex gap-2">
-            <button type="button" disabled={busy} onClick={onConfirm} className="h-11 rounded-full border border-red-600 px-4 text-sm text-red-600 disabled:opacity-50">
+            <button type="button" disabled={busy} onClick={onConfirm} className="h-11 rounded-full border border-danger px-4 text-sm text-danger disabled:opacity-50">
               Remove {p.name}
             </button>
             <button type="button" onClick={onClose} className="pill h-11 px-4 text-sm">

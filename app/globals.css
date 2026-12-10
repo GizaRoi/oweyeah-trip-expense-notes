@@ -1,13 +1,119 @@
 @import "tailwindcss";
 
-/* Look: a quiet notes app (see .claude/skills/ui/SKILL.md). Light only for now. */
+/* Look: a quiet notes app (see .claude/skills/ui/SKILL.md). Themes: Light (default), Dark, Pink, set by
+   data-theme on <html> (app/theme.tsx); "system" becomes light or dark before the page draws. Every text color is at least 4.5:1 on
+   every background of its theme (page, top tint, surface, field), so keep that when changing one. */
 @theme inline {
-  --color-background: #fbfaf8;
-  --color-foreground: #1c1b1a;
-  --color-muted: #9a9692;
-  --color-accent: #16a34a;
-  --color-warn: #d97706;
+  --color-background: var(--bg);
+  --color-foreground: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-surface: var(--surface);
+  --color-field: var(--field);
   --font-sans: var(--font-geist-sans);
+}
+
+/* Switching themes fades every color (page tint included) instead of jumping: the theme colors are registered
+   as colors so the browser can animate them. Browsers without @property just switch. */
+@property --bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --tint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --surface {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --field {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --fg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --on-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --warn {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --danger {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+:root {
+  transition: --bg 0.35s ease, --tint 0.35s ease, --surface 0.35s ease, --field 0.35s ease, --fg 0.35s ease, --muted 0.35s ease, --accent 0.35s ease, --on-accent 0.35s ease, --warn 0.35s ease, --danger 0.35s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    transition: none;
+  }
+}
+
+:root {
+  color-scheme: light;
+  --bg: #fbfaf8;
+  --tint: #fdf3ea;
+  --surface: #ffffff;
+  --field: rgb(0 0 0 / 0.05);
+  --fg: #1c1b1a;
+  --muted: #6f6862;
+  --accent: #13783a;
+  --on-accent: #ffffff;
+  --warn: #a64d08;
+  --danger: #c81e1e;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #161514;
+  --tint: #231c17;
+  --surface: #252220;
+  --field: rgb(255 255 255 / 0.07);
+  --fg: #f2efeb;
+  --muted: #a8a29e;
+  --accent: #4ade80;
+  --on-accent: #052e16;
+  --warn: #fbbf24;
+  --danger: #f87171;
+}
+[data-theme="pink"] {
+  --bg: #fdf2f7;
+  --tint: #fbe1ee;
+  --surface: #ffffff;
+  --field: rgb(120 20 70 / 0.06);
+  --fg: #2a1520;
+  --muted: #7a5464;
+  --accent: #be185d;
+  --warn: #a64d08;
+  /* Close in hue to the berry accent: delete buttons are outlined, never filled, so they still look different. */
+  --danger: #b91c1c;
 }
 
 html {
@@ -19,7 +125,7 @@ html {
 
 body {
   /* Faint warm tint fading in from the top. */
-  background: linear-gradient(to bottom, #fdf3ea 0, var(--color-background) 280px) fixed;
+  background: linear-gradient(to bottom, var(--tint) 0, var(--color-background) 280px) fixed;
   color: var(--color-foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
@@ -28,14 +134,14 @@ body {
 
 @utility pill {
   border-radius: 9999px;
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.06);
 }
 
 /* Text fields: a soft green ring instead of the browser's thick black outline (still visible, for keyboard users).
    Drawn inside the field: scrolling columns (the summary on desktop) cut off anything outside it. */
 :is(input, select, textarea):focus-visible {
-  outline: 2px solid rgb(22 163 74 / 0.45);
+  outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
   outline-offset: -2px;
 }
 
@@ -51,6 +157,13 @@ body {
 }
 .cm-editor.cm-focused {
   outline: none;
+}
+/* CodeMirror's built-in caret and selection are drawn for a light page. */
+.cm-editor .cm-cursor {
+  border-left-color: var(--fg);
+}
+.cm-editor .cm-selectionLayer .cm-selectionBackground {
+  background: color-mix(in srgb, var(--accent) 22%, transparent) !important;
 }
 .cm-scroller {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

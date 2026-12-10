@@ -30,7 +30,7 @@ export default function Home(props: PageProps<"/">) {
 
       <div
         aria-label="Sample notes"
-        className="flex flex-col gap-4 rounded-3xl bg-white p-5 shadow-sm md:landscape:col-start-2 md:landscape:row-span-6 md:landscape:row-start-1 md:landscape:self-center"
+        className="flex flex-col gap-4 rounded-3xl bg-surface p-5 shadow-sm md:landscape:col-start-2 md:landscape:row-span-6 md:landscape:row-start-1 md:landscape:self-center"
       >
         <LandingDemo />
       </div>

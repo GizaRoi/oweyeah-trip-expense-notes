@@ -57,7 +57,7 @@ async function TripList({ archived }: { archived: boolean }) {
         </div>
       )}
       {shown.map((t, i) => (
-        <Link key={t.id} href={`/trips/${t.id}`} className="flex flex-col gap-1 rounded-2xl bg-white p-4 shadow-sm">
+        <Link key={t.id} href={`/trips/${t.id}`} className="flex flex-col gap-1 rounded-2xl bg-surface p-4 shadow-sm">
           <span className="flex items-baseline justify-between gap-2">
             <span className="min-w-0 truncate font-medium">{t.title}</span>
             {nets[i] !== null && (

@@ -86,7 +86,7 @@ export default function NewTrip() {
               onChange={(e) => setTitle(e.target.value)}
               placeholder="BnB Staycation 12/2026"
               maxLength={80}
-              className="rounded-2xl bg-white px-4 py-3 shadow-sm"
+              className="rounded-2xl bg-surface px-4 py-3 shadow-sm"
             />
           </label>
 
@@ -94,9 +94,9 @@ export default function NewTrip() {
             <label htmlFor="member" className="text-sm text-muted">
               Who&apos;s going? Type a name, then Enter or comma.
             </label>
-            <div className="flex flex-wrap gap-2 rounded-2xl bg-white p-3 shadow-sm">
+            <div className="flex flex-wrap gap-2 rounded-2xl bg-surface p-3 shadow-sm">
               {names.map((n, i) => (
-                <span key={n} className="flex items-center gap-1 rounded-full bg-black/5 py-1 pr-1 pl-3">
+                <span key={n} className="flex items-center gap-1 rounded-full bg-field py-1 pr-1 pl-3">
                   {n}
                   <button
                     type="button"
@@ -147,7 +147,7 @@ export default function NewTrip() {
                   type="button"
                   aria-pressed={me === i}
                   onClick={() => setMe(me === i ? null : i)}
-                  className={`h-11 rounded-full px-4 ${me === i ? "bg-accent text-white" : "pill"}`}
+                  className={`h-11 rounded-full px-4 ${me === i ? "bg-accent text-on-accent" : "pill"}`}
                 >
                   {n}
                 </button>

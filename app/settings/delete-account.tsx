@@ -30,7 +30,7 @@ export function DeleteAccount() {
         </p>
       )}
       {error && <p className="text-sm text-warn">{error}</p>}
-      <button type="button" disabled={busy} onClick={remove} className="h-11 self-start rounded-full border border-red-600 px-4 text-sm text-red-600 disabled:opacity-50">
+      <button type="button" disabled={busy} onClick={remove} className="h-11 self-start rounded-full border border-danger px-4 text-sm text-danger disabled:opacity-50">
         Delete my account
       </button>
     </section>

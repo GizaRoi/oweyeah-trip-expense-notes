@@ -184,7 +184,7 @@ export function Notepad({ tripId, title, members: fresh, me, pay, unopened, shar
       </header>
       {archived && <ArchivedBanner tripId={tripId} admin={share.admin} />}
       <main className="flex flex-col gap-8 px-4 pt-4 pb-24 md:grid md:min-h-0 md:flex-1 md:grid-cols-2 md:grid-rows-[minmax(0,1fr)] md:gap-8 md:pb-6">
-        <div className="overflow-hidden rounded-2xl bg-white shadow-sm md:min-h-0">
+        <div className="overflow-hidden rounded-2xl bg-surface shadow-sm md:min-h-0">
           <Editor text={ytext} awareness={awareness} members={members} viewRef={view} actions={actions} readOnly={archived} />
         </div>
         {(adding.ask || adding.error) && (

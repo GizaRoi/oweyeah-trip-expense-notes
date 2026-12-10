@@ -39,7 +39,7 @@ export function Viewer({ token, tripId, shareToken, title, me, firstOpen, text, 
       </header>
 
       {ask ? (
-        <div className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm">
+        <div className="flex flex-col gap-3 rounded-2xl bg-surface p-4 shadow-sm">
           <p className="font-medium">Add your GCash so people can pay you</p>
           <MyDetails token={token} details={mine} />
           <button type="button" onClick={() => setAsk(false)} className="pill h-11 self-start px-4">
@@ -64,7 +64,7 @@ export function Viewer({ token, tripId, shareToken, title, me, firstOpen, text, 
 
       <section className="flex flex-col gap-2">
         <h2 className="font-medium">The notes</h2>
-        <pre className="rounded-2xl bg-white p-4 font-mono text-sm break-words whitespace-pre-wrap shadow-sm">
+        <pre className="rounded-2xl bg-surface p-4 font-mono text-sm break-words whitespace-pre-wrap shadow-sm">
           {text || <span className="text-muted">Nothing logged yet.</span>}
         </pre>
         <p className="text-xs text-muted">Only people the admin invited can edit these. Reload to see the latest.</p>
