@@ -441,7 +441,7 @@ Latest numbers: oweyeah.vercel.app/s/abc123
 - **Add** (People page, or Add on a chip): same name rules as trip creation. If expenses are split with everyone, ask: "12 expenses are split with everyone. Is Marco in them too?" No adds him to their `except` list, or `except marco` (each change is parsed again first; a line it can't change safely is left as is).
 - **Rename**: every entry's text is rewritten, swapping the old name for the new one (whole word, any capitalisation, not inside quoted labels). One Yjs transaction, so it's all or nothing. The old name is kept as an **alias** (`members.aliases text[]`): text typed with it, for example offline before the rename synced, still resolves to the member. Aliases are blocked as labels and as new member names in that trip, like any member name. Blocked if the new name is reserved. If it's another member's name, see Merge.
 - **Merge**: renaming `leeann` to an existing `lee` asks "Merge Leeann into Lee? Their entries become Lee's." Then the same text rewrite, `leeann` (and its aliases) become aliases of `lee`, and `leeann` is deleted, along with its personal link (Lee's link keeps working). Blocked if both are linked to different collaborator accounts.
-- **Remove**: blocked while entries include them, counting `split all` entries too, not just ones that name them ("Shawn is in 15 expenses").
+- **Remove** (also for plans, when someone drops out): first shows what changes. They're taken out of `only` and `except` lists and their adjustments (`jan x2`, `jan 50%`, `jan 200`) are deleted; expenses split with everyone just lose them ("everyone else's shares go up"). Each line is rewritten only if it then reads the same (payer, amount, label, the same people minus them). Lines it can't rewrite block the removal and are listed: they paid, `only jan`, a repayment, a `?` line. Also blocked while they have marked payments, or if only 2 people would be left.
 
 **Roles**: a hierarchy. Each role can do everything the roles below it can.
 
@@ -453,7 +453,7 @@ Latest numbers: oweyeah.vercel.app/s/abc123
 
 A logged-in admin or collaborator linked to a member ("Which one is you?") also gets that member's viewer actions on the trip page: their transfers first, Mark paid, and Confirm for payments to them. The settings page lists the logged-in people; the admin can remove a collaborator.
 
-**Edge cases:** invite opened by someone who already has access → just redirect · collaborator invite links expire after 7 days or once used, whichever comes first, and the admin can cancel one from the People page ("Invited, not joined yet"); an expired or used code → a clear error page · removing a member who has lines → block with "Used in 4 lines"; allow rename instead.
+**Edge cases:** invite opened by someone who already has access → just redirect · collaborator invite links expire after 7 days or once used, whichever comes first, and the admin can cancel one from the People page ("Invited, not joined yet"); an expired or used code → a clear error page · removing a member who is in lines → the preview above; lines it can't rewrite block it.
 
 ## 5. Trip list, archive, delete
 

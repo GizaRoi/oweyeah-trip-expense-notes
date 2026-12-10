@@ -96,9 +96,94 @@ export function excludeEdits(text: string, members: Member[], name: string): Edi
   });
 }
 
-/** How many entries use `name` (paying, splitting or being paid), to block removing them. */
-export function uses(text: string, members: Member[], name: string) {
-  return parseNotes(text, members).filter((e) => e.type === "expense" && (shares(e.expense).has(name) || e.expense.payers.some((p) => p.member === name))).length;
+export type Drop = {
+  edits: Edit[];
+  changes: { before: string; after: string }[]; // lines rewritten to leave them out
+  blocked: string[]; // lines that can't be: they paid, `only <name>`, a repayment, a `?` line
+  shared: number; // expenses split with everyone they were in: others' shares go up
+};
+
+/**
+ * Takes `name` out of the notes before removing them: out of `only` and `except` lists, and their adjustments
+ * (`jan x2`, `jan 50%`, `jan 200`). Each entry is rewritten only if it then reads the same (payers, amount, label)
+ * with the same people minus them; otherwise it's listed in `blocked` for the user to change.
+ */
+export function dropMember(text: string, members: Member[], name: string): Drop {
+  const me = members.find((m) => m.name === name);
+  const words = new Set([name, ...(me?.aliases ?? [])].map((n) => n.toLowerCase()));
+  const rest = members.filter((m) => m.name !== name);
+  const restNames = new Set(rest.flatMap((m) => [m.name, ...(m.aliases ?? [])]).map((n) => n.toLowerCase()));
+  const starts = lineStarts(text);
+  const all = text.split("\n");
+  const out: Drop = { edits: [], changes: [], blocked: [], shared: 0 };
+
+  for (const e of parseNotes(text, members)) {
+    if (e.type === "note") continue;
+    const lines = all.slice(e.from, e.to + 1);
+    // Every masked word of the entry, with its line, so a removal never touches comments or quoted labels.
+    const ws = lines.flatMap((l, i) => [...mask(l).matchAll(WORD)].map((m) => ({ i, a: m.index, b: m.index + m[0].length, w: m[0].toLowerCase() })));
+    const hits = ws.flatMap((w, k) => (words.has(w.w) ? [k] : []));
+    const inShares = e.type === "expense" && shares(e.expense).has(name);
+    if (!hits.length) {
+      if (inShares) out.shared++;
+      continue;
+    }
+    const x = e.type === "expense" ? e.expense : null;
+    if (!x || x.payers.some((p) => p.member === name) || x.kind === "payment" || hits.length > 3) {
+      out.blocked.push(e.text);
+      continue;
+    }
+    const want = [...shares(x).keys()].filter((m) => m !== name).sort().join();
+    // Per mention: drop the name, maybe with `except`/`only` (and `split`) before it and up to 3 value words after it.
+    const options = hits.map((k) => {
+      const o: [number, number][] = [];
+      for (let pre = 0; pre <= 2; pre++)
+        for (let post = 0; post <= 3; post++) {
+          const from = k - pre, to = k + post;
+          if (from < 0 || to >= ws.length || ws[from].i !== ws[to].i) continue;
+          if (pre && !["except", "only"].includes(ws[k - 1].w)) continue;
+          if (pre === 2 && ws[k - 2].w !== "split") continue;
+          // Don't leave `except` or `only` with nobody after it.
+          if (!pre && ["except", "only"].includes(ws[k - 1]?.w) && !restNames.has(ws[to + 1]?.w)) continue;
+          o.push([from, to]);
+        }
+      return o;
+    });
+    const cut = (spans: [number, number][]) => {
+      const ls = [...lines];
+      for (const [from, to] of [...spans].sort((p, q) => q[0] - p[0])) {
+        const l = ls[ws[from].i];
+        let a = ws[from].a;
+        while (a > 0 && /\s/.test(l[a - 1])) a--;
+        if (a > 0 && l[a - 1] === ",") a--; // the comma that separated it goes too
+        ls[ws[from].i] = l.slice(0, a) + l.slice(ws[to].b);
+      }
+      return ls.filter((l, i) => l.trim() || !lines[i].trim()); // a split line left empty goes, so the entry stays one
+    };
+    let best: string[] | null = null;
+    let bestCut = Infinity;
+    const pick = (k: number, spans: [number, number][]) => {
+      if (k < options.length) return options[k].forEach((o) => pick(k + 1, [...spans, o]));
+      if (spans.some((p, i) => spans.some((q, j) => i !== j && p[0] <= q[1] && q[0] <= p[1]))) return;
+      const ls = cut(spans);
+      const size = lines.join("\n").length - ls.join("\n").length;
+      if (size >= bestCut) return;
+      const [r, ...more] = parseNotes(ls.join("\n"), rest);
+      if (more.length || r?.type !== "expense") return;
+      const y = r.expense;
+      const same = y.kind === x.kind && y.total === x.total && y.label === x.label && JSON.stringify(y.payers) === JSON.stringify(x.payers);
+      if (same && want && [...shares(y).keys()].sort().join() === want) [best, bestCut] = [ls, size];
+    };
+    pick(0, []);
+    const fixed = best as string[] | null;
+    if (!fixed) {
+      out.blocked.push(e.text);
+      continue;
+    }
+    out.edits.push({ from: starts[e.from], to: starts[e.to] + all[e.to].length, insert: fixed.join("\n") });
+    out.changes.push({ before: e.text, after: fixed.join("\n") });
+  }
+  return out;
 }
 
 /** The member a typo most likely meant: within 1 edit (2 for names of 5+ letters), closest first. */
