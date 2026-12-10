@@ -1,0 +1,36 @@
+# Every 3 days: one tiny API call so Supabase's free tier doesn't pause the project (it pauses after about a week idle),
+# and an encrypted database backup kept for 30 days (the free tier has none).
+# Secrets (repo → Settings → Secrets and variables → Actions):
+#   SUPABASE_URL, SUPABASE_ANON_KEY (the public "anon"/publishable key), SUPABASE_DB_URL (Connect → Session pooler string,
+#   with the database password), BACKUP_PASSPHRASE (a long random phrase; keep it somewhere safe, it's the only way to open a backup).
+# Restore: download the artifact, `gpg -d backup.sql.gz.gpg | gunzip > backup.sql`, then run it with psql on a fresh project.
+# Not backed up: Storage images (QR codes, receipts). shortcut: if the repo goes public, GitHub stops schedules after 60 idle days.
+name: Keep awake and back up
+on:
+  schedule:
+    - cron: "17 3 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Wake Supabase
+        run: curl -fsS "$SUPABASE_URL/rest/v1/trips?select=id&limit=1" -H "apikey: $SUPABASE_ANON_KEY" -o /dev/null
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      - name: Dump and encrypt
+        run: |
+          docker run --rm -e DB_URL postgres:17 sh -c 'pg_dump "$DB_URL" --schema=public --schema=auth --no-owner --no-privileges' \
+            | gzip | gpg --batch --symmetric --cipher-algo AES256 --passphrase "$BACKUP_PASSPHRASE" -o backup.sql.gz.gpg
+          test -s backup.sql.gz.gpg
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backup-${{ github.run_id }}
+          path: backup.sql.gz.gpg
+          retention-days: 30

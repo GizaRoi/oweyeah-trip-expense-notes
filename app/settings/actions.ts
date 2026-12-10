@@ -1,6 +1,7 @@
 "use server";
 // Deleting your account: blocked while you're the admin of a trip (delete those first). Otherwise it's leaving every
 // trip: the database unlinks your members (their debts still count) and drops your access when the login is deleted.
+import { logError } from "@/lib/errors";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -22,7 +23,7 @@ export async function deleteAccount(): Promise<{ error?: string; adminOf?: strin
     await supabase.auth.signOut();
     return {};
   } catch (e) {
-    console.error(e);
+    logError(e);
     return { error: "Something went wrong. Try again." };
   }
 }
