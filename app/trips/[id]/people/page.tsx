@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { CancelInvite, InviteLink, Remove, PickMeHere } from "./actions";
+import { TripSection } from "../archive";
 import { PublicLink } from "../share";
 import { Links } from "./links";
 import { Members } from "./members-ui";
@@ -22,7 +23,7 @@ async function PeopleView({ params }: { params: PageProps<"/trips/[id]/people">[
   const [{ data: trip }, { data: auth }] = await Promise.all([
     supabase
       .from("trips")
-      .select("title, share_token, members(id, name, aliases, user_id, position), trip_access(user_id, role)")
+      .select("title, share_token, archived_at, members(id, name, aliases, user_id, position), trip_access(user_id, role)")
       .eq("id", id)
       .order("position", { referencedTable: "members" })
       .maybeSingle(),
@@ -55,7 +56,7 @@ async function PeopleView({ params }: { params: PageProps<"/trips/[id]/people">[
       <main className="flex flex-col gap-8 px-4 pt-6 pb-28">
         {!nameOf(uid ?? "") && open.length > 0 && <PickMeHere tripId={id} members={open} />}
 
-        <Members tripId={id} members={trip.members} admin={admin} />
+        <Members tripId={id} members={trip.members} admin={admin} archived={!!trip.archived_at} />
 
         {admin && <PublicLink tripId={id} token={trip.share_token} />}
 
@@ -96,6 +97,7 @@ async function PeopleView({ params }: { params: PageProps<"/trips/[id]/people">[
             </ul>
           </section>
         )}
+        <TripSection tripId={id} title={trip.title} admin={admin} archived={!!trip.archived_at} />
       </main>
 
       {admin && (

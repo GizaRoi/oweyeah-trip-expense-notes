@@ -71,8 +71,8 @@ The core of the app, as pure functions with tests. Everything later builds on th
 
 ## Phase 8: Trip lifecycle (Flow 5)
 - Trip list net per person ("You owe ₱1,989"), Active / Archived tabs.
-- Archive (read-only), unarchive, "Everyone's even 🎉" state.
-- Delete trip (type the title; cascades to doc rows and images), Leave trip, Delete account (blocked while admin).
+- Archive (notes and people read-only, enforced in the database; paying up still works), unarchive. Never automatic: when everyone's even the admin gets a suggestion.
+- Delete trip (type the title; cascades to doc rows and images), Leave trip (People page → Trip). Settings page with Delete account (blocked while admin).
 
 **Done when:** a finished trip can be archived and a test trip deleted cleanly.
 
