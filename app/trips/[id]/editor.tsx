@@ -1,8 +1,8 @@
 "use client";
 // The notepad: CodeMirror bound to the trip's Y.Text. Comments are grey; each entry gets a chip with how it was read.
 import { defaultKeymap } from "@codemirror/commands";
-import { EditorState, Prec, StateEffect, StateField } from "@codemirror/state";
-import { Decoration, EditorView, ViewPlugin, WidgetType, keymap, placeholder, type DecorationSet } from "@codemirror/view";
+import { EditorState, Prec, StateEffect, StateField, type Transaction } from "@codemirror/state";
+import { Decoration, EditorView, ViewPlugin, WidgetType, keymap, placeholder, type DecorationSet, type ViewUpdate } from "@codemirror/view";
 import { useEffect, useRef, type RefObject } from "react";
 import { yCollab, yUndoManagerKeymap } from "y-codemirror.next";
 import type { Awareness } from "y-protocols/awareness";
@@ -111,6 +111,11 @@ class ErrorChip extends WidgetType {
 }
 
 const grey = Decoration.mark({ class: "cm-comment" });
+
+// Chips catch up after typing pauses: a block appearing or changing right under the line being typed (the "?" chip
+// that shows up once "paid" is typed) confuses phone keyboards mid-word, and the next letter deletes the line break.
+const refreshChips = StateEffect.define<null>();
+const typing = (tr: Transaction) => tr.isUserEvent("input.type") || tr.isUserEvent("delete");
 
 function decorate(state: EditorState, members: Member[], actions: ChipActions, readOnly: boolean): DecorationSet {
   const doc = state.doc;
@@ -291,9 +296,32 @@ export function Editor({ text, awareness, members, viewRef, actions, readOnly = 
   useEffect(() => {
     const field = StateField.define<DecorationSet>({
       create: (s) => decorate(s, members, actions, readOnly),
-      update: (d, tr) => (tr.docChanged ? decorate(tr.state, members, actions, readOnly) : d),
+      update: (d, tr) => {
+        if (tr.effects.some((e) => e.is(refreshChips))) return decorate(tr.state, members, actions, readOnly);
+        if (!tr.docChanged) return d;
+        return typing(tr) ? d.map(tr.changes) : decorate(tr.state, members, actions, readOnly); // pastes, Enter, others' edits: now
+      },
       provide: (f) => EditorView.decorations.from(f),
     });
+    // 400 ms after the last keystroke, and never while the keyboard is still composing a word.
+    const catchUp = ViewPlugin.fromClass(
+      class {
+        timer = 0;
+        constructor(readonly view: EditorView) {}
+        update(u: ViewUpdate) {
+          if (!u.transactions.some((tr) => tr.docChanged && typing(tr))) return;
+          clearTimeout(this.timer);
+          const run = () => {
+            if (this.view.composing) this.timer = window.setTimeout(run, 400);
+            else this.view.dispatch({ effects: refreshChips.of(null) });
+          };
+          this.timer = window.setTimeout(run, 400);
+        }
+        destroy() {
+          clearTimeout(this.timer);
+        }
+      },
+    );
     const v = new EditorView({
       parent: parent.current!,
       state: EditorState.create({
@@ -306,6 +334,7 @@ export function Editor({ text, awareness, members, viewRef, actions, readOnly = 
           EditorView.contentAttributes.of({ "aria-label": "Notes", autocapitalize: "none", autocorrect: "off", spellcheck: "false" }),
           placeholder("roi paid grab 600"),
           field,
+          catchUp,
           typingHelp(members),
           hints(members),
           keepTagsInside,
