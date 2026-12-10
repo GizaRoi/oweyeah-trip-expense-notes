@@ -76,13 +76,13 @@ The core of the app, as pure functions with tests. Everything later builds on th
 
 **Done when:** a finished trip can be archived and a test trip deleted cleanly.
 
-## Phase 9a: Launch safety
+## Phase 9a: Launch safety ✅
 - Security headers (CSP, no framing, nosniff, referrer, HSTS) in `next.config.ts`.
 - Limits: 50 trips per admin, notes size (10 MB waiting for the snapshot, 5 MB snapshot), 10 Mark as paids an hour per person.
 - Error pages (crash, 404), server logs without personal data (`logError`).
 - Privacy page, `/playground` removed, git history scanned for secrets, service-role code paths reviewed.
 - GitHub Action every 3 days: wakes Supabase (it pauses after about a week idle) and keeps an encrypted database backup for 30 days.
-- By hand: Supabase Security and Performance Advisors, Auth redirect URLs, rotate the secret key, Action secrets.
+- By hand: Supabase Security and Performance Advisors (foreign key indexes added), Auth redirect URLs (no wildcard preview URLs), Action secrets. Secret key rotation skipped (never exposed); rotate if a device or account is compromised.
 
 ## Phase 9b: Launch polish
 - How to write it guide ✅: `/guide` (linked from the landing page and the trips ? button) and the trip's ? sheet with Add; trust reminders first.
@@ -96,6 +96,7 @@ The core of the app, as pure functions with tests. Everything later builds on th
 - Every screen at 375px and 360px, and inside Messenger's in-app browser.
 - Free-tier check: Realtime messages, database size, Storage.
 - Make the repo public or not (it starts private).
+- A contact line on the privacy page (skipped for now).
 
 ## Later (not v1)
 Paste from GC · Taglish keywords · LLM "Ask AI" in the fix sheet · "Edited by X" per entry · a "Plan updated" marker · virtualising very long notes · "You're Gwen?" on the public link (a phone that opened a personal link asks "Are you Gwen?") · lighter notes syncing (fewer Realtime messages against the free quota) · checking that uploads really are QR codes or receipts.
