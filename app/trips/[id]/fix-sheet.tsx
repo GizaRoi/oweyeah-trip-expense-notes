@@ -1,6 +1,7 @@
 "use client";
 // The fix sheet for a `?` line: a small form that writes the line again in a form the app reads. Ctrl+Z brings the old one back.
 import { useState } from "react";
+import { Sheet } from "@/app/motion";
 import { chip } from "@/lib/chip";
 import { commentsOf, fixLine, type Fix } from "@/lib/members";
 import { RESERVED, type Entry, type Member } from "@/lib/parse";
@@ -27,11 +28,9 @@ export function FixSheet({ entry, members, onSave, onClose }: { entry: Entry; me
   const ok = out.entry.type === "expense" && f.payers.length > 0;
 
   return (
-    <div role="dialog" aria-label="Fix this line" className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 md:items-center" onClick={onClose}>
-      <div
-        className="flex max-h-[90dvh] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-t-3xl bg-background p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:rounded-3xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <Sheet label="Fix this line" onClose={onClose}>
+      {(close) => (
+      <>
         <div>
           <h2 className="text-lg font-semibold">Fix this line</h2>
           <p className="font-mono text-sm break-words text-muted">{entry.text}</p>
@@ -116,12 +115,13 @@ export function FixSheet({ entry, members, onSave, onClose }: { entry: Entry; me
           >
             Replace the line
           </button>
-          <button type="button" onClick={onClose} className="pill h-12 px-5">
+          <button type="button" onClick={close} className="pill h-12 px-5">
             Cancel
           </button>
         </div>
-      </div>
-    </div>
+      </>
+      )}
+    </Sheet>
   );
 }
 
