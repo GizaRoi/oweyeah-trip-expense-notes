@@ -47,7 +47,7 @@ async function TripList({ archived }: { archived: boolean }) {
           {archived ? (
             <>
               <p className="text-lg font-medium">No archived trips</p>
-              <p className="text-muted">Archive a trip from its People page once it&apos;s done.</p>
+              <p className="text-muted">Archive a trip from its Manage page once it&apos;s done.</p>
             </>
           ) : (
             <>

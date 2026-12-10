@@ -32,7 +32,7 @@ export function Viewer({ token, tripId, shareToken, title, me, firstOpen, text, 
   }, [firstOpen, token]);
 
   return (
-    <div className="frame flex flex-1 flex-col gap-8 px-4 pt-6 pb-16">
+    <div className="appear frame flex flex-1 flex-col gap-8 px-4 pt-6 pb-16">
       <header className="flex flex-col gap-1">
         <p className="text-muted">You&apos;re {me} in</p>
         <h1 className="text-2xl font-semibold break-words">{title}</h1>

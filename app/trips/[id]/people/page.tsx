@@ -7,6 +7,7 @@ import { TripSection } from "../archive";
 import { PublicLink } from "../share";
 import { PeopleList, type Person } from "./people-list";
 import { PeopleSkeleton } from "@/app/skeletons";
+import { BackIcon } from "@/app/back-icon";
 
 // Who can open the trip. The admin invites and removes collaborators; anyone not linked yet can pick who they are.
 export default function People(props: PageProps<"/trips/[id]/people">) {
@@ -62,12 +63,12 @@ async function PeopleView({ params }: { params: PageProps<"/trips/[id]/people">[
   const otherInvites = pending.filter((p) => !trip.members.some((m) => m.name === p.member_name));
 
   return (
-    <div className="frame flex flex-1 flex-col">
+    <div className="appear frame flex flex-1 flex-col">
       <header className="flex items-center gap-2 px-4 pt-4">
         <Link href={`/trips/${id}`} aria-label="Back to the notes" className="pill grid size-11 shrink-0 place-items-center">
-          ←
+          <BackIcon />
         </Link>
-        <h1 className="min-w-0 flex-1 truncate text-xl font-semibold">People · {trip.title}</h1>
+        <h1 className="min-w-0 flex-1 truncate text-xl font-semibold">Manage · {trip.title}</h1>
       </header>
 
       <main className="flex flex-col gap-8 px-4 pt-6 pb-28">
