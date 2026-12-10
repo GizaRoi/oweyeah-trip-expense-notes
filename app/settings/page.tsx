@@ -35,6 +35,9 @@ async function Account() {
         </div>
       </section>
       <DeleteAccount />
+      <Link href="/privacy" className="self-start text-sm text-muted underline">
+        Privacy
+      </Link>
     </>
   );
 }

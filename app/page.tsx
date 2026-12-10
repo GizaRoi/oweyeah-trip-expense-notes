@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { SignInButton } from "./sign-in-button";
 
@@ -55,6 +56,9 @@ export default function Home(props: PageProps<"/">) {
       </Suspense>
       <div className="sticky bottom-0 -mx-5 mt-auto p-4 md:landscape:static md:landscape:row-start-4 md:landscape:m-0 md:landscape:p-0">
         <SignInButton />
+        <Link href="/privacy" className="mt-2 block text-center text-sm text-muted underline-offset-4 hover:underline">
+          Privacy
+        </Link>
       </div>
     </main>
   );

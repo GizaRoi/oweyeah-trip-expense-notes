@@ -76,11 +76,24 @@ The core of the app, as pure functions with tests. Everything later builds on th
 
 **Done when:** a finished trip can be archived and a test trip deleted cleanly.
 
-## Phase 9: Launch check
+## Phase 9a: Launch safety
+- Security headers (CSP, no framing, nosniff, referrer, HSTS) in `next.config.ts`.
+- Limits: 50 trips per admin, notes size (10 MB waiting for the snapshot, 5 MB snapshot), 10 Mark paids an hour per person.
+- Error pages (crash, 404), server logs without personal data (`logError`).
+- Privacy page, `/playground` removed, git history scanned for secrets, service-role code paths reviewed.
+- GitHub Action every 3 days: wakes Supabase (it pauses after about a week idle) and keeps an encrypted database backup for 30 days.
+- By hand: Supabase Security and Performance Advisors, Auth redirect URLs, rotate the secret key, Action secrets.
+
+## Phase 9b: Launch polish
+- Landing page: animated demo, how it works, "friends don't need an account".
+- Link previews (Open Graph) for `/s/` and `/m/` links, app icon, installable (PWA).
+- Animations (sheets, chips, page fades), respecting reduce motion.
+- Skeleton loading screens instead of "Loading…", only where the wait is long enough to notice.
+- Vercel Web Analytics and Speed Insights; error tracking.
+
+## Phase 9c: Launch check
 - Every screen at 375px and 360px, and inside Messenger's in-app browser.
-- Link previews (Open Graph) for `/s/` and `/m/` links.
 - Free-tier check: Realtime messages, database size, Storage.
-- Keep-awake: a Vercel Schedule every 3 days that runs one tiny query, so Supabase's free tier doesn't pause the project between trips (it pauses after about a week idle).
 - Make the repo public or not (it starts private).
 
 ## Later (not v1)

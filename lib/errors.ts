@@ -14,3 +14,12 @@ export function errorText({ error, status }: Res, known: Record<string, string> 
   if (status === 0 || globalThis.navigator?.onLine === false) return "No connection. Try again.";
   return "Something went wrong. Try again.";
 }
+
+/**
+ * Server log line for an unexpected failure. Only the code, message and where it happened: Postgres puts the failing
+ * row (names, GCash numbers, note text) in `details`, which must not end up in the logs.
+ */
+export function logError(e: unknown) {
+  const err = (e ?? {}) as { code?: string; message?: string; stack?: string };
+  console.error(`[${err.code ?? "error"}] ${err.message ?? String(e)}`, err.stack?.split("\n").slice(1, 4).join("\n") ?? "");
+}

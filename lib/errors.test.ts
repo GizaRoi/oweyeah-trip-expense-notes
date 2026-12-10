@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { errorText } from "./errors";
+import { errorText, logError } from "./errors";
 
 vi.spyOn(console, "error").mockImplementation(() => {});
 
@@ -23,4 +23,12 @@ describe("errorText", () => {
     );
     expect(errorText({ error: null })).toBe("");
   });
+});
+
+it("logError keeps row details out of the logs", () => {
+  const spy = vi.mocked(console.error);
+  spy.mockClear();
+  logError({ code: "23514", message: "violates check constraint", details: "Failing row contains (gwen, 09171234567)" });
+  expect(spy.mock.calls.flat().join(" ")).not.toContain("0917");
+  expect(spy.mock.calls[0][0]).toBe("[23514] violates check constraint");
 });
