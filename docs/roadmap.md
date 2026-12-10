@@ -63,7 +63,7 @@ The core of the app, as pure functions with tests. Everything later builds on th
 ## Phase 7: Editor helpers and member management (Flows 2 and 4)
 - Part 1: Fix sheet for `?` entries: a form that rewrites the line in a form the app reads (Ctrl+Z brings the old one back; no hidden `overrides`).
 - Part 1: Unknown name on the chip: "Add marco" or "It's mark" (closest member).
-- Part 1: Members on the People page: add (anyone; asks whether they're in the expenses split with everyone), rename (notes rewritten, old name kept as an alias), merge (rename to an existing name), remove (blocked while in use). Rewrites are pure, tested functions in `lib/members.ts`.
+- Part 1: Members on the People page: add (anyone; asks whether they're in the expenses split with everyone), rename (notes rewritten, old name kept as an alias), merge (rename to an existing name), remove (takes them out of the notes after a preview; blocked by lines where they paid). Rewrites are pure, tested functions in `lib/members.ts`.
 - Part 2: Auto-quoting labels, the quiet ghost hint (a chip above the keyboard on mobile).
 - (Reorder and delete with Undo dropped: the notes are plain text, so cut, paste and Ctrl+Z already do it.)
 
