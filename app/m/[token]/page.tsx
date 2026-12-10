@@ -10,10 +10,11 @@ import { Viewer } from "./viewer";
 // The chat preview: the trip's title only, never the person's name or what they owe. The picture is opengraph-image.tsx.
 export async function generateMetadata(props: PageProps<"/m/[token]">): Promise<Metadata> {
   const admin = createAdminClient();
-  const me = admin ? await memberByToken(admin, (await props.params).token).catch(() => null) : null;
+  const { token } = await props.params;
+  const me = admin ? await memberByToken(admin, token).catch(() => null) : null;
   const trip = me && admin ? (await admin.from("trips").select("title").eq("id", me.trip_id).maybeSingle()).data : null;
   const title = trip ? `Your link for ${trip.title}` : "OweYeah";
-  return { title, openGraph: { title, siteName: "OweYeah" }, robots: { index: false, follow: false }, referrer: "no-referrer" };
+  return { title, openGraph: { title, type: "website", siteName: "OweYeah", url: `/m/${token}`, description: "What you owe on this trip, and how to pay." }, robots: { index: false, follow: false }, referrer: "no-referrer" };
 }
 
 export default function Personal(props: PageProps<"/m/[token]">) {
