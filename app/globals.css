@@ -175,16 +175,8 @@ body {
 .cm-editor .cm-selectionLayer .cm-selectionBackground {
   background: color-mix(in srgb, var(--accent) 22%, transparent) !important;
 }
-.cm-scroller {
-  font-family: var(--notes-font);
-  line-height: 1.6;
-}
 .cm-content {
   min-height: 16rem;
-  padding: 1rem 0;
-}
-.cm-line {
-  padding: 0 1rem;
 }
 /* Other people's cursors (y-codemirror.next). Its default is a hover dot for desktop; phones have no hover,
    so: a 2px line with the name always on top. Three classes to beat the library's own theme. */
@@ -225,7 +217,7 @@ body {
   color: var(--color-muted);
 }
 .cm-chip {
-  padding: 0 1rem 0.75rem;
+  padding: 0 1.25rem 0.75rem;
   font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 0.875rem;
   color: var(--color-muted);
