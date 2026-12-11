@@ -22,6 +22,7 @@ import { MyDetails } from "@/app/pay/ui";
 import { ArchivedBanner, ArchiveSuggestion } from "./archive";
 import { GuideButton } from "./guide-sheet";
 import { ShareToGc } from "./share";
+import { SupportButton } from "@/app/support";
 import { Summary, type Pay } from "./summary";
 import { BackIcon } from "@/app/back-icon";
 
@@ -213,6 +214,11 @@ export function Notepad({ tripId, title, members: fresh, me, pay, unopened, shar
         )}
         <Summary entries={entries} members={names} me={me} onFix={archived ? undefined : goToLine} pay={pay ?? undefined}>
           {even && !archived && share.admin && <ArchiveSuggestion tripId={tripId} />}
+          {even && (
+            <SupportButton className="self-center py-2 text-sm text-muted">
+              All settled · <span className="text-accent">Buy me a coffee ☕</span>
+            </SupportButton>
+          )}
           {unopened > 0 && (
             <Link href={`/trips/${tripId}/people#links`} className="pill px-4 py-3 text-sm">
               {unopened} {unopened === 1 ? "person hasn't" : "people haven't"} opened their link · <span className="text-accent">Send</span>
