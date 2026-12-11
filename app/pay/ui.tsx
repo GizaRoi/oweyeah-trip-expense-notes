@@ -173,7 +173,7 @@ export function MyDetails({ token, details }: { token: string; details: PayDetai
           inputMode="tel"
           autoComplete="tel"
           aria-label="GCash number"
-          className="min-w-0 flex-1 rounded-xl bg-surface px-3 py-2 shadow-sm tabular-nums"
+          className="min-w-0 flex-1 rounded-xl bg-field px-3 py-2 tabular-nums"
         />
         <button disabled={busy} className="pill h-11 px-4 disabled:opacity-50">
           Save
@@ -192,8 +192,8 @@ export function MyDetails({ token, details }: { token: string; details: PayDetai
       ))}
 
       {adding ? (
-        <form action={add} className="flex flex-col gap-2 rounded-2xl bg-surface p-4 shadow-sm">
-          <input name="label" placeholder="GCash, Maya, BPI…" maxLength={20} required aria-label="QR name" className="rounded-xl bg-field px-3 py-2" />
+        <form action={add} className="flex flex-col gap-2 rounded-2xl bg-field p-4">
+          <input name="label" placeholder="GCash, Maya, BPI…" maxLength={20} required aria-label="QR name" className="rounded-xl bg-surface px-3 py-2" />
           <input name="file" type="file" accept={IMAGE_ACCEPT} required aria-label="QR image" className={FILE} />
           <div className="flex gap-2">
             <button disabled={busy} className="h-11 flex-1 rounded-full bg-accent font-medium text-on-accent disabled:opacity-50">
