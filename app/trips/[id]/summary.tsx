@@ -8,6 +8,9 @@ import { ConfirmPayment, MarkPaid, PayTo } from "@/app/pay/ui";
 import type { Entry } from "@/lib/parse";
 import { peso, shares, summarize } from "@/lib/settle";
 
+/** A group in the summary. Pills inside get the soft field tint (globals.css), so they still read as buttons. */
+export const CARD = "flex flex-col gap-4 rounded-3xl bg-surface p-4 shadow-sm";
+
 /** token: the link of the member you are (null: you can see how to pay, but not act). */
 export type Pay = { token: string | null; details: PayDetails; payments: Payment[] };
 
@@ -18,9 +21,11 @@ export function Summary({
   onFix,
   fixed = false,
   pay,
+  actions,
   children,
 }: {
-  children?: React.ReactNode; // shown at the end, inside the scrolling column
+  actions?: React.ReactNode; // end of the first card (Share to GC and such)
+  children?: React.ReactNode; // after the cards, inside the scrolling column
   entries: Entry[];
   members: string[];
   me: string | null;
@@ -65,6 +70,8 @@ export function Summary({
         <span className="text-muted tabular-nums">Trip total {peso(sum.total)}</span>
       </div>
 
+      {/* Three cards: what to pay (and act on), the breakdown, then the caller's own (how people pay you). */}
+      <div className={CARD}>
       {errors.length > 0 && onFix && (
         <button onClick={() => onFix(errors[0].at)} className="pill px-4 py-3 text-left text-warn">
           {errors.length} {errors.length === 1 ? "line" : "lines"} not counted. Fix them
@@ -163,11 +170,16 @@ export function Summary({
         </div>
       )}
 
+      {actions}
+      </div>
+
+      <div className={CARD}>
+      <h3 className="font-medium">Breakdown{errors.length > 0 && <span className="text-warn"> (incomplete)</span>}</h3>
       {who && (
         <div className="flex flex-col gap-2">
-          <h3 className="font-medium">
+          <p className="text-sm text-muted">
             {who} was in {mine.length} of {spent.length} expenses
-          </h3>
+          </p>
           <ul className="flex flex-col gap-1 text-sm tabular-nums">
             {mine.map(({ x, share }, i) => (
               <li key={i} className="flex justify-between gap-2">
@@ -180,7 +192,7 @@ export function Summary({
       )}
 
       <div className="flex flex-col gap-2">
-        <h3 className="font-medium">Per person{errors.length > 0 && <span className="text-warn"> (incomplete)</span>}</h3>
+        {who && <p className="text-sm text-muted">Per person</p>}
         <table className="text-sm tabular-nums">
           <thead className="text-muted">
             <tr>
@@ -201,6 +213,7 @@ export function Summary({
             ))}
           </tbody>
         </table>
+      </div>
       </div>
       {children}
     </section>

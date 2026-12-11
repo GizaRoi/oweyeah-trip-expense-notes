@@ -41,7 +41,7 @@ export function ArchivedBanner({ tripId, admin }: { tripId: string; admin: boole
 export function ArchiveSuggestion({ tripId }: { tripId: string }) {
   const a = useArchive(tripId);
   return (
-    <div className="flex flex-col gap-1 rounded-2xl bg-surface px-4 py-3 shadow-sm">
+    <div className="flex flex-col gap-1 rounded-2xl bg-field px-4 py-3">
       <p className="text-sm">
         Everyone&apos;s even 🎉 Done with this trip?{" "}
         <button type="button" disabled={a.busy} onClick={() => a.set(true)} className="min-h-11 font-medium text-accent disabled:opacity-50">
