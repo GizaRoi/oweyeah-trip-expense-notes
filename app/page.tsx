@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { LandingDemo } from "./landing-demo";
 import { SignInButton } from "./sign-in-button";
+import { SupportButton } from "./support";
 
 // The name gets its own font so it reads as a logo; everything else stays Geist.
 const brand = Baloo_2({ weight: "700", subsets: ["latin"] });
@@ -50,9 +51,12 @@ export default function Home(props: PageProps<"/">) {
       </Suspense>
       <div className="sticky bottom-0 -mx-5 mt-auto bg-background p-4 md:landscape:static md:landscape:row-start-5 md:landscape:m-0 md:landscape:p-0">
         <SignInButton />
-        <Link href="/privacy" className="mt-2 block text-center text-sm text-muted underline-offset-4 hover:underline">
-          Privacy
-        </Link>
+        <div className="mt-2 flex justify-center gap-4 text-sm text-muted">
+          <Link href="/privacy" className="py-2 underline-offset-4 hover:underline">
+            Privacy
+          </Link>
+          <SupportButton className="py-2 underline-offset-4 hover:underline">Buy me a coffee ☕</SupportButton>
+        </div>
       </div>
     </main>
   );
