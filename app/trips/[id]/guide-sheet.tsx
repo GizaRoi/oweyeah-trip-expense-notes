@@ -1,5 +1,5 @@
 "use client";
-// The trip's ? button: the guide with this trip's names, and Add to put an example at the end of the notes.
+// The trip's ? button: how it works, then the notes guide with this trip's names, and Add to put an example at the end of the notes.
 import { useState } from "react";
 import { Guide } from "@/app/guide/guide";
 import { Sheet } from "@/app/motion";
@@ -11,15 +11,15 @@ export function GuideButton({ names, onAdd }: { names: string[]; onAdd?: (line: 
   const own = names.length >= 3;
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-label="How to write it" className="pill grid size-11 shrink-0 place-items-center font-medium">
+      <button type="button" onClick={() => setOpen(true)} aria-label="How OweYeah works" className="pill grid size-11 shrink-0 place-items-center font-medium">
         ?
       </button>
       {open && (
-        <Sheet label="How to write it" onClose={() => setOpen(false)}>
+        <Sheet label="Guide" onClose={() => setOpen(false)}>
           {(close) => (
             <>
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold">How to write it</h2>
+                <h2 className="text-lg font-semibold">Guide</h2>
                 <button type="button" onClick={close} className="pill h-11 px-4 text-sm">
                   Close
                 </button>

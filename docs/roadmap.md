@@ -85,7 +85,7 @@ The core of the app, as pure functions with tests. Everything later builds on th
 - By hand: Supabase Security and Performance Advisors (foreign key indexes added), Auth redirect URLs (no wildcard preview URLs), Action secrets. Secret key rotation skipped (never exposed); rotate if a device or account is compromised.
 
 ## Phase 9b: Launch polish
-- How to write it guide ✅: `/guide` (linked from the landing page and the trips ? button) and the trip's ? sheet with Add; trust reminders first.
+- Guide ✅: `/guide` (linked from the landing page and the trips ? button) and the trip's ? sheet: how it works (six steps), trust reminders, then how to write it, with Add.
 - Landing page ✅: the last sample line types itself in and Settle up updates (real parser and settle math), 3 steps, "friends don't need an account".
 - Link previews ✅: `/s/` shows title, total, people and transfers; `/m/` only "Your OweYeah link" and the trip title; a site card for the landing page.
 - App icon, installable (PWA).
