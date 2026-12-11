@@ -1,7 +1,8 @@
 import "server-only";
 // Server side of settling up. Everything here runs with the service role, so each caller checks the token first.
 import * as Y from "yjs";
-import { fromBytea, toBase64, toBytea } from "@/lib/doc";
+import { savedSince, toBase64, toBytea } from "@/lib/doc";
+import { imageLink } from "@/lib/img-link";
 import type { Admin } from "@/lib/supabase/admin";
 
 export type Qr = { label: string; path: string };
@@ -23,17 +24,8 @@ export async function memberByToken(admin: Admin, token: string) {
 
 /** The trip's notes, rebuilt from the saved updates (same as the notepad's load). */
 export async function loadDoc(admin: Admin, tripId: string) {
-  const snap = await admin.from("trip_doc_snapshots").select("state, upto_id").eq("trip_id", tripId).maybeSingle();
-  if (snap.error) throw snap.error;
-  const rows = await admin
-    .from("trip_doc_updates")
-    .select("update")
-    .eq("trip_id", tripId)
-    .gt("id", snap.data?.upto_id ?? 0)
-    .order("id");
-  if (rows.error) throw rows.error;
   const doc = new Y.Doc();
-  for (const u of [...(snap.data ? [snap.data.state] : []), ...rows.data.map((r) => r.update)]) Y.applyUpdate(doc, fromBytea(u));
+  Y.applyUpdate(doc, (await savedSince(admin, tripId, 0)).update);
   return doc;
 }
 
@@ -52,11 +44,12 @@ export async function changeNotes(admin: Admin, tripId: string, change: (text: Y
     .catch(() => {});
 }
 
-/** Short-lived links to private images. */
-export async function signed(admin: Admin, paths: string[]): Promise<Record<string, string>> {
-  if (!paths.length) return {};
-  const { data } = await admin.storage.from("pay").createSignedUrls(paths, 60 * 60);
-  return Object.fromEntries((data ?? []).flatMap((d) => (d.path && d.signedUrl ? [[d.path, d.signedUrl]] : [])));
+/** Links to private images, the same all week so the browser can keep its copy (lib/img-link.ts). */
+function signed(paths: string[]): Record<string, string> {
+  return Object.fromEntries(paths.flatMap((p) => {
+    const url = imageLink(p);
+    return url ? [[p, url]] : [];
+  }));
 }
 
 export type Payment = {
@@ -78,7 +71,7 @@ export async function settleData(admin: Admin, tripId: string, members: PayMembe
     .eq("trip_id", tripId)
     .order("created_at");
   const name = (id: string) => members.find((m) => m.id === id)?.name ?? "";
-  const urls = await signed(admin, [
+  const urls = signed([
     ...members.flatMap((m) => m.qrs.map((q) => q.path)),
     ...(rows ?? []).flatMap((r) => (r.receipt_path ? [r.receipt_path] : [])),
   ]);

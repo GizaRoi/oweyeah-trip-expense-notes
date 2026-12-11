@@ -53,7 +53,7 @@ export function PayTo({ name, details }: { name: string; details: PayDetails[str
       {details.qrs.map((q) => (
         <figure key={q.path} className="flex flex-col gap-1">
           <figcaption className="text-sm text-muted">{q.label}</figcaption>
-          {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL, nothing to optimize */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- private image via our own signed link (app/img) */}
           <img src={q.url} alt={`${name}'s ${q.label} QR code`} className="w-full max-w-64 rounded-xl bg-white" />
         </figure>
       ))}
@@ -182,7 +182,7 @@ export function MyDetails({ token, details }: { token: string; details: PayDetai
 
       {qrs.map((q) => (
         <div key={q.path} className="flex items-center gap-3">
-          {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- private image via our own signed link (app/img) */}
           <img src={q.url} alt={`${q.label} QR code`} className="size-16 rounded-lg bg-white object-contain" />
           <span className="flex-1">{q.label}</span>
           <button type="button" disabled={busy} onClick={() => run(() => removeQr(token, q.path))} className="pill h-11 px-4 text-sm">

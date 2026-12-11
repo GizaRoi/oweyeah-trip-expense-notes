@@ -47,7 +47,7 @@ The core of the app, as pure functions with tests. Everything later builds on th
 **Done when:** two phones edit the same entry at once without losing text.
 
 ## Phase 5: Personal links and settling up (Flows 3 and 4) ✅
-- `member_links` (token, opened), `payments` (marked payments, receipts, confirmed), `members.gcash` and `members.qrs`: GCash number and QR, bank QRs with a label (QR only, no account numbers); images in a private Storage bucket, signed URLs. Uploads: .jpg/.jpeg/.png only, content checked on the server (`checkImage()`), 1 MB, our own file names, location data stripped.
+- `member_links` (token, opened), `payments` (marked payments, receipts, confirmed), `members.gcash` and `members.qrs`: GCash number and QR, bank QRs with a label (QR only, no account numbers); images in a private Storage bucket, served through `/img` with week-long signed links. Uploads: .jpg/.jpeg/.png only, content checked on the server (`checkImage()`), 1 MB, our own file names, location data stripped.
 - `/m/[token]` (the viewer role): your transfers first, set GCash, the full summary and the notes read-only. (The phone remembering you moves to Phase 6, where the public link uses it.)
 - Mark as paid (with an optional receipt) → the server appends `lee paid jan 2739 (Dec 8, 3:40 PM)`; Confirm or Not received. Also on the trip page for logged-in members linked to a member.
 - Sending links: status list, "Send to Gwen" in the share sheet, Show QR, the "not opened" banner, Reset link.

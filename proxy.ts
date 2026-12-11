@@ -37,6 +37,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip static files and images.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|.*\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  // Skip static files and images (img: private images, checked by their signed link, not the session).
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|img$|.*\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
 };

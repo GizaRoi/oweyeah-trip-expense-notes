@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { IndexeddbPersistence } from "y-indexeddb";
 import { Awareness } from "y-protocols/awareness";
 import * as Y from "yjs";
-import { fromBytea, toBytea, unsaved } from "@/lib/doc";
+import { savedSince, toBytea, unsaved } from "@/lib/doc";
 import { parseNotes, type Entry, type Member } from "@/lib/parse";
 import { appendText } from "@/lib/pay";
 import { summarize } from "@/lib/settle";
@@ -18,6 +18,7 @@ import { Editor, type ChipActions } from "./editor";
 import { FixSheet } from "./fix-sheet";
 import { AddQuestion, useAddMember } from "./people/members-ui";
 import { goLive } from "./live";
+import { compactNotes } from "./trip-actions";
 import { MyDetails } from "@/app/pay/ui";
 import { ArchivedBanner, ArchiveSuggestion } from "./archive";
 import { GuideButton } from "./guide-sheet";
@@ -38,7 +39,8 @@ export function Notepad({ tripId, title, members: fresh, me, pay, unopened, shar
   const [awareness] = useState(() => new Awareness(doc));
   const ytext = doc.getText("notes");
   const [text, setText] = useState("");
-  const [problem, setProblem] = useState<"offline" | "error" | null>(null);
+  // limit: a message our SQL raises on purpose (e.g. the notes are too big), shown as written.
+  const [problem, setProblem] = useState<"offline" | "error" | { limit: string } | null>(null);
   const view = useRef<EditorView | null>(null);
   const router = useRouter();
   const [fixing, setFixing] = useState<Entry | null>(null);
@@ -62,37 +64,22 @@ export function Notepad({ tripId, title, members: fresh, me, pay, unopened, shar
 
     async function load() {
       await idb.whenSynced;
-      const snap = await supabase.from("trip_doc_snapshots").select("state, upto_id").eq("trip_id", tripId).maybeSingle();
-      if (snap.error) throw snap;
-      const rows = await supabase
-        .from("trip_doc_updates")
-        .select("id, update")
-        .eq("trip_id", tripId)
-        .gt("id", snap.data?.upto_id ?? 0)
-        .order("id");
-      if (rows.error) throw rows;
-      const parts = [...(snap.data ? [snap.data.state] : []), ...rows.data.map((r) => r.update)].map(fromBytea);
-      const server = Y.mergeUpdates([Y.encodeStateAsUpdate(new Y.Doc()), ...parts]);
-      Y.applyUpdate(doc, server, "server");
-      lastId = rows.data.at(-1)?.id ?? snap.data?.upto_id ?? 0;
-      const diff = unsaved(doc, server); // edits made offline on an earlier visit
+      const saved = await savedSince(supabase, tripId, 0);
+      Y.applyUpdate(doc, saved.update, "server");
+      lastId = saved.lastId;
+      const diff = unsaved(doc, saved.update); // edits made offline on an earlier visit
       if (diff) queue.unshift(diff);
       loaded = true;
-      // shortcut: PostgREST returns at most 1000 rows; the snapshot keeps the tail short, revisit if a write ever fails here.
-      if (rows.data.length > 200)
-        await supabase
-          .from("trip_doc_snapshots")
-          .upsert({ trip_id: tripId, state: toBytea(server), upto_id: rows.data.at(-1)!.id });
+      // Many saved rows: the server folds the old ones into the snapshot and deletes them (best effort).
+      if (saved.rows > 200) compactNotes(tripId).catch(() => {});
     }
 
     // After a reconnect: what others saved while this device wasn't listening.
     async function catchUp() {
       if (!loaded) return;
-      const rows = await supabase.from("trip_doc_updates").select("id, update").eq("trip_id", tripId).gt("id", lastId).order("id");
-      if (rows.error) throw rows;
-      if (!rows.data.length) return;
-      Y.applyUpdate(doc, Y.mergeUpdates(rows.data.map((r) => fromBytea(r.update))), "server");
-      lastId = rows.data.at(-1)!.id;
+      const saved = await savedSince(supabase, tripId, lastId);
+      Y.applyUpdate(doc, saved.update, "server");
+      lastId = saved.lastId;
     }
 
     awareness.setLocalStateField("user", { name: me ?? "Someone", color: COLORS[doc.clientID % COLORS.length] });
@@ -117,7 +104,9 @@ export function Notepad({ tripId, title, members: fresh, me, pay, unopened, shar
         // status 0: the request never reached the server. Anything else is the server saying no; the badge stays generic.
         const offline = !navigator.onLine || (e as { status?: number }).status === 0;
         if (!offline && process.env.NODE_ENV !== "production") console.error(e);
-        setProblem(offline ? "offline" : "error"); // the edits stay queued and in IndexedDB; the next tick retries
+        const err = (e as { error?: { code?: string; message?: string } }).error;
+        // the edits stay queued and in IndexedDB; the next tick retries
+        setProblem(offline ? "offline" : err?.code === "P0001" && err.message ? { limit: err.message } : "error");
       } finally {
         busy = false;
       }
@@ -161,7 +150,7 @@ export function Notepad({ tripId, title, members: fresh, me, pay, unopened, shar
         </Link>
         <h1 className="min-w-0 flex-1 truncate text-xl font-semibold">{title}</h1>
         {problem && (
-          <span role="status" className={`pill shrink-0 px-3 py-1 text-xs ${problem === "error" ? "text-warn" : "text-muted"}`}>
+          <span role="status" className={`pill shrink-0 px-3 py-1 text-xs ${problem === "offline" ? "text-muted" : "text-warn"}`}>
             {problem === "offline" ? "Offline, saved on this phone" : "Couldn't save yet, kept on this phone"}
           </span>
         )}
@@ -184,6 +173,11 @@ export function Notepad({ tripId, title, members: fresh, me, pay, unopened, shar
           Manage
         </Link>
       </header>
+      {typeof problem === "object" && problem && (
+        <p role="alert" className="px-4 pt-2 text-sm text-warn">
+          {problem.limit}
+        </p>
+      )}
       {archived && <ArchivedBanner tripId={tripId} admin={share.admin} />}
       <main className="flex flex-col gap-8 px-4 pt-4 pb-24 md:grid md:min-h-0 md:flex-1 md:grid-cols-2 md:grid-rows-[minmax(0,1fr)] md:gap-8 md:pb-6">
         <div className="overflow-hidden rounded-2xl bg-surface shadow-sm md:min-h-0">
