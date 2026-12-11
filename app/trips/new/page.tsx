@@ -95,7 +95,7 @@ export default function NewTrip() {
             <label htmlFor="member" className="text-sm text-muted">
               Who&apos;s going? Type a name, then Enter or comma.
             </label>
-            <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-surface p-2 shadow-sm">
+            <div className="chip-field flex flex-wrap items-center gap-2 rounded-2xl bg-surface p-2 shadow-sm">
               {names.map((n, i) => (
                 <span key={n} className="flex items-center gap-1 rounded-full bg-field py-1 pr-1 pl-3">
                   {n}
@@ -131,7 +131,7 @@ export default function NewTrip() {
                 autoCapitalize="none"
                 autoComplete="off"
                 enterKeyHint="next"
-                className="h-11 min-w-24 flex-1 bg-transparent px-2 outline-none"
+                className="h-11 min-w-24 flex-1 bg-transparent px-2"
               />
             </div>
             {error && <p className="text-sm text-warn">{error}</p>}
