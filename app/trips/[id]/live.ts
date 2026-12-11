@@ -31,8 +31,12 @@ export function goLive(
   const flush = () => {
     timer = null;
     if (!ready) return;
-    if (docs.length) send("doc", Y.mergeUpdates(docs));
-    if (cursors.size) send("cursor", encodeAwarenessUpdate(awareness, [...cursors]));
+    // Nobody else has the trip open: send nothing. Edits are saved anyway, and whoever opens it next says "hello"
+    // and gets what they're missing.
+    if (awareness.getStates().size > 1) {
+      if (docs.length) send("doc", Y.mergeUpdates(docs));
+      if (cursors.size) send("cursor", encodeAwarenessUpdate(awareness, [...cursors]));
+    }
     docs = [];
     cursors.clear();
   };
@@ -91,12 +95,14 @@ export function goLive(
     });
 
   const sendMyCursor = () => ready && send("cursor", encodeAwarenessUpdate(awareness, [doc.clientID]));
+  // Others stop sending to a hidden page (it said "bye"), so coming back asks for what was missed, like a reconnect.
+  const sayHello = () => ready && (send("hello", Y.encodeStateVector(doc)), sendMyCursor());
   // Phones don't say goodbye on reload or when the app goes to the background, so others would keep a stale cursor
   // for ~30 s (and a new one after a reload): hide it when the page is hidden, show it again when it's back.
   const onVisibility = () =>
     document.visibilityState === "hidden"
       ? ready && channel.send({ type: "broadcast", event: "bye", payload: { id: doc.clientID } })
-      : sendMyCursor();
+      : sayHello();
   document.addEventListener("visibilitychange", onVisibility);
 
   supabase.realtime.setAuth().then(() =>
@@ -104,8 +110,7 @@ export function goLive(
       ready = status === "SUBSCRIBED";
       if (!ready) return;
       await catchUp().catch(() => {}); // offline or not loaded yet: the save loop loads everything anyway
-      send("hello", Y.encodeStateVector(doc));
-      sendMyCursor(); // others may have dropped it while this phone was away
+      sayHello(); // others may have dropped my cursor while this phone was away
       flush(); // edits made while disconnected
     }),
   );

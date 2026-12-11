@@ -8,7 +8,7 @@ Trip expense splitter: log expenses like a notes app, get the fewest transfers t
 - Branches: see docs/branches.md. Never commit straight to `main` or `dev`.
 - Never commit `.env.local`, the Supabase service role key, or LLM API keys. The service role key (`SUPABASE_SERVICE_ROLE_KEY`, server only, `lib/supabase/admin.ts`) bypasses RLS: use it only after checking who may act (personal-link token, or RLS access to the trip).
 - Never show raw error messages in the app: they name tables, functions and columns. Pass Supabase errors through `errorText()` (`lib/errors.ts`): only messages our SQL raises on purpose (`raise exception`, code P0001) are shown; everything else is a generic line ("No connection" vs "Something went wrong"). Write `raise exception` messages for people.
-- Uploads are JPEG or PNG only: every file goes through `checkImage()` (`lib/image.ts`) on the server (last extension `.jpg`/`.jpeg`/`.png`, real file content matching it, 4 MB), is stored under our own name and served by signed URL. Never trust the file name or the browser's MIME type.
+- Uploads are JPEG or PNG only: every file goes through `checkImage()` (`lib/image.ts`) on the server (last extension `.jpg`/`.jpeg`/`.png`, real file content matching it, 1 MB), is stored under our own name and served by signed URL. Never trust the file name or the browser's MIME type.
 
 ---
 
