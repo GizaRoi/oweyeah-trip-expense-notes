@@ -154,6 +154,11 @@ body {
   background: var(--field);
   box-shadow: none;
 }
+/* A transfer you owe (summary.tsx): tinted and outlined in the accent so it stands out from the others. */
+.bg-surface .pill.pill-mine {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent);
+}
 
 /* Text fields: a soft green ring instead of the browser's thick black outline (still visible, for keyboard users).
    Drawn inside the field: scrolling columns (the summary on desktop) cut off anything outside it. */

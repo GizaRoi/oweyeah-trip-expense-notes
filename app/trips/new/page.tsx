@@ -113,9 +113,10 @@ export default function NewTrip() {
                 id="member"
                 value={draft}
                 onChange={(e) => {
-                  const v = e.target.value.replace(/ /g, "_"); // names are one word
+                  const v = e.target.value;
+                  // add() trims each name and joins its words with _. While typing, a space between words shows as _ and a leading one is dropped.
                   if (/[,\n]/.test(v)) add(v.split(/[,\n]/));
-                  else setDraft(v);
+                  else setDraft(v.replace(/^\s+/, "").replace(/(\S)\s+(?=\S)/g, "$1_"));
                 }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
