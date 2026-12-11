@@ -10,7 +10,7 @@ Written 2026-12-11. The numbers below are estimates from the code; step 0 replac
 |---|---|---|
 | Supabase | **Egress 5 GB / month** (the storage docs say 10 GB: 5 cached + 5 uncached; plan for 5) | Loading notes (snapshot + saved edits), the summary data, QR images, receipts opened |
 | Supabase | **Realtime 2M messages / month**, 200 connections at once, 256 KB per message | Live typing and cursors, one channel per open trip |
-| Supabase | **File storage 1 GB**, 50 MB per file | QR codes and receipts (capped at 4 MB each, usually 50–400 KB) |
+| Supabase | **File storage 1 GB**, 50 MB per file | QR codes and receipts (capped at 1 MB each, usually 50–300 KB; 300 per account) |
 | Supabase | **Database 500 MB** | Trips, people, payments, notes history |
 | Supabase | **Pauses after 7 days with no activity** | Handled: a GitHub Action pings it every 3 days (step 1) |
 | Vercel | 1M function calls, 4 active CPU-hours, 100 GB transfer, 10 GB origin transfer / month | Every page load and server action, preview cards |
