@@ -5,7 +5,7 @@ import { markOpened } from "@/app/pay/actions";
 import type { PayDetails, Payment } from "@/app/pay/server";
 import { MyDetails } from "@/app/pay/ui";
 import { ShareToGc } from "@/app/trips/[id]/share";
-import { Summary } from "@/app/trips/[id]/summary";
+import { CARD, Summary } from "@/app/trips/[id]/summary";
 import { parseNotes, type Member } from "@/lib/parse";
 
 type Props = {
@@ -39,7 +39,7 @@ export function Viewer({ token, tripId, shareToken, title, me, firstOpen, text, 
       </header>
 
       {ask ? (
-        <div className="flex flex-col gap-3 rounded-2xl bg-surface p-4 shadow-sm">
+        <div className={CARD}>
           <p className="font-medium">Add your GCash so people can pay you</p>
           <MyDetails token={token} details={mine} />
           <button type="button" onClick={() => setAsk(false)} className="pill h-11 self-start px-4">
@@ -48,19 +48,30 @@ export function Viewer({ token, tripId, shareToken, title, me, firstOpen, text, 
         </div>
       ) : null}
 
-      <Summary entries={entries} members={names} me={me} fixed pay={{ token, details, payments }} />
-
-      {!ask && <MyDetails token={token} details={mine} />}
-
-      <ShareToGc
-        tripId={tripId}
-        title={title}
-        token={shareToken}
-        admin={false}
+      <Summary
         entries={entries}
         members={names}
-        gcash={Object.fromEntries(Object.entries(details).map(([n, d]) => [n, d.gcash]))}
-      />
+        me={me}
+        fixed
+        pay={{ token, details, payments }}
+        actions={
+          <ShareToGc
+            tripId={tripId}
+            title={title}
+            token={shareToken}
+            admin={false}
+            entries={entries}
+            members={names}
+            gcash={Object.fromEntries(Object.entries(details).map(([n, d]) => [n, d.gcash]))}
+          />
+        }
+      >
+        {!ask && (
+          <div className={CARD}>
+            <MyDetails token={token} details={mine} />
+          </div>
+        )}
+      </Summary>
 
       <section className="flex flex-col gap-2">
         <h2 className="font-medium">The notes</h2>

@@ -24,7 +24,7 @@ import { ArchivedBanner, ArchiveSuggestion } from "./archive";
 import { GuideButton } from "./guide-sheet";
 import { ShareToGc } from "./share";
 import { SupportButton } from "@/app/support";
-import { Summary, type Pay } from "./summary";
+import { CARD, Summary, type Pay } from "./summary";
 import { BackIcon } from "@/app/back-icon";
 
 const COLORS = ["#16a34a", "#2563eb", "#db2777", "#d97706", "#7c3aed", "#0891b2"];
@@ -206,28 +206,44 @@ export function Notepad({ tripId, title, members: fresh, me, pay, unopened, shar
             }}
           />
         )}
-        <Summary entries={entries} members={names} me={me} onFix={archived ? undefined : goToLine} pay={pay ?? undefined}>
-          {even && !archived && share.admin && <ArchiveSuggestion tripId={tripId} />}
-          {even && (
-            <SupportButton className="self-center py-2 text-sm text-muted">
-              All settled · <span className="text-accent">Buy me a coffee :D</span>
-            </SupportButton>
+        <Summary
+          entries={entries}
+          members={names}
+          me={me}
+          onFix={archived ? undefined : goToLine}
+          pay={pay ?? undefined}
+          actions={
+            <>
+              <ShareToGc
+                tripId={tripId}
+                title={title}
+                {...share}
+                archived={archived}
+                entries={entries}
+                members={names}
+                gcash={Object.fromEntries(Object.entries(pay?.details ?? {}).map(([n, d]) => [n, d.gcash]))}
+              />
+              {unopened > 0 && (
+                <Link href={`/trips/${tripId}/people#links`} className="-mt-2 flex min-h-11 items-center text-sm text-muted">
+                  <span>
+                    {unopened} {unopened === 1 ? "person hasn't" : "people haven't"} opened their link · <span className="text-accent">Send</span>
+                  </span>
+                </Link>
+              )}
+              {even && !archived && share.admin && <ArchiveSuggestion tripId={tripId} />}
+              {even && (
+                <SupportButton className="self-center py-2 text-sm text-muted">
+                  All settled · <span className="text-accent">Buy me a coffee :D</span>
+                </SupportButton>
+              )}
+            </>
+          }
+        >
+          {pay?.token && me && (
+            <div className={CARD}>
+              <MyDetails token={pay.token} details={pay.details[me]} />
+            </div>
           )}
-          {unopened > 0 && (
-            <Link href={`/trips/${tripId}/people#links`} className="pill px-4 py-3 text-sm">
-              {unopened} {unopened === 1 ? "person hasn't" : "people haven't"} opened their link · <span className="text-accent">Send</span>
-            </Link>
-          )}
-          <ShareToGc
-            tripId={tripId}
-            title={title}
-            {...share}
-            archived={archived}
-            entries={entries}
-            members={names}
-            gcash={Object.fromEntries(Object.entries(pay?.details ?? {}).map(([n, d]) => [n, d.gcash]))}
-          />
-          {pay?.token && me && <MyDetails token={pay.token} details={pay.details[me]} />}
         </Summary>
       </main>
       <SettleUpButton />

@@ -28,4 +28,9 @@ export function applyTheme(choice: string | null) {
 export const NOTES_FONTS = ["", "phone", "lora", "nunito", "jetbrains"] as const;
 export type NotesFont = (typeof NOTES_FONTS)[number];
 
-export const THEME_SCRIPT = `try{(${applyTheme.toString()})(localStorage.getItem("theme"));document.documentElement.dataset.notesFont=localStorage.getItem("notesFont")||""}catch(e){}`;
+// The notepad's text size (globals.css, [data-notes-size]), also per device. "" is 16px. Listed in the order shown.
+// shortcut: under 16px, iPhones zoom in when you tap the notes; if "small" bothers people, drop it or go to 15px.
+export const NOTES_SIZES = ["small", "", "large"] as const;
+export type NotesSize = (typeof NOTES_SIZES)[number];
+
+export const THEME_SCRIPT = `try{(${applyTheme.toString()})(localStorage.getItem("theme"));var d=document.documentElement.dataset;d.notesFont=localStorage.getItem("notesFont")||"";d.notesSize=localStorage.getItem("notesSize")||""}catch(e){}`;

@@ -42,17 +42,22 @@ export function CardsSkeleton() {
 /** Settle up: transfer pills, then a few rows. Public and personal links, and the trip's summary column. */
 export function SummarySkeleton() {
   return (
-    <Loading className="flex flex-col gap-3">
+    <Loading className="flex flex-col gap-5">
       <Bar w="w-28" h="h-5" />
-      {[0, 1, 2].map((i) => (
-        <div key={i} className="pill flex h-12 items-center justify-between px-4">
-          <Bar w="w-28" />
-          <Bar w="w-14" />
-        </div>
-      ))}
-      <Bar w="w-24" h="h-5" />
-      <Bar w="w-full" />
-      <Bar w="w-5/6" />
+      {/* Same cards as the summary: transfers, then the breakdown. */}
+      <div className="flex flex-col gap-3 rounded-3xl bg-surface p-4 shadow-sm">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="pill flex h-12 items-center justify-between px-4">
+            <Bar w="w-28" />
+            <Bar w="w-14" />
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-col gap-3 rounded-3xl bg-surface p-4 shadow-sm">
+        <Bar w="w-24" h="h-5" />
+        <Bar w="w-full" />
+        <Bar w="w-5/6" />
+      </div>
     </Loading>
   );
 }

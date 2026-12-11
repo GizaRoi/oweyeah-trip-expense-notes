@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { SignOutButton } from "../trips/sign-out-button";
 import { DeleteAccount } from "./delete-account";
-import { NotesFontPicker, ThemePicker } from "./theme-picker";
+import { NotesFontPicker, NotesSizePicker, ThemePicker } from "./theme-picker";
 import { LinesSkeleton } from "@/app/skeletons";
 import { BackIcon } from "@/app/back-icon";
 import { SupportButton } from "@/app/support";
@@ -21,6 +21,7 @@ export default function Settings() {
       <main className="flex flex-col gap-8 px-4 pt-6 pb-16">
         <ThemePicker />
         <NotesFontPicker />
+        <NotesSizePicker />
         <Suspense fallback={<LinesSkeleton />}>
           <Account />
         </Suspense>

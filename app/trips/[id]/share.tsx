@@ -64,7 +64,8 @@ export function ShareToGc({ tripId, title, token, admin, archived = false, entri
       </button>
     );
   return (
-    <div className="flex flex-col gap-3 rounded-3xl bg-surface p-4 shadow-sm">
+    // Opens inside the summary's first card: the soft tint, not a card on a card.
+    <div className="flex flex-col gap-3 rounded-2xl bg-field p-4">
       {token ? (
         <>
           <fieldset className="flex flex-col gap-1">
