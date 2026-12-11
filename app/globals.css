@@ -172,7 +172,7 @@ body {
   height: 100%;
   /* Phone: grows with the notes until it fills the screen, then scrolls inside. Desktop: fills its column. */
   max-height: calc(100dvh - 2rem);
-  font-size: 1rem;
+  font-size: var(--notes-size, 1rem); /* Settings → Notes text size */
   @media (min-width: 48rem) {
     max-height: none;
   }
@@ -221,7 +221,7 @@ body {
 .cm-chip {
   padding: 0 1.25rem 0.75rem;
   font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: 0.875rem;
+  font-size: 0.875em; /* grows with the notes text size */
   color: var(--color-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -365,4 +365,13 @@ body {
 }
 [data-notes-font="jetbrains"] {
   --notes-font: var(--font-jetbrains), ui-monospace, monospace;
+}
+[data-notes-size="small"] {
+  --notes-size: 0.875rem;
+}
+[data-notes-size=""] {
+  --notes-size: 1rem;
+}
+[data-notes-size="large"] {
+  --notes-size: 1.125rem;
 }
