@@ -24,8 +24,34 @@ async function asMember(token: unknown, act: (admin: Admin, me: NonNullable<Awai
   }
 }
 
+// Free storage is 1 GB: one account's trips (the trips it's admin of) keep at most this many images, so ≤ 300 MB.
+const MAX_IMAGES = 300;
+
+/** QR codes and receipts across every trip run by this trip's admin. */
+async function imagesOfAdmin(admin: Admin, tripId: string) {
+  const owner = await admin.from("trip_access").select("user_id").eq("trip_id", tripId).eq("role", "admin").maybeSingle();
+  if (owner.error) throw owner.error;
+  let trips = [tripId];
+  if (owner.data) {
+    const all = await admin.from("trip_access").select("trip_id").eq("user_id", owner.data.user_id).eq("role", "admin");
+    if (all.error) throw all.error;
+    trips = all.data.map((t) => t.trip_id);
+  }
+  const [qrs, receipts] = await Promise.all([
+    admin.from("members").select("qrs").in("trip_id", trips),
+    admin.from("payments").select("id", { count: "exact", head: true }).in("trip_id", trips).not("receipt_path", "is", null),
+  ]);
+  if (qrs.error) throw qrs.error;
+  if (receipts.error) throw receipts.error;
+  return qrs.data.reduce((n, m) => n + (m.qrs as unknown[]).length, 0) + (receipts.count ?? 0);
+}
+
 async function upload(admin: Admin, folder: string, file: unknown): Promise<{ path: string } | { error: string }> {
   if (!(file instanceof File)) return { error: "Pick an image" };
+  const tripId = folder.split("/")[0];
+  if ((await imagesOfAdmin(admin, tripId)) >= MAX_IMAGES) {
+    return { error: "This trip's admin has too many images saved across their trips. Ask them to delete an old trip." };
+  }
   const bytes = new Uint8Array(await file.arrayBuffer());
   const ok = checkImage(file.name, bytes);
   if ("error" in ok) return ok;

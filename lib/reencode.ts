@@ -18,12 +18,14 @@ export async function reencode(file: File, maxSide: number): Promise<File | { er
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#fff"; // see-through parts of a PNG would turn black in a JPEG (and break a QR code)
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
-  // PNG stays PNG (QR screenshots: sharp edges); everything else becomes JPEG.
-  const png = file.type === "image/png";
-  const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, png ? "image/png" : "image/jpeg", 0.88));
+  // Always JPEG: a QR screenshot drops from ~1 MB as PNG to ~100 KB and still scans the same.
+  const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.8));
   if (!blob) return { error: "Couldn't read that image. Try another one." };
-  if (blob.size > MAX_IMAGE_BYTES) return { error: "Pick an image under 4 MB" };
-  return new File([blob], png ? "image.png" : "image.jpg", { type: blob.type });
+  if (blob.size > MAX_IMAGE_BYTES) return { error: "That image is too big. Pick a smaller one." };
+  return new File([blob], "image.jpg", { type: "image/jpeg" });
 }
