@@ -1,9 +1,17 @@
 // The guide's content. No hooks: /guide renders it on the server; the trip's ? sheet passes `onAdd` to put a line in.
-import { QUESTION_MARK, REMINDERS, TOPICS, withNames } from "@/lib/guide";
+import { QUESTION_MARK, REMINDERS, STEPS, TOPICS, withNames } from "@/lib/guide";
 
 export function Guide({ names, onAdd }: { names: string[]; onAdd?: (line: string) => void }) {
   return (
     <div className="flex flex-col gap-6">
+      <section className="flex flex-col gap-2">
+        <h2 className="font-medium">How it works</h2>
+        <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm">
+          {STEPS.map((s) => (
+            <li key={s}>{s}</li>
+          ))}
+        </ol>
+      </section>
       <section className="flex flex-col gap-2 rounded-2xl border border-warn/40 p-4">
         <h2 className="font-medium">Before you start</h2>
         <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
@@ -12,6 +20,7 @@ export function Guide({ names, onAdd }: { names: string[]; onAdd?: (line: string
           ))}
         </ul>
       </section>
+      <h2 className="-mb-3 text-lg font-semibold">How to write it</h2>
       {TOPICS.map((t) => (
         <section key={t.title} className="flex flex-col gap-2">
           <h2 className="font-medium">{t.title}</h2>

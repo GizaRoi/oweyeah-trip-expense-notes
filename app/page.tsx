@@ -25,7 +25,7 @@ export default function Home(props: PageProps<"/">) {
         <h1 className={`${brand.className} text-4xl leading-tight`}>OweYeah</h1>
         <p className="text-lg text-muted">Log trip expenses like a note. Get the fewest transfers to settle up.</p>
         <Link href="/guide" className="self-start text-accent underline-offset-4 hover:underline">
-          How to write it →
+          How it works →
         </Link>
       </div>
 

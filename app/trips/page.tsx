@@ -106,7 +106,7 @@ export default function Trips(props: PageProps<"/trips">) {
       <header className="flex items-center justify-between px-4 pt-4">
         <h1 className="text-2xl font-semibold">Trips</h1>
         <div className="flex gap-2">
-          <Link href="/guide" aria-label="How to write it" className="pill grid size-11 place-items-center font-medium">
+          <Link href="/guide" aria-label="How OweYeah works" className="pill grid size-11 place-items-center font-medium">
             ?
           </Link>
           <Link href="/settings" className="pill grid h-11 place-items-center px-4 text-sm">
