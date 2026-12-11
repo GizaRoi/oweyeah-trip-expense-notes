@@ -37,7 +37,7 @@ function person() {
   const awareness = new Awareness(doc);
   awareness.setLocalStateField("user", { name: "x" });
   const leave = goLive(fakeSupabase(), "t", doc, awareness, () => Promise.resolve(), []);
-  return { doc, text: doc.getText("notes"), leave };
+  return { doc, awareness, text: doc.getText("notes"), leave };
 }
 const settle = async () => {
   await vi.advanceTimersByTimeAsync(200); // past the 100 ms batch
@@ -104,5 +104,24 @@ describe("live sync", () => {
     a.text.insert(a.text.length, " (cash)");
     await settle();
     expect(b.text.toString()).toBe("louise paid dessert 400 (cash)");
+  });
+
+  it("typing and the cursor it moves go out as one message", async () => {
+    const a = person();
+    const b = person();
+    await settle();
+    sent = [];
+    a.text.insert(0, "ghee paid taxi 250");
+    a.awareness.setLocalStateField("cursor", { at: 18 });
+    await settle();
+    expect(sent).toEqual(["doc"]);
+    expect(b.text.toString()).toBe("ghee paid taxi 250");
+    expect(b.awareness.getStates().get(a.doc.clientID)?.cursor).toEqual({ at: 18 });
+    // A cursor move alone still goes out on its own
+    sent = [];
+    a.awareness.setLocalStateField("cursor", { at: 4 });
+    await settle();
+    expect(sent).toEqual(["cursor"]);
+    expect(b.awareness.getStates().get(a.doc.clientID)?.cursor).toEqual({ at: 4 });
   });
 });

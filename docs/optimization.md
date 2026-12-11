@@ -20,9 +20,9 @@ Sources: [Supabase pricing](https://supabase.com/pricing), [Realtime limits](htt
 
 ## How the app uses them today
 
-- **Notes.** Each device saves its own edits every 1.5 s while typing (`notepad.tsx`), one `trip_doc_updates` row per save. When a device loads more than 200 saved rows past the snapshot, it writes a new snapshot (`trip_doc_snapshots`). **The rows the snapshot replaced are never deleted**, so the table only grows (about 100–200 KB per busy trip, forever).
-- **Live sync** (`live.ts`). Typing and cursor moves are batched every 100 ms into up to two broadcasts (`doc`, `cursor`). Realtime counts each message once per receiver, so two people typing together cost about 2 messages per 100 ms of typing each, and a device alone in a trip sends nothing (step 3).
-- **Images.** QR codes show inline in the summary (64 px thumbnails, full size on tap); receipts are a link, loaded only when tapped. Every page render signs fresh URLs (1 hour, `signed()` in `app/pay/server.ts`), so the browser never reuses a cached copy: **each view downloads every QR again**. A QR is stored at up to 1000 px, though the thumbnail shows 64 px.
+- **Notes.** Each device saves its own edits every 1.5 s while typing (`notepad.tsx`), one `trip_doc_updates` row per save. When a device loads more than 200 saved rows past the snapshot, the server folds rows older than 5 minutes into the snapshot and deletes them (step 2).
+- **Live sync** (`live.ts`). Typing and cursor moves are batched every 100 ms into one broadcast. Realtime counts each message once per receiver, so two people typing together cost about 1 message per 100 ms of typing each, and a device alone in a trip sends nothing (step 3).
+- **Images.** QR codes show in the summary at up to 256 px (the size people scan from); receipts are a link, loaded only when tapped. They load through `/img` with a link that stays the same all week, so the browser keeps its copy (step 4). A QR is stored as JPEG at up to 1600 px, usually 50–150 KB.
 - **Deleting a trip** removes its rows and its images (`trip-actions.ts`). Nothing else is ever cleaned up.
 
 ## What runs out first (estimate)
@@ -30,7 +30,7 @@ Sources: [Supabase pricing](https://supabase.com/pricing), [Realtime limits](htt
 1. ~~Inactivity pause~~: already handled by a GitHub Action every 3 days (step 1).
 2. **Realtime messages**, when people edit together: about 150 shared-editing trips a month.
 3. **Egress**, mostly QR images reloaded on every visit: a few hundred active trips a month.
-4. **Database**, slowly, from notes history that is never trimmed.
+4. **Database**, slowly: notes history is now trimmed (step 2).
 5. Storage, then Vercel, far later.
 
 ## Plan
@@ -57,7 +57,10 @@ from storage.objects group by bucket_id;
 
 `.github/workflows/keep-awake-backup.yml` makes one tiny API call every 3 days (and keeps an encrypted database backup for 30 days), so the project never sits idle for a week. GitHub runs scheduled workflows only from `main`, and stops them after 60 days with no commits if the repo is public: if the repo goes public, check its runs now and then.
 
-### 2. Trim notes history after a snapshot
+### 2. Trim notes history after a snapshot ✅
+
+Done: `compact` and `savedSince` in `lib/doc.ts`, `compactNotes` in `trip-actions.ts`, migration `20261211050000_server_snapshots.sql`. Tested in `lib/doc.test.ts` (a device behind the snapshot, two compactions at once, a compaction between two reads). The plan as written:
+
 
 Move compaction to the server, and delete what the snapshot replaced:
 
@@ -69,25 +72,23 @@ Move compaction to the server, and delete what the snapshot replaced:
 - Test: `lib/doc.test.ts` gains a case where a client behind the snapshot reloads and ends with the same text.
 - One-time: run `compact` for every existing trip (or let it happen on next open).
 
-### 3. Don't broadcast when nobody is listening ✅ (doc and cursor merge: not done)
+### 3. Don't broadcast when nobody is listening ✅
 
 In `live.ts`, skip `flush` while the awareness has no other people in it (`awareness.getStates().size === 1`).
 
 - Safe because someone who joins sends `hello` and receives what they lack (`sv` → `sendMissing`), so nothing typed while alone is lost.
-- Also merge `doc` and `cursor` into one message when both are pending: halves messages while people type together. Receivers read both parts.
+- Done: `doc` carries the cursor (`c`) when both are pending. Pages on an older version read the edit and ignore `c`. It saves less than first thought: the editor stores the cursor relative to the text, so plain typing doesn't move it; only a move followed by typing within 100 ms is merged.
 - Effect: solo editing (most edits) costs no Realtime messages at all.
 - Done: a page that comes back from the background (it said `bye`, so others stopped sending to it) says `hello` again to catch up. Tested in `live.test.ts`.
 
-### 4. Make QR images cacheable and smaller
+### 4. Make QR images cacheable ✅
 
-- Store a 192 px thumbnail next to each QR at upload (same `reencode`, `checkImage` path, our own name), show it in the 64 px spots, and load the full QR only when tapped.
-- Sign URLs for 7 days instead of 1 hour and keep them per path on the page, so the browser can reuse its copy within a visit. (A fresh URL each render still misses the cache across visits; if step 0 shows QR egress dominates, serve images through our own route with `Cache-Control: private, max-age=604800, immutable` after the same access check: paths are random and never change.)
-- Upload with `cacheControl: "604800"`.
+- Done: images load through `app/img/route.ts`. The page's server signs path + expiry with an HMAC (`lib/img-link.ts`, keyed from the service role key) after its own access check; the link is the same all week and works 7–14 days. The route checks it and answers with `Cache-Control: private, max-age=<time left>, immutable`, so repeat visits cost nothing (checked: 0 bytes on reload). A deleted image stops loading at once (the route reads Storage on each miss; `private` keeps it out of shared caches).
+- Not doing: 192 px thumbnails. The only small QR spot is your own details editor; the QR others scan shows at up to 256 px and needs the full image.
 
 ### 5. Watch, then decide (no code yet)
 
 - **Loading screens / slow pages:** only if Speed Insights shows slow trip or list pages on phones.
-- **Shrinking QR originals:** 1000 px PNG may be more than needed; test scanning at 800 px before changing.
 - **Old archived trips:** if storage or database nears 70%, offer to export and delete archived trips older than a year. Never delete without the admin choosing it.
 
 ## Alert levels

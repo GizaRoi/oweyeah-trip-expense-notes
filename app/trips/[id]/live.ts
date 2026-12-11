@@ -5,7 +5,7 @@ import { applyAwarenessUpdate, encodeAwarenessUpdate, removeAwarenessStates, typ
 import * as Y from "yjs";
 import { fromBase64, toBase64 } from "@/lib/doc";
 
-type Msg = { payload?: { u?: string } };
+type Msg = { payload?: { u?: string; c?: string } };
 
 /**
  * Joins the channel. On every (re)connect, `catchUp` loads what was saved meanwhile, then this asks the others for edits
@@ -26,7 +26,8 @@ export function goLive(
   let timer: ReturnType<typeof setTimeout> | null = null;
 
   // shortcut: one broadcast is capped at 256 KB (free tier); a bigger batch fails to send but is still saved and loaded later.
-  const send = (event: string, u: Uint8Array) => channel.send({ type: "broadcast", event, payload: { u: toBase64(u) } });
+  const send = (event: string, u: Uint8Array, extra?: { c: string }) =>
+    channel.send({ type: "broadcast", event, payload: { u: toBase64(u), ...extra } });
   // Batched about every 100 ms to stay inside the free tier's message quota.
   const flush = () => {
     timer = null;
@@ -34,8 +35,10 @@ export function goLive(
     // Nobody else has the trip open: send nothing. Edits are saved anyway, and whoever opens it next says "hello"
     // and gets what they're missing.
     if (awareness.getStates().size > 1) {
-      if (docs.length) send("doc", Y.mergeUpdates(docs));
-      if (cursors.size) send("cursor", encodeAwarenessUpdate(awareness, [...cursors]));
+      const cursor = cursors.size ? encodeAwarenessUpdate(awareness, [...cursors]) : null;
+      // Typing moves the cursor too: both go in one message ("c" beside the edit), half the quota.
+      if (docs.length) send("doc", Y.mergeUpdates(docs), cursor ? { c: toBase64(cursor) } : undefined);
+      else if (cursor) send("cursor", cursor);
     }
     docs = [];
     cursors.clear();
@@ -61,9 +64,10 @@ export function goLive(
   awareness.on("update", onCursor);
 
   // Messages come from people with access to the trip, but a broken one mustn't break the page.
-  const read = (m: Msg) => {
+  const read = (m: Msg, part: "u" | "c" = "u") => {
     try {
-      return m.payload?.u ? fromBase64(m.payload.u) : null;
+      const s = m.payload?.[part];
+      return s ? fromBase64(s) : null;
     } catch {
       return null;
     }
@@ -72,6 +76,8 @@ export function goLive(
     .on("broadcast", { event: "doc" }, (m: Msg) => {
       const u = read(m);
       if (u) Y.applyUpdate(doc, u, "remote");
+      const c = read(m, "c");
+      if (c) applyAwarenessUpdate(awareness, c, "remote");
     })
     .on("broadcast", { event: "cursor" }, (m: Msg) => {
       const u = read(m);
