@@ -216,7 +216,7 @@ export function Notepad({ tripId, title, members: fresh, me, pay, unopened, shar
           {even && !archived && share.admin && <ArchiveSuggestion tripId={tripId} />}
           {even && (
             <SupportButton className="self-center py-2 text-sm text-muted">
-              All settled · <span className="text-accent">Buy me a coffee ☕</span>
+              All settled · <span className="text-accent">Buy me a coffee :D</span>
             </SupportButton>
           )}
           {unopened > 0 && (

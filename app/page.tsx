@@ -55,7 +55,7 @@ export default function Home(props: PageProps<"/">) {
           <Link href="/privacy" className="py-2 underline-offset-4 hover:underline">
             Privacy
           </Link>
-          <SupportButton className="py-2 underline-offset-4 hover:underline">Buy me a coffee ☕</SupportButton>
+          <SupportButton className="py-2 underline-offset-4 hover:underline">Buy me a coffee :D</SupportButton>
         </div>
       </div>
     </main>

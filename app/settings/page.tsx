@@ -41,7 +41,7 @@ async function Account() {
         </div>
       </section>
       <DeleteAccount />
-      <SupportButton className="pill h-11 self-start px-4 text-sm">Buy me a coffee ☕</SupportButton>
+      <SupportButton className="pill h-11 self-start px-4 text-sm">Buy me a coffee :D</SupportButton>
       <Link href="/privacy" className="self-start text-sm text-muted underline">
         Privacy
       </Link>
