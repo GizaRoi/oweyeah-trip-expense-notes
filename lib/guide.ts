@@ -46,7 +46,17 @@ export const TOPICS: Topic[] = [
 
 export const QUESTION_MARK = "A line with ? isn't counted yet. Tap its chip: it says what's wrong, and Fix rewrites it for you.";
 
-/** The hard truths, shown first. */
+/** How a trip goes, start to finish: shown first. Button names match the app's. */
+export const STEPS = [
+  "Make a trip, add who's going, and pick which one is you.",
+  "Log expenses in the notes as they happen, one per line. The grey line under each shows how it splits.",
+  "To let someone edit too: Manage → Invite someone to edit. They log in with Google.",
+  "Everyone else gets a personal link: Manage → Send link. No login: they see what they owe and how to pay.",
+  "Settle up lists the fewest transfers. Tap one for the GCash number or QR, pay in your own app, then tap Mark as paid. The person paid confirms it.",
+  "Add your GCash or QR under How people pay you. When everyone's even, archive the trip.",
+];
+
+/** The hard truths, shown right after. */
 export const REMINDERS = [
   "OweYeah runs on trust. Only add people you'd lend money to.",
   "Everyone in a trip can edit every line, amounts included. Check the notes before you pay, and say so in the group chat when you change someone else's line.",
