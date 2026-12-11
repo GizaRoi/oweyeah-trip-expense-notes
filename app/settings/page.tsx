@@ -6,6 +6,7 @@ import { DeleteAccount } from "./delete-account";
 import { NotesFontPicker, ThemePicker } from "./theme-picker";
 import { LinesSkeleton } from "@/app/skeletons";
 import { BackIcon } from "@/app/back-icon";
+import { SupportButton } from "@/app/support";
 
 // Your preferences and account.
 export default function Settings() {
@@ -40,6 +41,7 @@ async function Account() {
         </div>
       </section>
       <DeleteAccount />
+      <SupportButton className="pill h-11 self-start px-4 text-sm">Buy me a coffee :D</SupportButton>
       <Link href="/privacy" className="self-start text-sm text-muted underline">
         Privacy
       </Link>
