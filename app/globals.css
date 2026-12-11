@@ -154,10 +154,29 @@ body {
   background: var(--field);
   box-shadow: none;
 }
-/* A transfer you owe (summary.tsx): tinted and outlined in the accent so it stands out from the others. */
+/* A transfer you owe (summary.tsx): tinted and outlined in the accent so it stands out from the others.
+   Drawn with opacity, not color-mix: the build's fallback for color-mix is the solid accent, which hides the amount on older phones. */
 .bg-surface .pill.pill-mine {
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent);
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+}
+.pill-mine::before,
+.pill-mine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.pill-mine::before {
+  background: var(--accent);
+  opacity: 0.08;
+}
+.pill-mine::after {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  opacity: 0.55;
 }
 
 /* Text fields: a soft green ring instead of the browser's thick black outline (still visible, for keyboard users).
