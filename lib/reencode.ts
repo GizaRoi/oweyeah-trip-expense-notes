@@ -4,8 +4,9 @@ import { IMAGE_ACCEPT, MAX_IMAGE_BYTES } from "./image";
 
 export { IMAGE_ACCEPT };
 
-// Longest side, in pixels. A QR scans fine at 1000; a receipt stays readable at 1600. Fewer pixels, smaller file.
-export const MAX_SIDE = { qr: 1000, receipt: 1600 } as const;
+// Longest side, in pixels. 1600 keeps a QR that fills only a fifth of a full-screen screenshot scannable (at 1000 it
+// stopped scanning) and a receipt readable, still ~20–150 KB as JPEG.
+export const MAX_SIDE = { qr: 1600, receipt: 1600 } as const;
 
 export async function reencode(file: File, maxSide: number): Promise<File | { error: string }> {
   let bitmap: ImageBitmap;
