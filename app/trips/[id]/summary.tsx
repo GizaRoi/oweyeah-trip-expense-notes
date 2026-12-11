@@ -58,7 +58,10 @@ export function Summary({
   const expenses = entries.flatMap((e) => (e.type === "expense" ? [e.expense] : []));
   const sum = summarize(expenses, members);
   const errors = entries.filter((e) => e.type === "error");
-  const transfers = who ? sum.transfers.filter((t) => t.from === who || t.to === who) : sum.transfers;
+  const shown = who ? sum.transfers.filter((t) => t.from === who || t.to === who) : sum.transfers;
+  // What you owe comes first, biggest first; the rest keep their order.
+  const owe = shown.filter((t) => me && t.from === me).sort((a, b) => b.amount - a.amount);
+  const transfers = [...owe, ...shown.filter((t) => !owe.includes(t))];
   const spent = expenses.filter((x) => x.kind !== "payment");
   const mine = who ? spent.flatMap((x) => (shares(x).get(who) ? [{ x, share: shares(x).get(who)! }] : [])) : [];
 
@@ -101,19 +104,25 @@ export function Summary({
               const mine = !!pay?.token && t.from === me;
               return (
                 // Opened, it's a tall card: a pill's full rounding would turn it into an oval.
-                <li key={key} className={`rise pill flex flex-col ${open === key ? "rounded-3xl!" : ""}`}>
+                <li key={key} className={`rise pill flex flex-col ${t.from === me ? "pill-mine" : ""} ${open === key ? "rounded-3xl!" : ""}`}>
                   <button
                     type="button"
                     disabled={!pay}
                     aria-expanded={open === key}
                     onClick={() => toggle(key)}
-                    className="flex min-h-12 justify-between gap-2 px-4 py-3 text-left tabular-nums"
+                    className="flex min-h-12 items-center justify-between gap-2 px-4 py-3 text-left tabular-nums"
                   >
-                    <span>
-                      {fixed && t.from === me ? `You owe ${t.to}` : fixed && t.to === me ? `${t.from} owes you` : `${t.from} → ${t.to}`}
-                    </span>
-                    <span className="font-medium text-accent">
-                      <Glow value={t.amount}>{peso(t.amount)}</Glow>
+                    <span>{t.from === me ? `You owe ${t.to}` : t.to === me ? `${t.from} owes you` : `${t.from} → ${t.to}`}</span>
+                    <span className="flex items-center gap-1.5">
+                      <span className="font-medium text-accent">
+                        <Glow value={t.amount}>{peso(t.amount)}</Glow>
+                      </span>
+                      {pay && (
+                        // Says the row opens (to how to pay). Points up while open.
+                        <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={`text-muted transition-transform ${open === key ? "rotate-180" : ""}`}>
+                          <path d="M6 9l6 6 6-6" />
+                        </svg>
+                      )}
                     </span>
                   </button>
                   {pay && open === key && (
