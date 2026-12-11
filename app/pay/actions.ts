@@ -120,6 +120,10 @@ export async function markPaid(token: string, form: FormData): Promise<Result> {
     const recent = await admin.from("payments").select("id", { count: "exact", head: true }).eq("payer_id", me.member.id).gt("created_at", hourAgo);
     if (recent.error) throw recent.error;
     if ((recent.count ?? 0) >= 10) return { error: "That's a lot of payments for one hour. Try again later." };
+    // Lines can be deleted from the notes but payment records stay: 500 per trip (the database checks it too).
+    const all = await admin.from("payments").select("id", { count: "exact", head: true }).eq("trip_id", me.trip_id);
+    if (all.error) throw all.error;
+    if ((all.count ?? 0) >= 500) return { error: "This trip has 500 payments marked, the most it can hold." };
     const file = form.get("receipt");
     let receipt: string | null = null;
     if (file instanceof File && file.size) {

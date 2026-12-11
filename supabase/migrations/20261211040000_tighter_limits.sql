@@ -22,3 +22,18 @@ alter table public.trip_doc_snapshots add constraint snapshot_size check (octet_
 
 -- QR and receipt images: 1 MB each (the phone shrinks them to ~100–300 KB before upload).
 update storage.buckets set file_size_limit = 1048576 where id = 'pay';
+
+-- Payments: 500 per trip. Lines can be deleted from the notes, but payment records stay, so cap the records too.
+create function public.payments_per_trip() returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+begin
+  if (select count(*) from public.payments where trip_id = new.trip_id) >= 500 then
+    raise exception 'This trip has 500 payments marked, the most it can hold.';
+  end if;
+  return new;
+end;
+$$;
+create trigger payments_per_trip before insert on public.payments
+  for each row execute function public.payments_per_trip();
+revoke execute on function public.payments_per_trip() from public, anon, authenticated;

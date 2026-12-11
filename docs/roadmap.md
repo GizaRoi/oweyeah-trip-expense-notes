@@ -78,7 +78,7 @@ The core of the app, as pure functions with tests. Everything later builds on th
 
 ## Phase 9a: Launch safety ✅
 - Security headers (CSP, no framing, nosniff, referrer, HSTS) in `next.config.ts`.
-- Limits: 50 trips per admin, notes size (1 MB waiting for the snapshot, 1 MB snapshot), 10 Mark as paids an hour per person, images 1 MB each and 300 per account (migration 20261211040000).
+- Limits: 50 trips per admin, notes size (1 MB waiting for the snapshot, 1 MB snapshot), 10 Mark as paids an hour per person and 500 per trip, images 1 MB each and 300 per account (migration 20261211040000).
 - Error pages (crash, 404), server logs without personal data (`logError`).
 - Privacy page, `/playground` removed, git history scanned for secrets, service-role code paths reviewed.
 - GitHub Action every 3 days: wakes Supabase (it pauses after about a week idle) and keeps an encrypted database backup for 30 days.
