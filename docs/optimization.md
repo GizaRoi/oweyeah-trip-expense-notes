@@ -21,7 +21,7 @@ Sources: [Supabase pricing](https://supabase.com/pricing), [Realtime limits](htt
 ## How the app uses them today
 
 - **Notes.** Each device saves its own edits every 1.5 s while typing (`notepad.tsx`), one `trip_doc_updates` row per save. When a device loads more than 200 saved rows past the snapshot, it writes a new snapshot (`trip_doc_snapshots`). **The rows the snapshot replaced are never deleted**, so the table only grows (about 100–200 KB per busy trip, forever).
-- **Live sync** (`live.ts`). Typing and cursor moves are batched every 100 ms into up to two broadcasts (`doc`, `cursor`). Realtime counts each message once per receiver, so two people typing together cost about 2 messages per 100 ms of typing each, and **a device alone in a trip still sends** (nobody receives it, but the send is still a message).
+- **Live sync** (`live.ts`). Typing and cursor moves are batched every 100 ms into up to two broadcasts (`doc`, `cursor`). Realtime counts each message once per receiver, so two people typing together cost about 2 messages per 100 ms of typing each, and a device alone in a trip sends nothing (step 3).
 - **Images.** QR codes show inline in the summary (64 px thumbnails, full size on tap); receipts are a link, loaded only when tapped. Every page render signs fresh URLs (1 hour, `signed()` in `app/pay/server.ts`), so the browser never reuses a cached copy: **each view downloads every QR again**. A QR is stored at up to 1000 px, though the thumbnail shows 64 px.
 - **Deleting a trip** removes its rows and its images (`trip-actions.ts`). Nothing else is ever cleaned up.
 
@@ -69,13 +69,14 @@ Move compaction to the server, and delete what the snapshot replaced:
 - Test: `lib/doc.test.ts` gains a case where a client behind the snapshot reloads and ends with the same text.
 - One-time: run `compact` for every existing trip (or let it happen on next open).
 
-### 3. Don't broadcast when nobody is listening
+### 3. Don't broadcast when nobody is listening ✅ (doc and cursor merge: not done)
 
 In `live.ts`, skip `flush` while the awareness has no other people in it (`awareness.getStates().size === 1`).
 
 - Safe because someone who joins sends `hello` and receives what they lack (`sv` → `sendMissing`), so nothing typed while alone is lost.
 - Also merge `doc` and `cursor` into one message when both are pending: halves messages while people type together. Receivers read both parts.
 - Effect: solo editing (most edits) costs no Realtime messages at all.
+- Done: a page that comes back from the background (it said `bye`, so others stopped sending to it) says `hello` again to catch up. Tested in `live.test.ts`.
 
 ### 4. Make QR images cacheable and smaller
 
