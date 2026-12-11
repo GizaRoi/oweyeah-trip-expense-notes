@@ -100,5 +100,9 @@ describe("live sync", () => {
     setVisibility("visible"); // b is back: hello, and a answers with the missing edit
     await settle();
     expect(b.text.toString()).toBe("louise paid dessert 400");
+    // and a sees b again, so typing flows right away (not only after the 15 s cursor refresh)
+    a.text.insert(a.text.length, " (cash)");
+    await settle();
+    expect(b.text.toString()).toBe("louise paid dessert 400 (cash)");
   });
 });
