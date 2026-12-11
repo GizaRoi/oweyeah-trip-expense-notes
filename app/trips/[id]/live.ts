@@ -96,7 +96,13 @@ export function goLive(
 
   const sendMyCursor = () => ready && send("cursor", encodeAwarenessUpdate(awareness, [doc.clientID]));
   // Others stop sending to a hidden page (it said "bye"), so coming back asks for what was missed, like a reconnect.
-  const sayHello = () => ready && (send("hello", Y.encodeStateVector(doc)), sendMyCursor());
+  // Re-setting my state bumps its clock: others ignore a cursor they've already seen, and wouldn't count me as here.
+  const sayHello = () => {
+    if (!ready) return;
+    awareness.setLocalState(awareness.getLocalState());
+    send("hello", Y.encodeStateVector(doc));
+    sendMyCursor();
+  };
   // Phones don't say goodbye on reload or when the app goes to the background, so others would keep a stale cursor
   // for ~30 s (and a new one after a reload): hide it when the page is hidden, show it again when it's back.
   const onVisibility = () =>

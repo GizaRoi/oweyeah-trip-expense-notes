@@ -38,7 +38,8 @@ export function Notepad({ tripId, title, members: fresh, me, pay, unopened, shar
   const [awareness] = useState(() => new Awareness(doc));
   const ytext = doc.getText("notes");
   const [text, setText] = useState("");
-  const [problem, setProblem] = useState<"offline" | "error" | null>(null);
+  // limit: a message our SQL raises on purpose (e.g. the notes are too big), shown as written.
+  const [problem, setProblem] = useState<"offline" | "error" | { limit: string } | null>(null);
   const view = useRef<EditorView | null>(null);
   const router = useRouter();
   const [fixing, setFixing] = useState<Entry | null>(null);
@@ -117,7 +118,9 @@ export function Notepad({ tripId, title, members: fresh, me, pay, unopened, shar
         // status 0: the request never reached the server. Anything else is the server saying no; the badge stays generic.
         const offline = !navigator.onLine || (e as { status?: number }).status === 0;
         if (!offline && process.env.NODE_ENV !== "production") console.error(e);
-        setProblem(offline ? "offline" : "error"); // the edits stay queued and in IndexedDB; the next tick retries
+        const err = (e as { error?: { code?: string; message?: string } }).error;
+        // the edits stay queued and in IndexedDB; the next tick retries
+        setProblem(offline ? "offline" : err?.code === "P0001" && err.message ? { limit: err.message } : "error");
       } finally {
         busy = false;
       }
@@ -161,7 +164,7 @@ export function Notepad({ tripId, title, members: fresh, me, pay, unopened, shar
         </Link>
         <h1 className="min-w-0 flex-1 truncate text-xl font-semibold">{title}</h1>
         {problem && (
-          <span role="status" className={`pill shrink-0 px-3 py-1 text-xs ${problem === "error" ? "text-warn" : "text-muted"}`}>
+          <span role="status" className={`pill shrink-0 px-3 py-1 text-xs ${problem === "offline" ? "text-muted" : "text-warn"}`}>
             {problem === "offline" ? "Offline, saved on this phone" : "Couldn't save yet, kept on this phone"}
           </span>
         )}
@@ -184,6 +187,11 @@ export function Notepad({ tripId, title, members: fresh, me, pay, unopened, shar
           Manage
         </Link>
       </header>
+      {typeof problem === "object" && problem && (
+        <p role="alert" className="px-4 pt-2 text-sm text-warn">
+          {problem.limit}
+        </p>
+      )}
       {archived && <ArchivedBanner tripId={tripId} admin={share.admin} />}
       <main className="flex flex-col gap-8 px-4 pt-4 pb-24 md:grid md:min-h-0 md:flex-1 md:grid-cols-2 md:grid-rows-[minmax(0,1fr)] md:gap-8 md:pb-6">
         <div className="overflow-hidden rounded-2xl bg-surface shadow-sm md:min-h-0">
