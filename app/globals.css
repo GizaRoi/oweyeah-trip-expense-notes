@@ -157,9 +157,14 @@ body {
 
 /* Text fields: a soft green ring instead of the browser's thick black outline (still visible, for keyboard users).
    Drawn inside the field: scrolling columns (the summary on desktop) cut off anything outside it. */
-:is(input, select, textarea):focus-visible {
+:is(input, select, textarea):focus-visible,
+.chip-field:has(input:focus-visible) {
   outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
   outline-offset: -2px;
+}
+/* A field made of chips plus an input (new trip's "Who's going?"): the whole box gets the ring, not the shrinking input. */
+.chip-field input:focus-visible {
+  outline: none;
 }
 
 /* Notepad (CodeMirror, app/trips/[id]/editor.tsx). */
