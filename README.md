@@ -1,8 +1,16 @@
 # OweYeah
 
+[![Tests](https://github.com/GizaRoi/trip-expense-notes/actions/workflows/test.yml/badge.svg)](https://github.com/GizaRoi/trip-expense-notes/actions/workflows/test.yml)
+
 **Split trip expenses by writing them like a note.** Type `roi and jan paid bnb 20,000, split all` and OweYeah works out who owes whom, in the fewest transfers.
 
-**Live:** [oweyeah.vercel.app](https://oweyeah.vercel.app)
+**Live:** [oweyeah.vercel.app](https://oweyeah.vercel.app) · **Demo trip, no sign-in:** [Siargao trip](https://oweyeah.vercel.app/s/d5d9d9d06fa54546bfc351dac7ed027fa469861b354b46ddbe735bfcdec2c1c9)
+
+<p>
+  <img src="docs/images/notes.jpg" width="250" alt="The notes: one expense per line, with a grey line under each showing how it was split">
+  <img src="docs/images/settle-up.jpg" width="250" alt="Settle up: the fewest transfers, with the one you owe highlighted at the top">
+  <img src="docs/images/public-link.jpg" width="250" alt="The public link anyone in the group chat can open without signing in">
+</p>
 
 Built for Filipino barkada trips: pesos, GCash, and a summary you can paste straight into the group chat.
 
@@ -48,15 +56,14 @@ It also handles percentages, fractions such as `1/4`, fixed amounts (`gwen 200`)
 
 Next.js (App Router), React, TypeScript, Supabase (Postgres, Row Level Security, Realtime, Storage, Google sign-in), Yjs, CodeMirror, Tailwind CSS, Vitest, Vercel.
 
-## Engineering notes
+## Engineering highlights
 
-- **Money is integer centavos everywhere.** Splits use the largest-remainder method, so leftover centavos are shared out fairly and every split adds up exactly. See [lib/settle.ts](lib/settle.ts).
-- **Entries are never stored.** The notes are the source of truth, and entries are parsed from the text each time, so nothing can get out of sync. See [lib/parse.ts](lib/parse.ts).
-- **The money math, the parser and the sync helpers are pure functions with unit tests:** about 290 Vitest tests, mostly in [lib/](lib/).
-- **The secret Supabase key is server-only.** It's read in one place ([lib/supabase/admin.ts](lib/supabase/admin.ts)) and used only after the app has checked who may act.
-- **Raw database errors are never shown.** Only messages the SQL raises on purpose reach the user; everything else becomes a generic line ([lib/errors.ts](lib/errors.ts)).
-- **Uploads are checked on the server:** JPEG or PNG only, file content that matches the extension, a 1 MB limit, stored under the app's own name ([lib/image.ts](lib/image.ts)) and served through `/img` with links the server signs after its own access check ([lib/img-link.ts](lib/img-link.ts)).
-- **Stays inside free tiers:** old note edits are folded into a snapshot by the server, typing is batched, and images are cached by the browser for a week. See [docs/optimization.md](docs/optimization.md).
+- **Live collaborative editing without a sync server.** Each trip's notes are one [Yjs](https://yjs.dev) CRDT document. Edits go over a private Supabase Realtime broadcast channel (Row Level Security on `realtime.messages` decides who may join), batched every 100 ms with the cursor in the same message. Each device saves only its own edits, keeps a copy in IndexedDB for offline use, and trades state vectors on reconnect so offline edits reach everyone. See [live.ts](app/trips/%5Bid%5D/live.ts) and [lib/doc.ts](lib/doc.ts).
+- **The notes are the database.** Expenses are never stored: they're parsed from the text on every change by a rule-based parser (no AI), so the notes and the numbers can't drift apart. Lines it can't read get a `?` and a Fix sheet that rewrites them. See [lib/parse.ts](lib/parse.ts).
+- **Money that always adds up.** Amounts are integer centavos. Splits use the largest-remainder method, balances are rounded to whole pesos while still summing to zero, and the settle step finds the fewest transfers (exact matches first, then greedy). Anything under ₱1 counts as settled. See [lib/settle.ts](lib/settle.ts).
+- **Security in the database, not just the UI.** Every table has Row Level Security. People without an account act through a personal-link token, checked by server actions before the server-only secret key is used ([app/pay/actions.ts](app/pay/actions.ts)). Uploads are checked by their real file content, stored under our own names and served through HMAC-signed links ([lib/image.ts](lib/image.ts), [lib/img-link.ts](lib/img-link.ts)). Raw database errors never reach the screen ([lib/errors.ts](lib/errors.ts)). Schema and policies: [supabase/migrations](supabase/migrations).
+- **Built to stay free.** The server folds old note edits into a snapshot (with a conditional write so two devices can't clobber it), images are cached by the browser for a week, and limits are measured against Supabase's and Vercel's free tiers. See [docs/optimization.md](docs/optimization.md).
+- **Tested where it counts:** about 290 Vitest tests for the parser, the money math, member renames and the sync helpers, run with type checks and lint on every push.
 
 ## Run it locally
 
