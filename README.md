@@ -1,6 +1,6 @@
 # OweYeah
 
-[![Tests](https://github.com/GizaRoi/trip-expense-notes/actions/workflows/test.yml/badge.svg)](https://github.com/GizaRoi/trip-expense-notes/actions/workflows/test.yml)
+[![Tests](https://github.com/GizaRoi/oweyeah-trip-expense-notes/actions/workflows/test.yml/badge.svg)](https://github.com/GizaRoi/oweyeah-trip-expense-notes/actions/workflows/test.yml)
 
 **Split trip expenses by writing them like a note.** Type `roi and jan paid bnb 20,000, split all` and OweYeah works out who owes whom, in the fewest transfers.
 
