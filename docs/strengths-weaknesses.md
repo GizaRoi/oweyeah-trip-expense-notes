@@ -23,26 +23,25 @@ Where OweYeah stands against other expense splitters, as of December 2026.
 4. **Works offline.** Reading the notes happens on the phone, so logging during a trip with no signal works. AI apps need a connection to understand anything.
 5. **Edit many entries at once.** It's text: fix a name, paste a list, reorder lines, add a clause to three expenses. Forms and chat bots make you edit one expense at a time.
 6. **Fewest transfers, in whole pesos.** Balances are rounded so they still add up, and anything under ₱1 counts as settled. No ₱0.37 transfers.
-7. **Built for the Philippines.** Pesos, GCash (Phase 5), barkada-sized groups, Messenger and Viber sharing, and the GC summary format people already write by hand.
+7. **Built for the Philippines.** Pesos, GCash and bank QRs, barkada-sized groups, Messenger and Viber sharing, and the GC summary format people already write by hand.
 8. **No login for most people.** Only whoever writes the notes signs in. Everyone else gets a personal link to see what they owe, mark as paid and confirm payments.
-9. **Shared notes** (Phase 4). Several people can type in the same notes at once, like Google Docs. None of the competitors found do this.
+9. **Shared notes.** Several people can type in the same notes at once, like Google Docs. None of the competitors found do this.
 10. **Free to run.** Supabase, Vercel and Realtime free tiers, so there's no cost pressure to charge.
 
 ## Weaknesses
 
 1. **There's something to learn.** People have to pick up the note rules. Someone who types `grab 500` with no payer gets a `?`. The chips, fix hints and typo fixes help, but a form or an AI chat needs no learning at all.
 2. **It doesn't understand everything.** Phrasing outside the rules (`roi covered the grab`, Taglish like `nagbayad si roi`) isn't read. AI apps accept almost any wording. Taglish keywords are planned for later.
-3. **Not ready yet.** GCash and personal links (Phase 5) and sharing (Phase 6) aren't built. Today only logged-in collaborators can open a trip.
-4. **No receipt scanning.** Most AI apps read a photo of a receipt. Not planned for v1.
-5. **The notepad is less obvious on a small screen.** Tapping through a form is easier to discover than typing a sentence. The empty notes page needs a good example and hints (Phase 7).
-6. **Unknown brand, and the name is changing.** Splitwise and Tricount are known; Hati and Ambagan PH already target barkadas.
-7. **No payments inside the app.** Settling still happens in GCash; the app only shows who to pay and the number. Same as most competitors; Hati makes it one tap.
-8. **Web only.** No App Store or Play Store listing, which is where people search for apps. It can be added to the home screen, but few people know how.
+3. **No receipt scanning.** Most AI apps read a photo of a receipt. Not planned for v1.
+4. **The notepad is less obvious on a small screen.** Tapping through a form is easier to discover than typing a sentence. The guide, the typing hint and the Fix sheet help, but it's still more to learn than a form.
+5. **Unknown brand.** Splitwise and Tricount are known; Hati and Ambagan PH already target barkadas.
+6. **No payments inside the app.** Settling still happens in GCash; the app only shows who to pay and the number. Same as most competitors; Hati makes it one tap.
+7. **Web only.** No App Store or Play Store listing, which is where people search for apps. It can be added to the home screen, but few people know how.
 
 ## Threats
 
 - **AI apps get cheaper and better every month.** Their weak spots today (cost, mistakes, needing a connection) may shrink. Answer: lean on what fixed rules give that AI can't: reading the same every time, free, offline, editing many lines at once, and shared notes.
-- **Hati and Ambagan PH own "barkada + GCash".** GCash settling (Phase 5) has to be at least as smooth as Hati's.
+- **Hati and Ambagan PH own "barkada + GCash".** GCash settling has to be at least as smooth as Hati's.
 - **Splitwise adds a notes mode.** Unlikely soon, but they have the users.
 
 ## Naming

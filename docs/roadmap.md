@@ -4,7 +4,7 @@ Built from [flows.md](flows.md). Each phase ends in something that works and can
 
 ## Phase 0: Foundation
 - [x] Next.js (App Router, TypeScript, Tailwind), mobile viewport and safe areas
-- [x] git, private GitHub repo
+- [x] git, GitHub repo (private until launch)
 - [x] Supabase project (free tier), `.env.local`, Vercel project with preview deploys
 - [x] Test runner (Vitest)
 - [x] Branch conventions (docs/branches.md)
@@ -88,16 +88,19 @@ The core of the app, as pure functions with tests. Everything later builds on th
 - Guide ✅: `/guide` (linked from the landing page and the trips ? button) and the trip's ? sheet: how it works (six steps), trust reminders, then how to write it, with Add.
 - Landing page ✅: the last sample line types itself in and Settle up updates (real parser and settle math), 3 steps, "friends don't need an account".
 - Link previews ✅: `/s/` shows title, total, people and transfers; `/m/` only "Your OweYeah link" and the trip title; a site card for the landing page.
-- App icon, installable (PWA).
-- Animations (sheets, chips, page fades), respecting reduce motion.
-- Skeleton loading screens instead of "Loading…", only where the wait is long enough to notice.
-- Vercel Web Analytics and Speed Insights; error tracking.
+- App icon, installable (PWA) ✅.
+- Animations (sheets, chips, page fades), respecting reduce motion ✅.
+- Skeleton loading screens instead of "Loading…", only where the wait is long enough to notice ✅.
+- Vercel Web Analytics and Speed Insights ✅. Errors: server logs without personal data (`logError`); no outside error tracker.
+- Settings ✅: theme (System, Light, Dark, Pink), notes font, notes text size with previews; all per device.
+- Settle up ✅: three cards (what to pay, breakdown, how people pay you); the transfers you owe first and highlighted; a chevron on every transfer that opens.
+- Free-tier trims ✅ ([optimization.md](optimization.md)): old note edits folded into a server-written snapshot, typing and cursor sent as one message, QR images through `/img` with week-long links the browser keeps.
 
 ## Phase 9c: Launch check
-- Every screen at 375px and 360px, and inside Messenger's in-app browser.
-- Free-tier check: Realtime messages, database size, Storage.
-- Make the repo public or not (it starts private).
+- Every screen at 375px and 360px, and inside Messenger's in-app browser. Done for the screens changed in December at 375px; the personal-link page checked in Messenger on an iPhone. 360px not done.
+- Free-tier check: Realtime messages, database size, Storage (step 0 in [optimization.md](optimization.md)). Not done.
+- Make the repo public: docs brought up to date (December 2026).
 - A contact line on the privacy page (skipped for now).
 
 ## Later (not v1)
-Paste from GC · Taglish keywords · LLM "Ask AI" in the fix sheet · "Edited by X" per entry · a "Plan updated" marker · virtualising very long notes · "You're Gwen?" on the public link (a phone that opened a personal link asks "Are you Gwen?") · lighter notes syncing (fewer Realtime messages against the free quota) · checking that uploads really are QR codes or receipts.
+Paste from GC · Taglish keywords · LLM "Ask AI" in the fix sheet · "Edited by X" per entry · a "Plan updated" marker · virtualising very long notes · "You're Gwen?" on the public link (a phone that opened a personal link asks "Are you Gwen?") · saved GCash and QRs on your account, offered when you pick yourself in a trip · checking that uploads really are QR codes or receipts.
