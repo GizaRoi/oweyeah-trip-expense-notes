@@ -375,7 +375,8 @@ Every case from this doc in one place, the source for the parser tests. The tabl
 It lives below the editor on mobile (a sticky "Settle up ↓" pill jumps there) and in the right column on desktop. It recomputes on every change.
 
 - **Totals per person**: paid, share, net (exact centavos). The trip total is at the top.
-- **Transfers**: `Lee → Jan ₱2,739`. Tap one to expand Jan's GCash number (copy button), GCash QR and bank QRs (by label), plus "Mark as paid".
+- **Transfers**: `Lee → Jan ₱2,739`, or `You owe Jan` / `Lee owes you` when you're in it. The ones you owe come first (biggest first), tinted and outlined in the accent color. Each has a chevron: tap it to expand Jan's GCash number (copy button), GCash QR and bank QRs (by label), plus "Mark as paid".
+- **Layout**: three cards. 1) Show for, the transfers, the Paid list, Share to GC and the "not opened their link" line. 2) Breakdown: your share per expense and the per-person table. 3) How people pay you (your GCash and QRs), when you're linked to a member.
 - **Mark as paid** (the payer's personal link, or anyone logged in): a sheet with the amount (editable for partial payments) and an optional receipt screenshot. The server adds `lee paid jan 2739 (Dec 8, 3:40 PM)` at the end of the notes (the time is a comment, so the parser ignores it, and it keeps repeat payments apart). The transfer moves to a "Paid ✓" list right away, marked **"waiting for Jan"**.
 - **Confirm** (Jan as a viewer, or logged in and linked to Jan): Jan's personal link, or her transfers on the trip page, shows "Lee marked ₱2,739 paid to you · receipt" → **Confirm** (shows "confirmed ✓") or **Not received** (removes the line). The admin can also remove it from the notes. Unconfirmed payments still count; this is a check, not a gate.
 - **"Show for" (picker)**: a person picker at the top (defaults to your member; on a personal link it's fixed to that member). It filters to your transfers and your share per expense ("you were in 7 of 12 expenses").
@@ -449,7 +450,7 @@ Latest numbers: oweyeah.vercel.app/s/abc123
 |---|---|---|
 | Viewer | Any member, through their personal link (no login) | Read the notes (read-only) and the whole summary · Mark as paid · Confirm or Not received for payments to them · set their GCash · Share to GC |
 | Collaborator | Logged in, invited by the admin | Edit the notes · add members |
-| Admin | Whoever created the trip; one per trip | Rename, merge or remove members · invite and remove collaborators · reset personal links · public link · archive, delete, Transfer ownership |
+| Admin | Whoever created the trip; one per trip | Rename, merge or remove members · invite and remove collaborators · reset personal links · public link · archive, delete (handing a trip to someone else isn't in v1) |
 
 A logged-in admin or collaborator linked to a member ("Which one is you?") also gets that member's viewer actions on the trip page: their transfers first, Mark as paid, and Confirm for payments to them. The settings page lists the logged-in people; the admin can remove a collaborator.
 
@@ -461,7 +462,8 @@ A logged-in admin or collaborator linked to a member ("Which one is you?") also 
 - **Archive** (admin, Manage page → Trip): **never automatic**, even when everyone's even (an even trip may still be a plan that's adding costs). When everyone's even, the admin sees a suggestion under the summary: "Everyone's even 🎉 Done with this trip? Archive it". Archived: the notes and the people are read-only (enforced in the database: note saves are refused, and members can't be added, renamed, merged or removed), a banner says so, and it moves to the Archived tab. **Paying up still works** (Mark as paid, Confirm, GCash and QR details): people often pay after a trip is "done". The public link keeps working, and "Link + summary" drops "(trip ongoing, may still change)". Unarchive is one tap.
 - **Delete** (admin, Manage page → Trip): type the trip title to confirm. Hard delete cascades to the doc updates and snapshots, members, links, payments and access, removes the stored QR and receipt images (everything under `<trip id>/` in Storage), and makes the public and personal links stop working.
 - **Leave trip** (non-admin, Manage page → Trip): removes your access. Your member stays (your debts still count), is unlinked from your account, and keeps its personal link and GCash (you may still be owed).
-- **Settings** (`/settings`): your account (email, Log out) and **Delete account**: same as leaving every trip, then the login is deleted. Blocked while you're admin of a trip: it names them, delete them first (handing a trip over isn't in v1). Room for preferences (appearance presets) after v1.
+- **Settings** (`/settings`): **Theme** (System, Light, Dark, Pink), **Notes font** (Default, Simple, Lora, Nunito, JetBrains Mono) and **Notes text size** (Smaller, Default, Larger, each previewed in your notes font). All three are saved on the device, not the account, so they apply before the page draws. Then your account (email, Log out) and **Delete account**: same as leaving every trip, then the login is deleted. Blocked while you're admin of a trip: it names them, delete them first (handing a trip over isn't in v1).
+- **Guide** (`/guide`, the `?` on the trip list, and the trip's `?` sheet): how it works in six steps, the trust reminders, then how to write it with examples. In a trip with 3+ people the examples use their names, and **Add** puts one at the end of the notes.
 
 ---
 
@@ -476,15 +478,13 @@ A logged-in admin or collaborator linked to a member ("Which one is you?") also 
 - **Public link**: the server finds the trip by its share token, rebuilds the doc and parses it, and sends the browser only the expense lines; the summary is the same component as the editor's.
 - **Replaces** the `entries` and `entry_revisions` tables from the original plan. `trips`, `members` and `trip_access` stay as they are.
 - **Uploads** (GCash and bank QRs, receipts): JPEG or PNG only, up to 1 MB, checked by `checkImage()` (`lib/image.ts`). The name's last extension must be `.jpg`, `.jpeg` or `.png` (so `qr.jpeg.blabla` fails), the first bytes must really be that format, and the two must agree. The phone checks first for quick feedback; the server checks again, and only that check counts. The private bucket also allows only `image/jpeg` and `image/png` up to 1 MB. One account's trips (those it's admin of) keep at most 300 images. Files are stored under our own name (`<member id>/<random>.jpg`), never the sender's, and shown through our own signed links (`/img`, `lib/img-link.ts`) that stay the same for a week, so the browser keeps its copy. The phone re-encodes photos before upload so location data (EXIF) isn't kept, resizing them to at most 1600 px on the longest side (always JPEG at 80% quality, on white, so a QR screenshot is ~100 KB).
-- **Free tier**: broadcasts are batched (~100 ms) to stay within Supabase Realtime's free message quota. A free Supabase project pauses after about a week with no activity, and trips come in bursts, so a scheduled ping keeps it awake (roadmap Phase 9).
+- **Free tier**: broadcasts are batched (~100 ms) to stay within Supabase Realtime's free message quota. A free Supabase project pauses after about a week with no activity, and trips come in bursts, so a GitHub Action pings it every 3 days (roadmap Phase 9a). More in [optimization.md](optimization.md).
 
 ## Later (not v1)
 
 - **Paste from GC**: recognize hand-written GC summaries (`grab 500` then `roi: 125` lines) when pasted, and convert each block into one line with exact amounts. Ask "Who paid these?" once per paste, and flag shares that don't add up to the total. Collect real GC examples first (`roi - 125`, `roi=125`, `@roi 125`).
 
 - **"Are you Gwen?" on the public link**: a phone that opened a personal link remembers it (per trip, on the phone only), so the public `/s/` link asks "Are you Gwen?" and leads to her page.
-
-- **Lighter notes syncing**: send fewer Realtime messages while typing (bigger batches, skip presence when alone) to stay further under Supabase's free quota.
 
 - **Check what's uploaded**: confirm a QR upload really holds a QR code (decode it) and a receipt looks like a receipt, not any photo.
 
